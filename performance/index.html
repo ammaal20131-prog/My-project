@@ -181,6 +181,7 @@ footer b{color:var(--ink)}
 .cl{list-style:none;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:14px}
 .cl li{display:flex;gap:10px;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
 .cl li:last-child{border-bottom:0}.cl small{display:block;color:var(--muted);font-size:12px}
+.lcl{margin-top:12px;max-height:360px;background:#fff}.lcl li{padding:0}.lcl a{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;text-decoration:none;color:inherit}.lcl a span{flex:1}.lcl i{flex:none;width:28px;height:28px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--g2);font-size:12.5px}
 .cl em{flex:none;font-style:normal;font-weight:800;color:var(--g3);font-size:12.5px;white-space:nowrap}
 .more{display:inline-block;margin-top:10px;font-weight:800;font-size:13.5px;color:var(--g2)}
 .print-list{display:none}
@@ -480,7 +481,7 @@ function render(){
   var Ls=CFG.lessons||[], lab=CFG.lab, pl=CFG.platform;
   $("lsn").innerHTML = (lab&&okUrl(lab.u)?'<a class="lab" href="'+esc(lab.u)+'" target="_blank" rel="noopener"><span class="ic">&gt;_ py</span><span><b>'+esc(lab.t)+'</b><small>'+esc(lab.n)+'</small></span></a>':'')+
     (pl&&okUrl(pl.u)?'<a class="lab plat" href="'+esc(pl.u)+'" target="_blank" rel="noopener"><span class="ic">★</span><span><b>'+esc(pl.t)+'</b><small>'+esc(pl.n)+'</small></span></a>':'')+
-    (Ls.length?'<div class="lgrid">'+Ls.map(function(x,i){return '<a class="lc" href="'+esc(x.u)+'" target="_blank" rel="noopener"><i>'+ar(i+1)+'</i><span><b>'+esc(x.t)+'</b><small>'+esc(x.n)+'</small></span></a>';}).join("")+'</div>':'')+
+    (Ls.length?'<ul class="cl lcl">'+Ls.map(function(x,i){return '<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener"><i>'+ar(i+1)+'</i><span><b>'+esc(x.t)+'</b><small>'+esc(x.n)+'</small></span><em>↗</em></a></li>';}).join("")+'</ul>':'')+
     '<p class="note">'+ar(Ls.length)+' درسًا ونشاطًا إلكترونيًا تفاعليًا.'+(okUrl(CFG.lessonsFolder)?' · <a href="'+esc(CFG.lessonsFolder)+'" target="_blank" rel="noopener" style="color:var(--g2);font-weight:700">مجلد الدروس ومعمل بايثون على Drive ↗</a>':'')+'</p>';
   $("fLine").innerHTML = '<b>'+esc(CFG.name)+'</b>'+[job,CFG.school].filter(Boolean).map(function(s){return ' — '+esc(s);}).join("");
   $("fOrg").textContent = "وزارة التعليم" + (CFG.orgLine ? " — " + CFG.orgLine : "");
