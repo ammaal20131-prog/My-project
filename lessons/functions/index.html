@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس السابع: الدوال</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*
+VOICE: a calm, confident classroom presenter for girls in a Teams lesson; short sentences, one idea per slide.
+IDEA: the same projected-whiteboard deck as the Excel lesson: code traced line by line, with two helpers.
+PICTURE: each slide's own example (the code, the boxes it fills, what it prints) is the picture.
+COLOUR and TYPE: navy ink #14213D, white paper, magenta #B42A55 for the point that matters, blue #2B6CA3 support; Cairo/Baloo headings, Tajawal text, JetBrains Mono code.
+LAYOUT: one 1600x900 stage scaled to fit, toolbar docked at the bottom, pen layer over the stage.
+*/
+:root{color-scheme:light;--navy:#14213D;--pink:#B42A55;--pinkS:#FBE7EE;--blue:#2B6CA3;--blueS:#E3EEF8;--ink:#3D4659;--muted:#5A6275;--line:#DCE1EA;--green:#2E7D4F;--greenS:#E2F2E7;--red:#C0392B;--yel:#F4B400;--teal:#14A38B;--vio:#7B61FF}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#E9EDF3;overflow:hidden;font-family:'Tajawal',Tahoma,Arial,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0 0 64px 0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;box-shadow:0 6px 30px #14213d1f;padding:64px 80px 56px;display:none;flex-direction:column;gap:26px;overflow:hidden;border-radius:6px}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.slide.bg0{background:radial-gradient(circle at 100% 0,#FFE3EC 0 170px,transparent 171px),radial-gradient(circle at 0 100%,#E2F7F1 0 210px,transparent 211px),#fff}
+.slide.bg1{background:radial-gradient(circle at 0 0,#FFF3C9 0 160px,transparent 161px),radial-gradient(circle at 100% 100%,#EAE6FF 0 220px,transparent 221px),#fff}
+.slide.bg2{background:radial-gradient(circle at 100% 100%,#DDF0FF 0 200px,transparent 201px),radial-gradient(circle at 0 0,#FFE3EC 0 150px,transparent 151px),#fff}
+.slide.dark{justify-content:center;background:radial-gradient(circle at 8% 85%,#E2F7F1 0 260px,transparent 261px),radial-gradient(circle at 95% 8%,#FFF3C9 0 190px,transparent 191px),linear-gradient(135deg,#fff 50%,#FBE7EE)}
+.eb{display:inline-block;align-self:flex-start;background:#FFE3EC;border-radius:999px;padding:2px 18px;font:700 22px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink);margin:0}
+.dark .eb{background:#fff}
+h1{font:800 96px/1.1 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+h2{font:800 50px/1.2 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0;text-wrap:balance}
+h3{font:700 30px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+p{margin:0;font-size:27px;line-height:1.55}
+.lead{font-size:30px}
+.dark .lead{color:var(--ink);max-width:1200px}
+.small{font-size:22px;color:var(--muted)}
+.m{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate}
+.row{display:flex;gap:28px}
+.card{flex:1;background:#fff;border:2px solid var(--line);border-top:7px solid var(--pink);border-radius:24px;padding:28px 32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px #14213d0d}
+.card.b{border-top-color:var(--blue)}.card.t{border-top-color:var(--teal)}.card.v{border-top-color:var(--vio)}.card.y{border-top-color:var(--yel)}
+.tag{font:700 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink)}.card.b .tag{color:var(--blue)}.card.t .tag{color:var(--teal)}.card.v .tag{color:var(--vio)}
+.code{position:relative;font:24px/1.6 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#F3F5FA;border:2px solid #DCE1EA;color:var(--navy);border-radius:16px;padding:18px 26px;white-space:pre;margin:0}
+.code .k,.ln .k{color:#B42A55;font-weight:600}.code .s,.ln .s{color:#2E7D4F;font-family:'Tajawal','Cairo',sans-serif;font-weight:700;unicode-bidi:isolate}.code .c,.ln .c{color:#C0392B;font-family:'Tajawal','Cairo',sans-serif;unicode-bidi:isolate}.code .fn,.ln .fn{color:#1F6FEB;font-weight:600}
+.out{font:24px/1.5 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#DCEBF4;color:var(--navy);border-radius:16px;padding:14px 26px;white-space:pre;margin:0}
+.note{background:var(--pinkS);border-radius:14px;padding:18px 26px;font-size:26px;color:#3D2230}
+.tip{background:var(--blueS);border-radius:14px;padding:18px 26px;font-size:26px}
+.f{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.f.v{opacity:1;transform:none;pointer-events:auto;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.92)}}
+table{border-collapse:collapse;width:100%;font-size:25px;background:#fff;border-radius:14px;overflow:hidden}
+th{background:var(--pink);color:#fff;font:700 24px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:12px 20px;text-align:right}
+td{padding:11px 20px;border-bottom:1px solid var(--line);text-align:right}
+td.m{text-align:left;color:var(--navy);font-size:23px}
+tr:nth-child(even) td{background:#F4F6FA}
+/* machine analogy */
+.flow{display:flex;align-items:stretch;gap:18px;flex:1;max-height:430px}
+.pill{flex:1;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font:800 34px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.pill .big{font-size:90px;line-height:1}
+.pill small{font:600 24px 'Tajawal',sans-serif;color:var(--ink)}
+.pill.i{background:#FFF3C9;color:#8A6400}.pill.fnc{background:var(--navy);color:#fff}.pill.fnc small{color:#cfd6e6}.pill.o{background:var(--greenS);color:var(--green)}
+.arrow{font:800 64px 'Cairo';color:var(--pink);align-self:center}
+/* mind map */
+.mm{display:flex;align-items:center;flex:1}
+.mm .core{flex:none;width:300px;background:var(--navy);color:#fff;border-radius:30px;padding:34px;text-align:center;font:800 36px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.mm svg{flex:none;width:90px;height:560px}
+.mm .br{flex:1;display:flex;flex-direction:column;gap:16px}
+.mm .b{background:var(--blueS);border:2px solid var(--blue);border-radius:16px;padding:14px 24px;font-size:26px}
+.mm .b b{color:var(--navy);font-family:'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+/* quiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{display:flex;align-items:center;gap:20px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 26px;font-size:28px;color:var(--navy);cursor:pointer;text-align:right;font-family:inherit;transition:background .25s,border-color .25s}
+.opt:hover{border-color:var(--blue)}
+.opt .l{flex:none;width:54px;height:54px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.opt.ok{background:var(--greenS);border-color:var(--green)}.opt.ok .l{background:var(--green)}
+.opt.no{background:#FBEAEA;border-color:var(--red);animation:shake .35s}.opt.no .l{background:var(--red)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.why{background:var(--greenS);border-radius:14px;padding:18px 26px;font-size:26px;color:#16351F}
+.qbar{display:flex;align-items:center;gap:20px;font-size:22px;color:var(--muted)}
+.qbtn{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:8px 20px;cursor:pointer}
+.qbtn:hover{background:var(--navy);color:#fff}
+.timer{font:800 30px 'Cairo';color:var(--pink);min-width:70px}
+.quiz .code{font-size:22px;align-self:flex-start;min-width:520px}
+/* pen layer */
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:5;touch-action:none}
+body.pen #ink{pointer-events:auto;cursor:crosshair}
+body.eraser #ink{cursor:cell}
+/* toolbar */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid #DCE1EA;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;direction:rtl;z-index:10;flex-wrap:nowrap;overflow-x:auto}
+#bar button,#bar select{height:44px;min-width:44px;border:0;border-radius:10px;background:#EEF1F6;color:var(--navy);font:700 17px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;cursor:pointer;padding:0 12px;flex:none}
+#bar button:hover{background:#DDE3EC}
+#bar button.nav{min-width:110px;font-size:19px}#bar button.nx{background:var(--navy);color:#fff}#bar button.nx:hover{background:#24345c}
+#bar button.act{background:var(--pink);color:#fff}
+#bar button:focus-visible,.opt:focus-visible,.qbtn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#bar .sep{width:1px;height:32px;background:#DCE1EA;flex:none}
+#bar .dot{width:30px;height:30px;min-width:30px;border-radius:50%;padding:0;border:3px solid transparent}
+#bar .dot.act{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset;background-clip:padding-box}
+#count{color:var(--navy);font:700 18px 'Cairo';min-width:84px;text-align:center;flex:none}
+#bar select{max-width:230px}
+/* helpers */
+#prog{position:absolute;top:0;right:0;height:8px;background:linear-gradient(90deg,var(--yel),var(--pink),var(--vio));border-radius:0 6px 0 6px;z-index:6;transition:width .4s}
+.buddy{position:absolute;left:16px;bottom:10px;z-index:4;display:flex;align-items:flex-end;gap:6px;direction:ltr;cursor:pointer}
+.buddy svg.ch{width:118px;height:130px;flex:none;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px #14213d33)}
+.buddy.jump svg.ch{animation:jump .6s ease 2}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes jump{40%{transform:translateY(-38px) rotate(-6deg)}}
+.bub{direction:rtl;max-width:470px;background:#fff;border:3px solid var(--vio);border-radius:22px 22px 22px 4px;padding:12px 20px;font:600 23px/1.45 'Tajawal',Tahoma,sans-serif;color:var(--navy);margin-bottom:84px;box-shadow:0 6px 18px #14213d22;transition:opacity .4s,transform .4s;transform-origin:0 100%}
+.bub b{color:var(--pink)}.bub.s{border-color:var(--teal)}
+.bub.off{opacity:0;transform:scale(.6);pointer-events:none}
+body.nobuddy .buddy{display:none}
+.cover-crew{position:absolute;left:60px;bottom:70px;display:flex;gap:10px;align-items:flex-end;direction:ltr}
+.cover-crew svg{width:210px;height:230px;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 12px #14213d33)}
+.cover-crew svg+svg{animation-delay:-1.3s;width:190px;height:215px}
+.conf{position:absolute;top:-20px;width:14px;height:20px;border-radius:3px;z-index:7;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(960px) rotate(540deg);opacity:.6}}
+.blink{animation:blink 4s infinite;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+/* line-by-line stepper */
+.stp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;min-height:0}
+.lines{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:18px;padding:16px 10px;direction:ltr;text-align:left;font:26px/1.4 'JetBrains Mono',monospace;color:var(--navy);align-self:start}
+.ln{display:flex;gap:14px;padding:6px 12px;border-radius:10px;white-space:pre;opacity:.4;transition:opacity .3s,background .3s}
+.ln i{font-style:normal;color:#9AA3B2;min-width:24px;text-align:right}
+.ln.done{opacity:.85}.ln.on{opacity:1;background:#FFF3C9;box-shadow:inset 4px 0 0 var(--yel)}
+.lines.all .ln{opacity:1}
+.sx{display:flex;flex-direction:column;gap:16px}
+.sx .cnt{font:700 21px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--vio);margin:0}
+.sx .say{background:#fff;border:3px solid var(--vio);border-radius:22px;padding:20px 26px;font-size:28px;line-height:1.55;min-height:130px;box-shadow:0 6px 18px #14213d14}
+.sx .say b{color:var(--pink)}
+.hint{font-size:20px;color:var(--muted)}
+.boxes{display:flex;flex-wrap:wrap;gap:16px;direction:ltr}
+.vb{display:flex;flex-direction:column;align-items:center;gap:4px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.vb .bx{min-width:170px;padding:14px 22px;border:4px solid var(--vio);border-radius:16px;background:#F1EEFF;font:700 36px 'JetBrains Mono','Tajawal',monospace;color:var(--navy);text-align:center}
+.vb .nm{font:700 20px 'JetBrains Mono',monospace;color:var(--vio)}
+.vb small{font:700 17px 'Tajawal',sans-serif;color:var(--muted);direction:rtl}
+.vb.g .bx{border-color:var(--blue);background:var(--blueS)}.vb.g .nm{color:var(--blue)}
+.vb.l .bx{border-color:#E07B00;background:#FFEFD9}.vb.l .nm{color:#B35C00}
+.vb.r .bx{border-color:var(--green);background:var(--greenS)}.vb.r .nm{color:var(--green)}
+.vb.gone{opacity:.35}.vb.gone .bx{border-style:dashed;text-decoration:line-through}
+.stp .out{font-size:22px;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){.buddy svg.ch,.cover-crew svg,.f.v,.blink,.buddy.jump svg.ch,.slide.on,.opt.no,.vb{animation:none}.conf{display:none}.f{transition:none}}
+html,body,*{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="snake" viewBox="0 0 120 130">
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#2FA866" stroke-width="28" stroke-linecap="round"/>
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#7BD89F" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 13"/>
+<ellipse cx="56" cy="34" rx="33" ry="28" fill="#2FA866"/>
+<ellipse cx="56" cy="40" rx="24" ry="15" fill="#7BD89F"/>
+<g class="blink"><circle cx="44" cy="28" r="10" fill="#fff"/><circle cx="68" cy="28" r="10" fill="#fff"/><circle cx="46" cy="29" r="5" fill="#14213D"/><circle cx="70" cy="29" r="5" fill="#14213D"/><circle cx="48" cy="26" r="1.8" fill="#fff"/><circle cx="72" cy="26" r="1.8" fill="#fff"/></g>
+<ellipse cx="34" cy="42" rx="6" ry="4" fill="#FF9DB8"/><ellipse cx="79" cy="42" rx="6" ry="4" fill="#FF9DB8"/>
+<path d="M49 45 Q57 52 65 45" fill="none" stroke="#14213D" stroke-width="3" stroke-linecap="round"/>
+<path d="M57 50 L57 58 M57 58 L53 62 M57 58 L61 62" stroke="#E0245E" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M28 10 L40 16 L28 24 Z M52 10 L40 16 L52 24 Z" fill="#FF5C8A"/><circle cx="40" cy="16" r="4" fill="#E0245E"/>
+</symbol>
+<symbol id="robot" viewBox="0 0 120 140">
+<line x1="60" y1="8" x2="60" y2="24" stroke="#5A4BD1" stroke-width="4"/><circle cx="60" cy="8" r="7" fill="#F4B400"/>
+<rect x="16" y="22" width="88" height="64" rx="20" fill="#7B61FF"/>
+<rect x="27" y="33" width="66" height="42" rx="12" fill="#14213D"/>
+<g class="blink"><rect x="38" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/><rect x="70" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/></g>
+<path d="M48 63 Q60 71 72 63" fill="none" stroke="#6EE7F9" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="12" cy="54" r="7" fill="#5A4BD1"/><circle cx="108" cy="54" r="7" fill="#5A4BD1"/>
+<rect x="34" y="90" width="52" height="40" rx="14" fill="#5B8DEF"/>
+<path d="M60 117 C50 108 52 100 60 105 C68 100 70 108 60 117 Z" fill="#FF5C8A"/>
+<rect x="20" y="96" width="12" height="26" rx="6" fill="#7B61FF"/><rect x="88" y="96" width="12" height="26" rx="6" fill="#7B61FF"/>
+</symbol></defs></svg>
+<div id="wrap"><div id="stage">
+
+<section class="slide dark" data-t="الغلاف">
+<p class="eb">المهارات الرقمية · الوحدة الثالثة: البرمجة مع بايثون</p>
+<h1>الدرس السابع: الدوال</h1>
+<p class="lead">نكتب الأوامر <b>مرة واحدة</b>… ونستخدمها <b>كلما احتجنا</b>!</p>
+<div class="cover-crew" aria-hidden="true"><svg><use href="#snake"/></svg><svg><use href="#robot"/></svg></div>
+<p class="lead" style="color:var(--blue);font-weight:700">معنا اليوم: <b style="color:#2FA866">بايثونة</b> و<b style="color:var(--vio)">زِر</b> ليساعدانا في الشرح!</p>
+<p class="small">التنقل: زر «التالي» أو المسافة أو السهم الأيمن، و«السابق» بالسهم الأيسر · القلم: زر «قلم» أو حرف P</p>
+</section>
+
+<section class="slide" data-t="خريطة الدرس">
+<p class="eb">خريطة الدرس</p>
+<h2>ماذا سنتعلم اليوم؟</h2>
+<div class="mm">
+<div class="core">الدالة</div>
+<svg viewBox="0 0 90 560" aria-hidden="true"><g fill="none" stroke="#2B6CA3" stroke-width="2.5"><path d="M90 280 C45 280 45 56 0 56"/><path d="M90 280 C45 280 45 168 0 168"/><path d="M90 280 C45 280 45 280 0 280"/><path d="M90 280 C45 280 45 392 0 392"/><path d="M90 280 C45 280 45 504 0 504"/></g></svg>
+<div class="br">
+<div class="b f"><b>١. نعرّفها ونستدعيها</b> · <span class="m">def</span> و <span class="m">()</span></div>
+<div class="b f"><b>٢. نرسل لها قيمًا</b> · المعاملات والوسائط</div>
+<div class="b f"><b>٣. تُرجع لنا النتيجة</b> · <span class="m">return</span></div>
+<div class="b f"><b>٤. قيمة احتياطية</b> · الوسائط الافتراضية</div>
+<div class="b f"><b>٥. أين يعيش المتغير؟</b> · المحلي والعام</div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-t="ما الدالة؟">
+<p class="eb">الفكرة</p>
+<h2>الدالة مثل آلة العصير 🍊</h2>
+<div class="flow">
+<div class="pill i f"><span class="big">🍊</span>المدخل<small>ما نعطيه للآلة</small></div>
+<div class="arrow f">←</div>
+<div class="pill fnc f"><span class="big">⚙️</span>الدالة<small>أوامر لها اسم</small></div>
+<div class="arrow f">←</div>
+<div class="pill o f"><span class="big">🥤</span>النتيجة<small>ما تُعطينا إياه</small></div>
+</div>
+<p class="tip f"><b>الدالة:</b> مجموعة أوامر نعطيها <b>اسمًا</b>، نكتبها مرة واحدة، ثم <b>نناديها</b> كلما احتجنا إليها.</p>
+</section>
+
+<section class="slide stepper" data-t="نعرّف ونستدعي" data-k="def">
+<p class="eb">١ · إنشاء الدالة واستدعاؤها</p>
+<h2>نصنع دالة… ثم نناديها باسمها</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="المعاملات والوسائط" data-k="param">
+<p class="eb">٢ · المعاملات والوسائط</p>
+<h2>نرسل للدالة قيمة تعمل بها</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="معامل أم وسيط؟">
+<p class="eb">٢ · قارني</p>
+<h2>معامل أم وسيط؟</h2>
+<div class="row">
+<div class="card b f"><p class="tag">المعامل (Parameter) 📦</p><pre class="code">def add(<span class="fn">a</span>, <span class="fn">b</span>):</pre><p>صندوق فارغ في <b>سطر التعريف</b> ينتظر قيمة.</p></div>
+<div class="card f"><p class="tag">الوسيط (Argument) 🎁</p><pre class="code">add(<span class="s">2</span>, <span class="s">3</span>)</pre><p>القيمة التي نضعها في الصندوق <b>عند الاستدعاء</b>.</p></div>
+</div>
+<p class="note f">الترتيب مهم: أول وسيط يذهب لأول معامل ← <span class="m">a = 2</span> و <span class="m">b = 3</span></p>
+</section>
+
+<section class="slide stepper" data-t="return" data-k="ret">
+<p class="eb">٣ · عبارة الإرجاع return</p>
+<h2>الدالة تُرجع لنا النتيجة</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="return أم print؟">
+<p class="eb">٣ · قارني</p>
+<h2>return أم print؟</h2>
+<div class="row">
+<div class="card v f"><p class="tag">print 🖥️</p><p><b>تعرض</b> النتيجة على الشاشة فقط.</p><p>مثل أن تقول لكِ صديقتك الجواب… ولا تكتبه لكِ.</p></div>
+<div class="card t f"><p class="tag">return 🎁</p><p><b>تُعطيكِ</b> النتيجة لتحفظيها في متغير وتستخدميها.</p><p>مثل أن تكتب لكِ الجواب على ورقة تحتفظين بها.</p></div>
+</div>
+<p class="note f">إذا لم نكتب <span class="m">return</span>، تُرجع الدالة <span class="m">None</span> أي «لا شيء». ولا نكتب <span class="m">return</span> خارج الدالة.</p>
+</section>
+
+<section class="slide stepper" data-t="القيمة الافتراضية" data-k="dflt">
+<p class="eb">٤ · الوسائط الافتراضية</p>
+<h2>قيمة احتياطية… إذا لم نرسل شيئًا</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="المتغير المحلي" data-k="local">
+<p class="eb">٥ · المتغيرات المحلية والعامة</p>
+<h2>ما يحدث داخل الدالة يبقى داخلها</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="global" data-k="glob">
+<p class="eb">٥ · الأمر global</p>
+<h2>نعطي الدالة «مفتاح» المتغير العام</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="محلي أم عام؟">
+<p class="eb">٥ · قارني</p>
+<h2>محلي أم عام؟</h2>
+<div class="row">
+<div class="card y f"><p class="tag" style="color:#B35C00">المتغير المحلي 🏠 غرفة</p><p>يُنشأ <b>داخل الدالة</b>، ولا يُعرف إلا داخلها.</p><p>يبدأ عند تنفيذ الدالة، ويختفي عندما تنتهي.</p></div>
+<div class="card b f"><p class="tag">المتغير العام 🏡 البيت كله</p><p>يُنشأ <b>خارج الدوال</b> في البرنامج الرئيس.</p><p>لتغييره من داخل الدالة نكتب <span class="m">global</span>.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="الخلاصة">
+<p class="eb">📌 الخلاصة: احفظيها!</p>
+<h2>أهم ما في الدرس</h2>
+<table><tr><th style="width:560px">الكود</th><th>معناه</th></tr>
+<tr><td class="m">def hello():</td><td>تعريف دالة اسمها hello</td></tr>
+<tr><td class="m">hello()</td><td>استدعاء الدالة (تشغيلها)</td></tr>
+<tr><td class="m">def add(a, b):</td><td><b>a</b> و <b>b</b> معاملات</td></tr>
+<tr><td class="m">add(2, 3)</td><td><b>2</b> و <b>3</b> وسائط</td></tr>
+<tr><td class="m">return a + b</td><td>تُرجع النتيجة لمن استدعى الدالة</td></tr>
+<tr><td class="m">def greet(name="طالبة"):</td><td>قيمة افتراضية تُستخدم إذا لم نرسل قيمة</td></tr>
+<tr><td class="m">global x</td><td>تسمح للدالة بتغيير المتغير العام x</td></tr></table>
+</section>
+
+<section class="slide stepper" data-t="تدريب ١" data-k="tr1">
+<p class="eb">✏️ تدريب ١ · النشاط صفحة ٢١٧</p>
+<h2>توقّعي أولًا… ثم نتتبّع</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="تدريب ٢" data-k="tr2">
+<p class="eb">✏️ تدريب ٢ · النشاط صفحة ٢١٩</p>
+<h2>ماذا يظهر على الشاشة؟</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide dark" data-t="أسئلة الدرس">
+<p class="eb">تقويم الدرس</p>
+<h1>أسئلة الدرس</h1>
+<p class="lead">اكتبي حرف إجابتك في دردشة تيمز، ثم نضغط على الإجابات معًا لنعرف الصحيحة.</p>
+</section>
+
+<div id="qhere"></div>
+
+<div id="prog"></div>
+<div class="buddy" id="buddy" title="اضغطي لإظهار الكلام أو إخفائه"><svg class="ch"><use id="chuse" href="#snake"/></svg><div class="bub" id="bub"></div></div>
+<canvas id="ink" width="1600" height="900"></canvas>
+</div></div>
+
+<nav id="bar" aria-label="أدوات العرض">
+<button id="prev" title="السابق (السهم الأيسر)" class="nav">→ السابق</button>
+<span id="count">1 / 1</span>
+<button id="next" title="التالي (السهم الأيمن أو المسافة)" class="nav nx">التالي ←</button>
+<select id="jump" aria-label="الانتقال إلى شريحة"></select>
+<span class="sep"></span>
+<button id="pen" title="القلم (P)">قلم</button>
+<button id="hl" title="قلم التظليل (H)">تظليل</button>
+<button class="dot act" data-c="#E0245E" style="background:#E0245E" aria-label="أحمر"></button>
+<button class="dot" data-c="#1F6FEB" style="background:#1F6FEB" aria-label="أزرق"></button>
+<button class="dot" data-c="#2E7D4F" style="background:#2E7D4F" aria-label="أخضر"></button>
+<button class="dot" data-c="#14213D" style="background:#14213D" aria-label="كحلي"></button>
+<button id="er" title="الممحاة (E)">ممحاة</button>
+<button id="undo" title="تراجع (Z)">تراجع</button>
+<button id="clr" title="مسح الشريحة (C)">مسح</button>
+<span class="sep"></span>
+<button id="crew" title="إظهار أو إخفاء الشخصيات">الشخصيات</button>
+<button id="fs" title="ملء الشاشة (F)">⛶</button>
+</nav>
+
+<script>
+{
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// python colouring for one line
+const K=t=>{const ci=t.indexOf('#');let code=t,com='';if(ci>=0&&(t.slice(0,ci).split('"').length%2)){code=t.slice(0,ci);com=t.slice(ci)}
+  let h=esc(code).replace(/("[^"]*")/g,'<span class="s">$1</span>').replace(/\b(def|return|global|print|if|else|for|in)\b(?![^<]*<\/span>)/g,'<span class="k">$1</span>').replace(/(<span class="k">def<\/span> )([A-Za-z_]\w*)/,'$1<span class="fn">$2</span>');
+  return h+(com?`<span class="c">${esc(com)}</span>`:'')};
+for(const p of document.querySelectorAll('.quizcode'))p.innerHTML=p.textContent.split('\n').map(K).join('\n');
+
+const Q=[
+['c1','بأي كلمة نبدأ تعريف الدالة؟',['<span class="m">function</span>','<span class="m">def</span>','<span class="m">return</span>','<span class="m">print</span>'],1,'نبدأ تعريف أي دالة بالكلمة def.'],
+['c2','ما ناتج البرنامج؟',['مرحبًا (مرة واحدة)','مرحبًا (مرتين)','لا يظهر شيء','رسالة خطأ'],1,'استدعينا الدالة مرتين، فطُبعت مرتين.','def hi():\n    print("مرحبًا")\n\nhi()\nhi()'],
+['c3','في الاستدعاء التالي، ماذا نسمّي <span class="m">"سارة"</span>؟',['معامل','وسيط','دالة','متغير عام'],1,'القيمة التي نرسلها عند الاستدعاء اسمها وسيط.','welcome("سارة")'],
+['c4','ما ناتج البرنامج؟',['<span class="m">5</span>','<span class="m">10</span>','<span class="m">n * 2</span>','<span class="m">None</span>'],1,'double(5) تُرجع 5 × 2 = 10.','def double(n):\n    return n * 2\n\nprint(double(5))'],
+['c5','ما ناتج البرنامج؟',['<span class="m">5</span>','<span class="m">1</span>','<span class="m">None</span>','رسالة خطأ'],1,'x داخل الدالة محلية، فلم تتغير x العامة.','x = 1\ndef f():\n    x = 5\n\nf()\nprint(x)'],
+'HW',
+['h1','كيف نستدعي دالة اسمها <span class="m">start</span>؟',['<span class="m">start</span>','<span class="m">start()</span>','<span class="m">def start()</span>','<span class="m">call start</span>'],1,'نكتب اسم الدالة ثم الأقواس ().'],
+['h2','ما ناتج البرنامج؟',['أهلاً طالبة','أهلاً','أهلاً name','رسالة خطأ'],0,'لم نرسل اسمًا، فاستُخدمت القيمة الافتراضية «طالبة».','def greet(name="طالبة"):\n    print("أهلاً", name)\n\ngreet()'],
+['h3','أي أمر يسمح للدالة بتغيير المتغير العام؟',['<span class="m">return</span>','<span class="m">global</span>','<span class="m">def</span>','<span class="m">print</span>'],1,'global x تجعل الدالة تعمل على x العامة نفسها.'],
+['h4','ماذا تُرجع الدالة إذا لم نكتب فيها <span class="m">return</span>؟',['الرقم 0','آخر قيمة طُبعت','<span class="m">None</span> (لا شيء)','رسالة خطأ'],2,'الدالة بلا return تُرجع None.']];
+const L=['أ','ب','ج','د'],ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const cls=Q.slice(0,Q.indexOf('HW')),hw=Q.slice(Q.indexOf('HW')+1);
+const qs=(arr,tag,ask)=>arr.map((q,i)=>`<section class="slide quiz" data-t="${tag} ${i+1}" data-ans="${q[3]}">
+<p class="eb">${tag==='سؤال'?'':'واجب منزلي · '}سؤال ${ar(i+1)} من ${ar(arr.length)}</p>
+<h2>${q[1]}</h2>${q[5]?`<pre class="code">${q[5].split('\n').map(K).join('\n')}</pre>`:''}
+<div class="opts">${q[2].map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${L[j]}</span><span>${o}</span></button>`).join('')}</div>
+<p class="why f">الإجابة الصحيحة: (${L[q[3]]}) — ${q[4]}</p>
+<div class="qbar"><button class="qbtn reveal">اكشفي الإجابة</button>${tag==='سؤال'?'<button class="qbtn tm">مؤقت ٣٠ ثانية</button><span class="timer"></span>':''}<span>${ask}</span></div>
+</section>`).join('');
+const hwIntro=`<section class="slide dark" data-t="واجب منزلي"><p class="eb">انتهت الحصة · شكرًا لكُنّ</p><h1>واجب منزلي</h1><p class="lead">٤ أسئلة للمراجعة في المنزل: اضغطي على الإجابة التي تختارينها لتعرفي إن كانت صحيحة.</p><p class="lead">وحلّي واجب الدرس على <b>منصة مدرستي</b>.</p></section>`;
+const endSlide=`<section class="slide dark" data-t="كفارة المجلس"><p class="eb">ختام الحصة</p><h1>كفارة المجلس</h1><p class="lead" style="font-size:40px;line-height:1.7">سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك</p></section>`;
+document.getElementById('qhere').outerHTML=qs(cls,'سؤال','اكتبي حرف إجابتك في دردشة تيمز، ثم اضغطي على الإجابة.')+hwIntro+qs(hw,'واجب','اختاري إجابتك بالضغط عليها.')+endSlide;
+
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.slide')],cv=document.getElementById('ink'),cx=cv.getContext('2d');
+let cur=0;
+function showFrag(el){el.classList.add('v')}
+const frags=s=>[...s.querySelectorAll('.f')];
+const jump=document.getElementById('jump');jump.innerHTML=S.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.dataset.t)}</option>`).join('');
+const ink=S.map(()=>[]);
+function redraw(){cx.clearRect(0,0,1600,900);for(const st of ink[cur]){cx.globalAlpha=st.h?0.35:1;cx.strokeStyle=st.c;cx.lineWidth=st.w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();st.p.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(st.p.length===1)cx.lineTo(st.p[0][0]+.1,st.p[0][1]);cx.stroke()}cx.globalAlpha=1}
+function go(i,back){i=Math.max(0,Math.min(S.length-1,i));S[cur].classList.remove('on');cur=i;const s=S[cur];s.classList.add('on');
+ if(back&&!s.classList.contains('quiz'))frags(s).forEach(showFrag);
+ if(s.classList.contains('stepper')){s.dataset.step=back?STEP[s.dataset.k].steps.length:(s.dataset.step||0);renderStep(s)}
+ document.getElementById('count').textContent=`${cur+1} / ${S.length}`;jump.value=cur;redraw();onSlide();
+ try{localStorage.setItem('fndeck',cur)}catch(e){}}
+function next(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n<STEP[s.dataset.k].steps.length){s.dataset.step=n+1;renderStep(s);return}}if(s.classList.contains('quiz')&&!s.dataset.done){reveal(s);return}const f=frags(s).find(e=>!e.classList.contains('v'));if(f){showFrag(f);return}go(cur+1)}
+function prev(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n>0){s.dataset.step=n-1;renderStep(s);return}}go(cur-1,true)}
+// quiz
+function reveal(s){s.dataset.done=1;s.querySelector(`.opt[data-j="${s.dataset.ans}"]`).classList.add('ok');showFrag(s.querySelector('.why'));stopT(s)}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o&&!document.body.classList.contains('pen')){const s=o.closest('.slide');if(+o.dataset.j===+s.dataset.ans){if(!s.dataset.done)cheer();reveal(s)}else{o.classList.remove('no');void o.offsetWidth;o.classList.add('no');oops()}}
+ const r=e.target.closest('.reveal');if(r)reveal(r.closest('.slide'));
+ const t=e.target.closest('.tm');if(t)startT(t.closest('.slide'))});
+const timers=new Map();
+function startT(s){stopT(s);let n=30;const el=s.querySelector('.timer');el.textContent=ar(n);timers.set(s,setInterval(()=>{n--;el.textContent=n>0?ar(n):'انتهى!';if(n<=0)stopT(s)},1000))}
+function stopT(s){clearInterval(timers.get(s));timers.delete(s)}
+// pen
+let mode=null,color='#E0245E',stroke=null;
+const body=document.body,btn=id=>document.getElementById(id);
+function setMode(m){mode=mode===m?null:m;body.classList.toggle('pen',!!mode);body.classList.toggle('eraser',mode==='er');for(const k of['pen','hl','er'])btn(k).classList.toggle('act',mode===k)}
+btn('pen').onclick=()=>setMode('pen');btn('hl').onclick=()=>setMode('hl');btn('er').onclick=()=>setMode('er');
+btn('clr').onclick=()=>{ink[cur]=[];redraw()};btn('undo').onclick=()=>{ink[cur].pop();redraw()};
+for(const d of document.querySelectorAll('.dot'))d.onclick=()=>{color=d.dataset.c;document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('act',x===d));if(!mode||mode==='er')setMode('pen')};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height]};
+function eraseAt(p){const before=ink[cur].length;ink[cur]=ink[cur].filter(st=>!st.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<22));if(ink[cur].length!==before)redraw()}
+cv.addEventListener('pointerdown',e=>{if(!mode)return;cv.setPointerCapture(e.pointerId);const p=pt(e);if(mode==='er'){eraseAt(p);stroke='er';return}
+ stroke={c:color,w:mode==='hl'?26:5,h:mode==='hl',p:[p]};ink[cur].push(stroke);redraw()});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const p=pt(e);if(stroke==='er'){eraseAt(p);return}stroke.p.push(p);redraw()});
+const end=()=>{stroke=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+// nav
+btn('next').onclick=next;btn('prev').onclick=prev;jump.onchange=()=>{go(+jump.value);jump.blur()};
+btn('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+stage.addEventListener('click',e=>{if(mode||e.target.closest('button,a,select'))return;if(!S[cur].classList.contains('quiz'))next()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;const k=e.key;
+ if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='p'||k==='P'||k==='ح')setMode('pen');else if(k==='h'||k==='H'||k==='ا')setMode('hl');else if(k==='e'||k==='E'||k==='ث')setMode('er');
+ else if(k==='c'||k==='C'||k==='ؤ'){ink[cur]=[];redraw()}else if(k==='z'||k==='Z'||k==='ئ'){ink[cur].pop();redraw()}
+ else if(k==='f'||k==='F'||k==='ب')btn('fs').click();else if(k==='Escape'&&mode)setMode(mode)});
+// swipe on phones and tablets
+let sx=null;stage.addEventListener('touchstart',e=>{if(mode||e.touches.length>1){sx=null;return}sx=e.touches[0].clientX},{passive:true});
+stage.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70){dx>0?next():prev()}sx=null});
+
+// helpers' speech
+const SAY={'الغلاف':['s','أهلًا يا بنات! اليوم نتعلّم <b>الدوال</b>!'],
+'خريطة الدرس':['r','خمس أفكار فقط، ونتتبّع كل كود <b>سطرًا سطرًا</b>.'],
+'ما الدالة؟':['s','أنا مثل الآلة: أعطيني <b>مدخلًا</b> وأعطيكِ <b>نتيجة</b>!'],
+'معامل أم وسيط؟':['r','<b>المعامل</b> صندوق، و<b>الوسيط</b> ما نضعه فيه.'],
+'return أم print؟':['s','<b>print</b> تقول الجواب، و<b>return</b> تعطيكِ إياه.'],
+'محلي أم عام؟':['r','ما يحدث في <b>الغرفة</b> يبقى في الغرفة!'],
+'الخلاصة':['s','صوّريها واحفظيها في ملزمتك! 📸'],
+'أسئلة الدرس':['r','وقت التحدي! <b>من تجيب أولًا؟</b>'],
+'واجب منزلي':['s','أحسنتن اليوم! <b>أراكن في الواجب</b>.'],
+'كفارة المجلس':['r','شكرًا لكُنّ يا مبدعات 💜']};
+const QSAY=[['s','فكّري جيدًا قبل أن تختاري!'],['r','اقرئي كل الخيارات أولًا.'],['s','تذكّري ما رأيناه في الأمثلة.'],['r','أنا متأكد أنكِ تعرفين الإجابة!']];
+const bud=document.getElementById('buddy'),bub=document.getElementById('bub'),chuse=document.getElementById('chuse');let bt;
+function say(w,t,ms){chuse.setAttribute('href',w==='s'?'#snake':'#robot');bub.className='bub'+(w==='s'?' s':'');bub.innerHTML=t;clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),ms||9000)}
+bud.addEventListener('click',e=>{e.stopPropagation();bub.classList.toggle('off');if(!bub.classList.contains('off')){clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),9000)}});
+btn('crew').onclick=()=>{body.classList.toggle('nobuddy');btn('crew').classList.toggle('act',!body.classList.contains('nobuddy'))};btn('crew').classList.add('act');
+function onSlide(){const s=S[cur];bud.style.display=(s.dataset.t==='الغلاف'||s.classList.contains('stepper'))?'none':'';
+ const v=SAY[s.dataset.t]||(s.classList.contains('quiz')?QSAY[cur%QSAY.length]:null);if(v)say(v[0],v[1]);else bub.classList.add('off');
+ document.getElementById('prog').style.width=((cur+1)/S.length*100)+'%'}
+function cheer(){bud.classList.remove('jump');void bud.offsetWidth;bud.classList.add('jump');say('s','<b>أحسنتِ!</b> إجابة صحيحة، رائعة!',5000);
+ const cols=['#F4B400','#E0245E','#7B61FF','#14A38B','#1F6FEB'];for(let i=0;i<46;i++){const c=document.createElement('span');c.className='conf';c.style.left=(Math.random()*1600)+'px';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.4)+'s';stage.appendChild(c);setTimeout(()=>c.remove(),2300)}}
+function oops(){say('r','قريبة! <b>حاولي مرة ثانية</b>.',4000)}
+S.forEach((s,i)=>{if(!s.classList.contains('dark'))s.classList.add('bg'+(i%3))});
+
+// ---- line-by-line stepper ----
+// each step: [highlighted line indexes, explanation, {b: boxes [name,value,kind,label], o: output lines}]
+// box kinds: '' normal, g global, l local, r returned value, gone (no longer exists)
+const STEP={
+def:{code:['def say_hi():','    print("أهلاً يا بنات!")','','say_hi()','say_hi()'],
+ steps:[[[0],'<b>def</b> تعني: سأصنع دالة. ثم <b>اسم الدالة</b> say_hi، ثم الأقواس <b>()</b> والنقطتان <b>:</b>',{}],
+ [[1],'الأوامر داخل الدالة تُكتب <b>بمسافة بادئة</b> (تبعد عن البداية). <br>انتبهي: <b>لم يُطبع شيء بعد!</b> نحن عرّفنا الدالة فقط.',{}],
+ [[3],'الآن <b>نستدعي</b> الدالة: نكتب اسمها مع الأقواس، فتُنفَّذ أوامرها.',{o:['أهلاً يا بنات!']}],
+ [[4],'نستدعيها مرة ثانية… فتعمل مرة ثانية! <b>نكتبها مرة ونستخدمها كثيرًا</b>.',{o:['أهلاً يا بنات!','أهلاً يا بنات!']}]]},
+param:{code:['def welcome(name):','    print("أهلاً", name)','','welcome("سارة")','welcome("ريم")'],
+ steps:[[[0],'<b>name</b> بين القوسين اسمه <b>معامل</b>: صندوق فارغ ينتظر قيمة.',{b:[['name','؟','','معامل']]}],
+ [[3],'عند الاستدعاء نرسل <b>"سارة"</b>، واسمها <b>وسيط</b>. فيصبح name = "سارة".',{b:[['name','"سارة"','','معامل']]}],
+ [[1],'تُنفَّذ الدالة وتطبع الترحيب باستخدام القيمة التي في الصندوق.',{b:[['name','"سارة"','','معامل']],o:['أهلاً سارة']}],
+ [[4,1],'استدعاء جديد بوسيط جديد <b>"ريم"</b>، فيتغيّر ما في الصندوق، وتتغيّر النتيجة.',{b:[['name','"ريم"','','معامل']],o:['أهلاً سارة','أهلاً ريم']}]]},
+ret:{code:['def double(n):','    return n * 2','','result = double(4)','print(result)'],
+ steps:[[[3],'نستدعي <b>double(4)</b>، فيذهب 4 إلى المعامل n.',{b:[['n','4','','معامل']]}],
+ [[1],'<b>return</b> تحسب n × 2 = 8، وتُرجع الرقم 8 <b>لمن استدعاها</b>، وتنتهي الدالة.',{b:[['n','4','','معامل'],['↩','8','r','القيمة المُرجَعة']]}],
+ [[3],'الرقم 8 رجع إلى مكان الاستدعاء، فحفظناه في المتغير <b>result</b>.',{b:[['result','8','r','حفظنا النتيجة']]}],
+ [[4],'نطبع result. <b>return</b> أعطتنا النتيجة لنستخدمها كما نريد.',{b:[['result','8','r','']],o:['8']}]]},
+dflt:{code:['def greet(name="طالبة"):','    print("أهلاً", name)','','greet("نورة")','greet()'],
+ steps:[[[0],'<b>="طالبة"</b> بعد المعامل تعني: إذا لم يصلني اسم، أستخدم <b>«طالبة»</b>. هذه <b>القيمة الافتراضية</b>.',{b:[['name','"طالبة"','','احتياطية']]}],
+ [[3,1],'أرسلنا <b>"نورة"</b>، فتُستخدم بدل القيمة الاحتياطية.',{b:[['name','"نورة"','','أرسلناها']],o:['أهلاً نورة']}],
+ [[4,1],'لم نرسل شيئًا: الأقواس فارغة. فتُستخدم القيمة الاحتياطية <b>«طالبة»</b>.',{b:[['name','"طالبة"','','احتياطية']],o:['أهلاً نورة','أهلاً طالبة']}]]},
+local:{code:['x = 10','','def change():','    x = 99','    print("داخل الدالة:", x)','','change()','print("خارج الدالة:", x)'],
+ steps:[[[0],'ننشئ متغيرًا <b>عامًا</b> x قيمته 10، خارج أي دالة.',{b:[['x','10','g','عامة']]}],
+ [[2],'نعرّف الدالة فقط، ولا تُنفَّذ الآن.',{b:[['x','10','g','عامة']]}],
+ [[6,3],'نستدعي الدالة. السطر <b>x = 99</b> داخلها ينشئ x <b>جديدة محلية</b> خاصة بالدالة.',{b:[['x','10','g','عامة'],['x','99','l','محلية']]}],
+ [[4],'داخل الدالة نرى x المحلية.',{b:[['x','10','g','عامة'],['x','99','l','محلية']],o:['داخل الدالة: 99']}],
+ [[7],'انتهت الدالة فاختفت x المحلية. وx العامة <b>ما زالت 10</b>!',{b:[['x','10','g','عامة'],['x','99','gone','اختفت']],o:['داخل الدالة: 99','خارج الدالة: 10']}]]},
+glob:{code:['x = 10','','def change():','    global x','    x = 99','','change()','print(x)'],
+ steps:[[[0],'متغير عام x قيمته 10.',{b:[['x','10','g','عامة']]}],
+ [[6,3],'نستدعي الدالة. <b>global x</b> تعني: لا تصنعي x جديدة، استخدمي <b>x العامة نفسها</b>.',{b:[['x','10','g','عامة']]}],
+ [[4],'الآن x = 99 تغيّر <b>المتغير العام</b> نفسه.',{b:[['x','99','g','عامة تغيّرت']]}],
+ [[7],'نطبع x… فتظهر 99. بدون global كانت ستبقى 10.',{b:[['x','99','g','عامة']],o:['99']}]]},
+tr1:{code:['def profileMessage(age, name):','    print("اسمي", name, "عمري", age)','','profileMessage(15, "ريم")'],
+ steps:[[[0,3],'🤔 <b>توقّعي أولًا</b> واكتبي الناتج في الدردشة!',{}],
+ [[3],'الوسائط تذهب للمعاملات <b>بالترتيب</b>: 15 للمعامل age، و"ريم" للمعامل name.',{b:[['age','15','','معامل'],['name','"ريم"','','معامل']]}],
+ [[1],'تطبع الدالة الكلمات والقيم بالترتيب المكتوب في print.',{b:[['age','15','',''],['name','"ريم"','','']],o:['اسمي ريم عمري 15']}]]},
+tr2:{code:['def f(x):','    return 5 * x','','print(f(2))','print(f(5))','print(f(6))'],
+ steps:[[[0,1],'🤔 الدالة تُرجع 5 × x. <b>توقّعي النواتج الثلاثة!</b>',{}],
+ [[3],'f(2): x = 2، فتُرجع 5 × 2 = 10.',{b:[['x','2','','معامل'],['↩','10','r','']],o:['10']}],
+ [[4],'f(5): x = 5، فتُرجع 25.',{b:[['x','5','','معامل'],['↩','25','r','']],o:['10','25']}],
+ [[5],'f(6): x = 6، فتُرجع 30.',{b:[['x','6','','معامل'],['↩','30','r','']],o:['10','25','30']}]]}};
+function viz(st){if(!st)return '';
+ const boxes=st.b?`<div class="boxes">${st.b.map(([n,v,k,lab])=>`<div class="vb ${k||''}"><span class="nm">${esc(n)}</span><div class="bx">${esc(v)}</div>${lab?`<small>${esc(lab)}</small>`:''}</div>`).join('')}</div>`:'';
+ const out=st.o?`<pre class="out">${esc(st.o.join('\n'))}</pre>`:'';
+ return boxes+out}
+function renderStep(s){const d=STEP[s.dataset.k],n=+(s.dataset.step||0),box=s.querySelector('.stp');
+ const st=n?d.steps[n-1]:null,hl=st?st[0]:[],doneUpTo=st?Math.max(...st[0]):-1;
+ const txt=n?st[1]:'سنقرأ الكود <b>سطرًا سطرًا</b>. اضغطي «التالي» لنعرف ماذا يفعل كل سطر.';
+ box.innerHTML=`<div class="lines${n===d.steps.length?' all':''}">${d.code.map((l,i)=>`<div class="ln${hl.includes(i)?' on':i<=doneUpTo?' done':''}"><i>${i+1}</i><span>${K(l)||' '}</span></div>`).join('')}</div>
+ <div class="sx"><p class="cnt">${n?`الخطوة ${ar(n)} من ${ar(d.steps.length)}`:'هيا نبدأ'}</p><div class="say">${txt}</div>
+ ${viz(st?st[2]:null)}
+ <p class="hint">«التالي» للخطوة التالية · «السابق» للرجوع</p></div>`}
+document.querySelectorAll('.stepper').forEach(renderStep);
+// fit
+function fit(){const w=innerWidth,h=innerHeight-64,sc=Math.min(w/1600,h/900)*.98;stage.style.transform=`translate(-50%,-50%) scale(${sc})`}
+addEventListener('resize',fit);fit();
+let start=0;try{start=+localStorage.getItem('fndeck')||0}catch(e){}
+S.forEach(s=>s.classList.remove('on'));cur=0;S[0].classList.add('on');go(start);
+}
+</script>
+</body>
+</html>

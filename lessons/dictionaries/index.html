@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القواميس</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*
+VOICE: a calm, confident classroom presenter for 9th-grade girls in a Teams lesson.
+IDEA: the lesson deck behaves like a teacher's whiteboard projected on a screen: slides you can write on.
+PICTURE: each slide's own example (code, its output, the window it opens) is the picture.
+COLOUR and TYPE: navy ink #14213D, white paper, magenta #B42A55 for the point that matters, blue #2B6CA3 support; Cairo headings, Tajawal text, JetBrains Mono code.
+LAYOUT: one 1600x900 stage scaled to fit, toolbar docked at the bottom, pen layer over the stage.
+*/
+:root{color-scheme:light;--navy:#14213D;--paper:#F6F7FA;--card:#fff;--pink:#B42A55;--pinkS:#FBE7EE;--blue:#2B6CA3;--blueS:#E3EEF8;--ink:#3D4659;--muted:#5A6275;--line:#DCE1EA;--green:#2E7D4F;--greenS:#E2F2E7;--red:#C0392B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#E9EDF3;overflow:hidden;font-family:'Tajawal',Tahoma,Arial,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0 0 64px 0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;box-shadow:0 6px 30px #14213d1f;padding:64px 80px 56px;display:none;flex-direction:column;gap:26px;overflow:hidden;border-radius:6px}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.slide.dark{background:linear-gradient(135deg,#fff 55%,#FBE7EE);color:var(--ink);justify-content:center}
+.eb{font:700 22px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink);margin:0}
+.dark .eb{color:var(--pink)}
+h1{font:800 96px/1.1 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+h2{font:800 50px/1.2 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0;text-wrap:balance}
+h3{font:700 30px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+p{margin:0;font-size:27px;line-height:1.55}
+.lead{font-size:29px}
+.dark .lead{color:var(--ink);max-width:1200px}
+.small{font-size:22px;color:var(--muted)}
+ul,ol{margin:0;padding-inline-start:36px;font-size:26px;line-height:1.7}
+.m{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate}
+.row{display:flex;gap:28px}
+.col{flex:1;display:flex;flex-direction:column;gap:16px}
+.card{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:28px 32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px #14213d0d}
+.card.p{border-top:7px solid var(--pink)}.card.b{border-top:7px solid var(--blue)}
+.tag{font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink)}.card.b .tag{color:var(--blue)}
+.num{flex:none;width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.code{position:relative;font:22px/1.6 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#F3F5FA;border:2px solid #DCE1EA;color:var(--navy);border-radius:16px;padding:22px 28px;white-space:pre;margin:0}
+.code .k{color:#B42A55;font-weight:600}.code .s{color:#2E7D4F}
+.run{position:absolute;top:12px;right:12px;font:700 18px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;background:#2E7D4F;color:#fff;border:0;border-radius:10px;padding:6px 16px;cursor:pointer;direction:rtl}
+.run:hover{background:#38945e}
+.out{font:22px/1.55 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#DCEBF4;color:var(--navy);border-radius:16px;padding:16px 28px;white-space:pre;margin:0}
+.lbl{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--blue)}
+.note{background:var(--pinkS);border-radius:14px;padding:18px 26px;font-size:25px;color:#3D2230}
+.tip{background:var(--blueS);border-radius:14px;padding:18px 26px;font-size:25px}
+table{border-collapse:collapse;width:100%;font-size:24px;background:#fff;border-radius:14px;overflow:hidden}
+th{background:var(--pink);color:#fff;font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:12px 20px;text-align:right}
+td{padding:11px 20px;border-bottom:1px solid var(--line);text-align:right}
+td.m{text-align:left;color:var(--navy);font-size:21px}
+tr:nth-child(even) td{background:#F4F6FA}
+.f{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.f.v{opacity:1;transform:none;pointer-events:auto}
+.win{direction:ltr;border:2px solid #9AA3B2;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #0003}
+.win .bar{background:#EDEFF3;border-bottom:1px solid #9AA3B2;font:15px Tahoma,sans-serif;padding:5px 10px;display:flex;justify-content:space-between;color:var(--navy)}
+.pill{border-radius:24px;color:#fff;display:grid;place-items:center;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:26px}
+.arrow{font:800 52px 'Cairo';color:var(--pink);align-self:center}
+/* mind map */
+.mm{display:flex;align-items:center;gap:0;flex:1}
+.mm .core{flex:none;width:330px;background:var(--navy);color:#fff;border-radius:30px;padding:34px;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.mm svg{flex:none;width:90px;height:520px}
+.mm .br{flex:1;display:flex;flex-direction:column;gap:18px}
+.mm .b{background:var(--blueS);border:2px solid var(--blue);border-radius:16px;padding:14px 24px;font-size:25px}
+.mm .b b{color:var(--navy);font-family:'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+a{color:var(--blue);font-weight:700}
+.dark a{color:var(--pink)}
+/* quiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{display:flex;align-items:center;gap:20px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 26px;font-size:28px;color:var(--navy);cursor:pointer;text-align:right;font-family:inherit;transition:background .25s,border-color .25s}
+.opt:hover{border-color:var(--blue)}
+.opt .l{flex:none;width:54px;height:54px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.opt.ok{background:var(--greenS);border-color:var(--green)}.opt.ok .l{background:var(--green)}
+.opt.no{background:#FBEAEA;border-color:var(--red)}.opt.no .l{background:var(--red)}
+.opt.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.why{background:var(--greenS);border-radius:14px;padding:18px 26px;font-size:26px;color:#16351F}
+.qbar{display:flex;align-items:center;gap:20px;font-size:22px;color:var(--muted)}
+.qbtn{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:8px 20px;cursor:pointer}
+.qbtn:hover{background:var(--navy);color:#fff}
+.timer{font:800 30px 'Cairo';color:var(--pink);min-width:70px}
+/* pen layer */
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:5;touch-action:none}
+body.pen #ink{pointer-events:auto;cursor:crosshair}
+body.eraser #ink{cursor:cell}
+/* toolbar */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid #DCE1EA;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;direction:rtl;z-index:10;flex-wrap:nowrap;overflow-x:auto}
+#bar button,#bar select{height:44px;min-width:44px;border:0;border-radius:10px;background:#EEF1F6;color:var(--navy);font:700 17px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;cursor:pointer;padding:0 12px;flex:none}
+#bar button:hover{background:#DDE3EC}
+#bar button.nav{min-width:110px;font-size:19px}#bar button.nx{background:var(--navy);color:#fff}#bar button.nx:hover{background:#24345c}
+#bar button.act{background:var(--pink);color:#fff}
+#bar button:focus-visible,.opt:focus-visible,.qbtn:focus-visible,.run:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#bar .sep{width:1px;height:32px;background:#DCE1EA;flex:none}
+#bar .dot{width:30px;height:30px;min-width:30px;border-radius:50%;padding:0;border:3px solid transparent}
+#bar .dot.act{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset;background-clip:padding-box}
+#count{color:var(--navy);font:700 18px 'Cairo';min-width:84px;text-align:center;flex:none}
+#bar select{max-width:230px}
+
+:root{--yel:#F4B400;--teal:#14A38B;--vio:#7B61FF}
+.slide.bg0{background:radial-gradient(circle at 100% 0,#FFE3EC 0 170px,transparent 171px),radial-gradient(circle at 0 100%,#E2F7F1 0 210px,transparent 211px),#fff}
+.slide.bg1{background:radial-gradient(circle at 0 0,#FFF3C9 0 160px,transparent 161px),radial-gradient(circle at 100% 100%,#EAE6FF 0 220px,transparent 221px),#fff}
+.slide.bg2{background:radial-gradient(circle at 100% 100%,#DDF0FF 0 200px,transparent 201px),radial-gradient(circle at 0 0,#FFE3EC 0 150px,transparent 151px),#fff}
+.slide.dark{background:radial-gradient(circle at 8% 85%,#E2F7F1 0 260px,transparent 261px),radial-gradient(circle at 95% 8%,#FFF3C9 0 190px,transparent 191px),linear-gradient(135deg,#fff 50%,#FBE7EE)}
+h2{color:var(--navy)}
+.eb{display:inline-block;align-self:flex-start;background:#FFE3EC;border-radius:999px;padding:2px 18px}
+.dark .eb{background:#fff}
+.card:nth-child(4n+2).p,.card:nth-child(4n+2).b{border-top-color:var(--teal)}
+.card:nth-child(4n+3).p,.card:nth-child(4n+3).b{border-top-color:var(--vio)}
+.card:nth-child(4n+4).p,.card:nth-child(4n+4).b{border-top-color:var(--yel)}
+.card:nth-child(4n+2) .num{background:var(--teal)}.card:nth-child(4n+3) .num{background:var(--vio)}.card:nth-child(4n+4) .num{background:var(--yel);color:var(--navy)}
+.card{border-radius:24px}
+.f.v{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.92)}}
+#prog{position:absolute;top:0;right:0;height:8px;background:linear-gradient(90deg,var(--yel),var(--pink),var(--vio));border-radius:0 6px 0 6px;z-index:6;transition:width .4s}
+.buddy{position:absolute;left:16px;bottom:10px;z-index:4;display:flex;align-items:flex-end;gap:6px;direction:ltr;cursor:pointer}
+.buddy svg.ch{width:118px;height:130px;flex:none;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px #14213d33)}
+.buddy.jump svg.ch{animation:jump .6s ease 2}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes jump{40%{transform:translateY(-38px) rotate(-6deg)}}
+.bub{direction:rtl;max-width:470px;background:#fff;border:3px solid var(--vio);border-radius:22px 22px 22px 4px;padding:12px 20px;font:600 23px/1.45 'Tajawal',Tahoma,sans-serif;color:var(--navy);margin-bottom:84px;box-shadow:0 6px 18px #14213d22;transition:opacity .4s,transform .4s;transform-origin:0 100%}
+.bub b{color:var(--pink)}
+.bub.s{border-color:var(--teal)}
+.bub.off{opacity:0;transform:scale(.6);pointer-events:none}
+body.nobuddy .buddy{display:none}
+.cover-crew{position:absolute;left:60px;bottom:70px;display:flex;gap:10px;align-items:flex-end;direction:ltr}
+.cover-crew svg{width:210px;height:230px;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 12px #14213d33)}
+.cover-crew svg+svg{animation-delay:-1.3s;width:190px;height:215px}
+.conf{position:absolute;top:-20px;width:14px;height:20px;border-radius:3px;z-index:7;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(960px) rotate(540deg);opacity:.6}}
+.blink{animation:blink 4s infinite;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.buddy svg.ch,.cover-crew svg,.f.v,.blink,.buddy.jump svg.ch{animation:none}.conf{display:none}}
+
+.stp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;min-height:0}
+.lines{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:18px;padding:16px 10px;direction:ltr;text-align:left;font:21px/1.35 'JetBrains Mono',monospace;color:var(--navy);align-self:start}
+.ln{display:flex;gap:14px;padding:5px 12px;border-radius:10px;white-space:pre;opacity:.4;transition:opacity .3s,background .3s}
+.ln i{font-style:normal;color:#9AA3B2;min-width:24px;text-align:right}
+.ln.done{opacity:.85}.ln.on{opacity:1;background:#FFF3C9;box-shadow:inset 4px 0 0 var(--yel)}
+.lines.all .ln{opacity:1}
+.ln .k{color:#B42A55;font-weight:600}.ln .s{color:#2E7D4F}
+.sx{display:flex;flex-direction:column;gap:18px}
+.sx .cnt{font:700 21px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--vio)}
+.sx .say{background:#fff;border:3px solid var(--vio);border-radius:22px;padding:20px 26px;font-size:27px;line-height:1.55;min-height:150px;box-shadow:0 6px 18px #14213d14}
+.sx .say b{color:var(--pink)}
+.boards{display:flex;gap:22px;direction:rtl}
+.board{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center}
+.board p{font:700 19px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--muted)}
+.board.scr p{color:var(--blue)}
+.mini{position:relative;width:100%;aspect-ratio:4/3;border:3px dashed #C9CED8;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#9AA3B2;font-size:19px;background:#fff;transition:background .35s}
+.mini.w{border-style:solid;border-color:#9AA3B2}
+.mini .rq{position:absolute;left:7.5%;top:10%;width:15%;height:20%;background:#D0403A;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mini.r .rq{transform:none}
+.mini.st{background-color:#0B1026;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#cfe 1px,transparent 1.4px);background-size:38px 34px,57px 49px;background-position:0 0,19px 21px}
+.hint{font-size:20px;color:var(--muted)}
+
+.mini3{display:flex;flex-direction:column;gap:6px;align-items:center}
+.mini3 .win{width:100%;max-width:400px}
+.mini3.none{border:3px dashed #C9CED8;border-radius:12px;height:260px;display:grid;place-items:center;color:#9AA3B2;font-size:20px;width:100%}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips span{border-radius:12px;padding:10px 12px;color:#fff;font:600 18px 'JetBrains Mono',monospace;direction:ltr;text-align:center}
+.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.shapes .card{align-items:center;text-align:center;padding:22px 16px}
+.shapes svg{width:120px;height:80px}
+.shapes .m{font-size:17px;color:var(--navy)}
+.clickpad{cursor:crosshair}
+.pdot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FFC93C;box-shadow:0 0 0 3px #14213D55;color:#fff;font:700 16px 'JetBrains Mono',monospace;white-space:nowrap;text-indent:18px;line-height:14px;text-shadow:0 1px 2px #000}
+
+.tree{display:flex;flex-direction:column;align-items:center;gap:18px}
+.trow{display:flex;gap:30px;width:100%}
+.tcol{flex:1;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.tnode{background:var(--navy);color:#fff;border-radius:14px;padding:12px 20px;text-align:center;font:700 25px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.tnode.top{padding:14px 40px;font-size:28px}
+.tnode.sm{background:#5A6275;font-size:22px;padding:8px 14px}
+.leaves{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.leaves span{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-size:21px}
+.leaves .hot{border-color:var(--blue);background:var(--blueS)}
+.leaves .star{border:3px solid var(--pink);background:var(--pinkS);font-weight:700;color:var(--pink)}
+.syntax{direction:ltr;text-align:center;background:#FFF6D9;border-radius:16px;padding:22px;font:600 30px 'JetBrains Mono',monospace;color:var(--navy)}
+.syntax .kk{color:var(--pink)}.syntax .vv{color:var(--blue)}
+.dv{direction:ltr;background:#fff;border:3px solid var(--vio);border-radius:20px;padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative;margin-top:8px}
+.dname{position:absolute;top:-16px;left:18px;background:var(--vio);color:#fff;border-radius:10px;padding:1px 14px;font:700 18px 'JetBrains Mono',monospace}
+.kv{display:flex;align-items:center;gap:10px;font:500 20px 'JetBrains Mono',monospace;transition:background .3s}
+.kv .k{background:#FBE7EE;color:#8A1E40;border-radius:9px;padding:4px 12px}
+.kv .v{background:#E3EEF8;color:#14213D;border-radius:9px;padding:4px 12px}
+.kv .ar{color:#9AA3B2}
+.kv em{font:700 16px 'Tajawal',sans-serif;font-style:normal;border-radius:8px;padding:2px 10px;margin-inline-start:auto}
+.kv.new .k,.kv.new .v{background:#D9F2E2;box-shadow:0 0 0 2px var(--green)}.kv.new em{background:var(--green);color:#fff}
+.kv.chg .v{background:#FFF0B8;box-shadow:0 0 0 2px var(--yel)}.kv.chg em{background:var(--yel);color:var(--navy)}
+.kv.hl{background:#FFF6D9;border-radius:10px}
+.dv .empty{color:#9AA3B2;font:600 22px 'JetBrains Mono',monospace;padding:6px}
+.vars{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.vars span{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:10px;padding:4px 12px;font:18px 'JetBrains Mono',monospace;color:var(--navy)}
+.vars b{color:var(--vio)}
+.stp .sx{gap:14px}
+.stp .sx .say{min-height:110px;font-size:25px}
+.stepper[data-k=bank] .lines{font-size:16.5px}
+
+.labmenu{display:flex;flex-wrap:wrap;gap:14px;max-width:1300px}
+.labmenu span{background:#fff;border:3px solid var(--vio);border-radius:16px;padding:12px 22px;font:700 26px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:var(--navy)}
+.lab .opts{gap:16px}.lab .opt{padding:14px 22px;font-size:26px}
+.lab h2{font-size:42px}
+.vault{display:flex;gap:12px;direction:ltr;justify-content:center}
+.vault span{width:64px;height:72px;border:4px dashed #B9A3D0;border-radius:14px;display:grid;place-items:center;font:800 36px 'JetBrains Mono',monospace;color:#B9A3D0}
+.vault span.on{border:4px solid var(--navy);background:#F4D97A;color:var(--navy)}
+.stamp{font:900 44px 'Baloo Bhaijaan 2',sans-serif;color:#C0392B;border:5px solid #C0392B;border-radius:12px;padding:0 24px;transform:rotate(-6deg);direction:ltr}
+.trapintro{display:flex;gap:20px;align-items:center;background:#F1EAF8;border:3px dashed #6A4C9C;border-radius:20px;padding:10px 24px}
+.trapch{width:96px;height:120px;flex:none}
+.trapintro p{font-size:25px}
+.tfgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tf{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,background .3s}
+.tfq{font:700 25px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:var(--navy);display:flex;gap:12px;align-items:flex-start}
+.tfn{flex:none;width:40px;height:40px;border-radius:50%;background:#6A4C9C;color:#fff;display:grid;place-items:center;font-size:20px}
+.tfb{display:flex;gap:12px}
+.tfo{flex:1;border:0;border-radius:999px;padding:10px;font:800 22px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:#fff;background:#4E9A63;cursor:pointer;box-shadow:0 4px 0 #2E6B40}
+.tfo.trapb{background:#C9504A;box-shadow:0 4px 0 #8E2F2A}
+.tfx{display:none;font-size:21px;background:var(--greenS);border-radius:10px;padding:8px 14px}
+.tf.good{border-color:var(--green);background:#F3FBF5}.tf.good .tfx{display:block}
+.tf.good .tfo:not(.picked){opacity:.35}
+.tf.bad{border-color:var(--red);animation:shake .35s}
+.tfgrid.c3{grid-template-columns:1fr 1fr 1fr;gap:14px}
+.tfgrid.c3 .tf{padding:12px 14px}.tfgrid.c3 .tfq{font-size:22px}.tfgrid.c3 .tfo{font-size:18px;padding:8px 4px}.tfgrid.c3 .tfx{font-size:18px}
+.tfo.cg{background:#4E9A63;box-shadow:0 4px 0 #2E6B40}.tfo.cy{background:#D9A520;box-shadow:0 4px 0 #9C7410}.tfo.cr{background:#C9504A;box-shadow:0 4px 0 #8E2F2A}
+.legend{font-size:22px;background:#FFF6D6;border-radius:14px;padding:8px 18px;margin:0}
+.opgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.op{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.opx{font-size:21px;background:#EAF2FB;border-radius:10px;padding:8px 14px;margin:0}
+.shuf,.ord{display:flex;flex-direction:column;gap:10px}
+.shuf span{border:2px dashed #B9A3D0;border-radius:12px;padding:10px 16px;font-size:22px;background:#fff}
+.ord{padding-inline-start:40px;font-size:22px}.ord li{direction:rtl}.ord .m{background:var(--greenS);border-radius:10px;padding:4px 12px;font-size:21px}
+@media (prefers-reduced-motion:reduce){.slide.on,.opt.no{animation:none}.f{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="snake" viewBox="0 0 120 130">
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#2FA866" stroke-width="28" stroke-linecap="round"/>
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#7BD89F" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 13"/>
+<ellipse cx="56" cy="34" rx="33" ry="28" fill="#2FA866"/>
+<ellipse cx="56" cy="40" rx="24" ry="15" fill="#7BD89F"/>
+<g class="blink"><circle cx="44" cy="28" r="10" fill="#fff"/><circle cx="68" cy="28" r="10" fill="#fff"/><circle cx="46" cy="29" r="5" fill="#14213D"/><circle cx="70" cy="29" r="5" fill="#14213D"/><circle cx="48" cy="26" r="1.8" fill="#fff"/><circle cx="72" cy="26" r="1.8" fill="#fff"/></g>
+<ellipse cx="34" cy="42" rx="6" ry="4" fill="#FF9DB8"/><ellipse cx="79" cy="42" rx="6" ry="4" fill="#FF9DB8"/>
+<path d="M49 45 Q57 52 65 45" fill="none" stroke="#14213D" stroke-width="3" stroke-linecap="round"/>
+<path d="M57 50 L57 58 M57 58 L53 62 M57 58 L61 62" stroke="#E0245E" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M28 10 L40 16 L28 24 Z M52 10 L40 16 L52 24 Z" fill="#FF5C8A"/><circle cx="40" cy="16" r="4" fill="#E0245E"/>
+</symbol>
+<symbol id="robot" viewBox="0 0 120 140">
+<line x1="60" y1="8" x2="60" y2="24" stroke="#5A4BD1" stroke-width="4"/><circle cx="60" cy="8" r="7" fill="#F4B400"/>
+<rect x="16" y="22" width="88" height="64" rx="20" fill="#7B61FF"/>
+<rect x="27" y="33" width="66" height="42" rx="12" fill="#14213D"/>
+<g class="blink"><rect x="38" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/><rect x="70" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/></g>
+<path d="M48 63 Q60 71 72 63" fill="none" stroke="#6EE7F9" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="12" cy="54" r="7" fill="#5A4BD1"/><circle cx="108" cy="54" r="7" fill="#5A4BD1"/>
+<rect x="34" y="90" width="52" height="40" rx="14" fill="#5B8DEF"/>
+<path d="M60 117 C50 108 52 100 60 105 C68 100 70 108 60 117 Z" fill="#FF5C8A"/>
+<rect x="20" y="96" width="12" height="26" rx="6" fill="#7B61FF"/><rect x="88" y="96" width="12" height="26" rx="6" fill="#7B61FF"/>
+</symbol><symbol id="trap" viewBox="0 0 120 150"><rect x="32" y="4" width="56" height="32" rx="4" fill="#2E2340"/><rect x="18" y="33" width="84" height="9" rx="4" fill="#2E2340"/><rect x="32" y="25" width="56" height="7" fill="#E0245E"/><circle cx="60" cy="74" r="32" fill="#8FD3A6"/><circle cx="47" cy="70" r="5" fill="#14213D"/><circle cx="74" cy="70" r="9" fill="#fff" stroke="#C9A227" stroke-width="3"/><circle cx="74" cy="70" r="4" fill="#14213D"/><path d="M83 72 Q90 90 84 104" stroke="#C9A227" stroke-width="2" fill="none"/><path d="M44 86 Q52 80 60 86 Q68 80 76 86" stroke="#14213D" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 94 Q60 102 72 94" stroke="#14213D" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 150 L36 110 L84 110 L92 150 Z" fill="#6A4C9C"/><path d="M52 110 L60 126 L68 110 Z" fill="#fff"/><circle cx="60" cy="122" r="3" fill="#E0245E"/></symbol></defs></svg>
+<div id="wrap"><div id="stage">
+
+<section class="slide dark" data-t="الغلاف">
+<p class="eb">المهارات الرقمية · الصف الثالث المتوسط</p>
+<h1>القواميس</h1>
+<p class="lead">الدرس الرابع: نخزّن البيانات في بايثون على شكل <b>مفتاح : قيمة</b></p>
+<div class="cover-crew" aria-hidden="true"><svg><use href="#snake"/></svg><svg><use href="#robot"/></svg></div>
+<p class="lead" style="color:var(--blue);font-weight:700">معنا اليوم: <b style="color:#2FA866">بايثونة</b> و<b style="color:var(--vio)">زِر</b> ليساعدانا في الشرح!</p>
+<p class="small">التنقل: زر «التالي» أو المسافة أو السهم الأيمن، و«السابق» بالسهم الأيسر · القلم: زر «قلم» أو حرف P</p>
+</section>
+
+<section class="slide" data-t="خريطة الدرس">
+<p class="eb">خريطة الدرس</p>
+<h2>ماذا سنتعلم اليوم؟</h2>
+<div class="mm">
+<div class="core">القواميس في بايثون</div>
+<svg viewBox="0 0 90 520" aria-hidden="true"><g fill="none" stroke="#2B6CA3" stroke-width="2.5"><path d="M90 260 C45 260 45 40 0 40"/><path d="M90 260 C45 260 45 150 0 150"/><path d="M90 260 L0 260"/><path d="M90 260 C45 260 45 370 0 370"/><path d="M90 260 C45 260 45 480 0 480"/></g></svg>
+<div class="br">
+<div class="b f"><b>هياكل البيانات</b> · القائمة والصف والقاموس</div>
+<div class="b f"><b>إنشاء القاموس</b> · بالأقواس { } أو بالأمر dict()</div>
+<div class="b f"><b>الوصول والتعديل</b> · بالمفتاح [ ] أو get()</div>
+<div class="b f"><b>دوال القاموس</b> · get و update و keys و values و clear</div>
+<div class="b f"><b>الحذف واستخدامات الهياكل</b> · del، ومتى نختار كل هيكل</div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-t="هياكل البيانات">
+<p class="eb">١ · هياكل البيانات</p>
+<h2>أين يقع القاموس بين هياكل البيانات؟</h2>
+<div class="tree">
+<div class="tnode top">هياكل البيانات (Data Structures)</div>
+<div class="trow">
+<div class="tcol"><div class="tnode">هياكل بيانات بسيطة</div><div class="leaves"><span>صحيحة Integer</span><span>حقيقية Real</span><span>نصية Character</span><span>منطقية Boolean</span></div></div>
+<div class="tcol"><div class="tnode">هياكل بيانات غير بسيطة</div>
+<div class="trow" style="gap:16px"><div class="tcol"><div class="tnode sm">خطية</div><div class="leaves"><span class="hot">القائمة List</span><span class="hot">الصف Tuple</span><span class="star">القاموس Dictionary</span><span>الملف File</span><span>المصفوفة Array</span><span>المجموعة Set</span></div></div>
+<div class="tcol" style="flex:0 0 200px"><div class="tnode sm">غير خطية</div><div class="leaves"><span>الشجرة Tree</span><span>المخطط Graph</span></div></div></div></div>
+</div>
+</div>
+<p class="tip f">تعلّمنا سابقًا <b>القائمة</b> و<b>الصف</b>، واليوم نتعلم <b style="color:var(--pink)">القاموس</b>.</p>
+</section>
+
+<section class="slide" data-t="القائمة والصف">
+<p class="eb">١ · تذكير سريع</p>
+<h2>القائمة (List) والصف (Tuple)</h2>
+<div class="row">
+<div class="card b"><p class="tag">القائمة: أقواس مربعة [ ]</p>
+<pre class="code" style="font-size:20px">fruits=[<span class="s">"apple"</span>,<span class="s">"orange"</span>,<span class="s">"banana"</span>]
+print(<span class="s">"fruits list:"</span>,fruits)</pre>
+<pre class="out f">fruits list: ['apple', 'orange', 'banana']</pre>
+<p><b>قابلة للتغيير</b>: نضيف ونعدّل ونحذف عناصرها، ونصل إليها <b>برقم الفهرس</b>.</p></div>
+<div class="card p"><p class="tag">الصف: أقواس دائرية ( )</p>
+<pre class="code" style="font-size:20px">PersonalInfo=(<span class="s">"Khaled"</span>,<span class="s">"khaled@edu.sa"</span>,1234)
+print(PersonalInfo)</pre>
+<pre class="out f">('Khaled', 'khaled@edu.sa', 1234)</pre>
+<p><b>غير قابل للتعديل</b>، لذلك هو أكثر أمانًا لبيانات ثابتة مثل رقم الهوية والبريد.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="ما القاموس؟">
+<p class="eb">٢ · القاموس (Dictionary)</p>
+<h2>ما القاموس؟</h2>
+<p class="lead">هيكل بيانات <b>قابل للتغيير</b>، كل عنصر فيه زوج: <b style="color:var(--pink)">مفتاح : قيمة</b> (key : value). نصل إلى العنصر <b>بمفتاحه</b> وليس برقم فهرس.</p>
+<div class="syntax">dictionary_name = { <b class="kk">key1</b> : <b class="vv">value1</b> , <b class="kk">key2</b> : <b class="vv">value2</b> , … }</div>
+<div class="row">
+<div class="card p f"><span class="num">١</span><h3>أقواس متعرجة { }</h3><p>لتعريف القاموس، والنقطتان <b>:</b> تفصلان المفتاح عن القيمة.</p></div>
+<div class="card p f"><span class="num">٢</span><h3>المفتاح لا يتكرر</h3><p>لا يمكن وجود عنصرين بنفس المفتاح؛ كل مفتاح يوصلنا لقيمة واحدة.</p></div>
+<div class="card p f"><span class="num">٣</span><h3>مثل جهات الاتصال!</h3><p>الاسم (المفتاح) ← رقم الجوال (القيمة). نبحث بالاسم لا بالترتيب.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="إنشاء القاموس">
+<p class="eb">٣ · إنشاء القاموس</p>
+<h2>طريقتان لإنشاء القاموس</h2>
+<div class="row">
+<div class="card b"><p class="tag">١. بالأقواس المتعرجة { }</p>
+<pre class="code" style="font-size:18px">ArabGulf={<span class="s">"Saudi Arabia"</span>:<span class="s">"Riyadh"</span>,
+          <span class="s">"Oman"</span>:<span class="s">"Muscat"</span>,
+          <span class="s">"Bahrain"</span>:<span class="s">"Manama"</span>}
+print(ArabGulf)</pre>
+<pre class="out f" style="font-size:18px">{'Saudi Arabia': 'Riyadh', 'Oman': 'Muscat',
+ 'Bahrain': 'Manama'}</pre></div>
+<div class="card p"><p class="tag">٢. بالأمر dict()</p>
+<pre class="code" style="font-size:18px">ArabGulf=dict(SaudiArabia=<span class="s">"Riyadh"</span>,
+              Oman=<span class="s">"Muscat"</span>,
+              Bahrain=<span class="s">"Manama"</span>)
+print(ArabGulf)</pre>
+<pre class="out f" style="font-size:18px">{'SaudiArabia': 'Riyadh', 'Oman': 'Muscat',
+ 'Bahrain': 'Manama'}</pre>
+<p class="small f">مع dict() يُكتب المفتاح <b>بلا علامات تنصيص وبلا مسافات</b>، لذلك صار SaudiArabia.</p></div>
+</div>
+<p class="note f">يمكن في بايثون استخدام علامات تنصيص <b>مفردة ' '</b> أو <b>مزدوجة " "</b>.</p>
+</section>
+
+<section class="slide" data-t="قاموس واحد بطريقتين">
+<p class="eb">٣ · إنشاء القاموس · مثال إضافي</p>
+<h2>قاموس درجات الطالبات: بالطريقتين</h2>
+<div class="row">
+<div class="card b"><p class="tag">بالأقواس { }</p>
+<pre class="code" style="font-size:20px">Marks={<span class="s">"Sara"</span>:95, <span class="s">"Noura"</span>:88, <span class="s">"Reem"</span>:92}
+print(Marks)</pre>
+<pre class="out f">{'Sara': 95, 'Noura': 88, 'Reem': 92}</pre></div>
+<div class="card p"><p class="tag">بالأمر dict()</p>
+<pre class="code" style="font-size:20px">Marks=dict(Sara=95, Noura=88, Reem=92)
+print(Marks)</pre>
+<pre class="out f">{'Sara': 95, 'Noura': 88, 'Reem': 92}</pre></div>
+</div>
+<table class="f" style="font-size:22px">
+<tr><th style="width:300px">انتبهي إلى</th><th>الطريقة { }</th><th>الطريقة dict()</th></tr>
+<tr><td>المفتاح</td><td>بين علامتي تنصيص <span class="m">"Sara"</span></td><td>بلا علامات تنصيص <span class="m">Sara</span>، وبلا مسافات</td></tr>
+<tr><td>بين المفتاح والقيمة</td><td>نقطتان <span class="m">:</span></td><td>علامة يساوي <span class="m">=</span></td></tr>
+<tr><td>بين العناصر</td><td colspan="2">فاصلة <span class="m">,</span> في الطريقتين، والنتيجة واحدة</td></tr>
+</table>
+</section>
+
+<section class="slide" data-t="حوّلي بين الطريقتين">
+<p class="eb">٣ · إنشاء القاموس · تدرّبي</p>
+<h2>حوّلي القاموس من طريقة إلى أخرى</h2>
+<div class="row">
+<div class="card b"><p class="tag">١. اكتبيه بالأمر dict()</p>
+<pre class="code" style="font-size:20px">Phone={<span class="s">"Sara"</span>:<span class="s">"0501"</span>, <span class="s">"Huda"</span>:<span class="s">"0552"</span>}</pre>
+<p class="lbl f">الإجابة:</p>
+<pre class="code f" style="font-size:20px;background:#E2F2E7">Phone=dict(Sara=<span class="s">"0501"</span>, Huda=<span class="s">"0552"</span>)</pre>
+<p class="small f">حذفنا علامات التنصيص من المفتاح، ووضعنا = مكان النقطتين.</p></div>
+<div class="card p"><p class="tag">٢. اكتبيه بالأقواس { }</p>
+<pre class="code" style="font-size:20px">Cities=dict(Jeddah=<span class="s">"Makkah"</span>, Abha=<span class="s">"Asir"</span>)</pre>
+<p class="lbl f">الإجابة:</p>
+<pre class="code f" style="font-size:20px;background:#E2F2E7">Cities={<span class="s">"Jeddah"</span>:<span class="s">"Makkah"</span>, <span class="s">"Abha"</span>:<span class="s">"Asir"</span>}</pre>
+<p class="small f">وضعنا المفتاح بين علامتي تنصيص، ونقطتين مكان =.</p></div>
+</div>
+<p class="note f"><b>سؤال تفكير:</b> لماذا لا نستطيع كتابة <span class="m">dict(Saudi Arabia="Riyadh")</span>؟ لأن المفتاح في dict() <b>لا يقبل المسافات</b>.</p>
+</section>
+
+<section class="slide stepper" data-t="قاموس من إدخال المستخدم" data-k="input">
+<p class="eb">٣ · إنشاء القاموس · مثال سطرًا سطرًا</p>
+<h2>قاموس تُدخل المستخدمة بياناته</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="الوصول إلى العناصر">
+<p class="eb">٤ · الوصول إلى عناصر القاموس</p>
+<h2>طريقتان للوصول إلى العنصر: بالمفتاح</h2>
+<div class="row">
+<div class="col"><pre class="code" style="font-size:19px">ArabGulf={
+    <span class="s">"SaudiArabia"</span>:<span class="s">"Riyadh"</span>,
+    <span class="s">"Oman"</span>:<span class="s">"Muscat"</span>,
+    <span class="s">"Bahrain"</span>:<span class="s">"Manama"</span>
+    }
+capital1=ArabGulf[<span class="s">"SaudiArabia"</span>]
+print(capital1)
+capital2=ArabGulf.get(<span class="s">"Oman"</span>)
+print(capital2)</pre>
+<pre class="out f">Riyadh
+Muscat</pre></div>
+<div class="col">
+<div class="card b f" style="flex:none"><p class="tag">١. المفتاح داخل أقواس مربعة [ ]</p><p><span class="m">ArabGulf["SaudiArabia"]</span> ← Riyadh</p></div>
+<div class="card p f" style="flex:none"><p class="tag">٢. الدالة get()</p><p><span class="m">ArabGulf.get("Oman")</span> ← Muscat</p></div>
+<p class="note f"><b>الفرق الرئيسي:</b> القائمة نصل لعناصرها <b>برقم الفهرس</b>، والقاموس <b>بالمفتاح</b>.</p>
+</div>
+</div>
+</section>
+
+<section class="slide stepper" data-t="تغيير قيمة عنصر" data-k="emp">
+<p class="eb">٤ · تعديل القاموس · مثال سطرًا سطرًا</p>
+<h2>تغيير قيمة عنصر داخل القاموس</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="دوال القاموس">
+<p class="eb">٥ · الدوال المستخدمة مع القاموس</p>
+<h2>دوال القاموس: ماذا تفعل كل دالة؟</h2>
+<table style="font-size:23px">
+<tr><th style="width:330px">الدالة</th><th>الاستخدام (من الكتاب)</th><th style="width:380px">بلغة بسيطة</th></tr>
+<tr><td class="m">dictName.get(x)</td><td>ترجع القيمة المرتبطة بالمفتاح x، وإن لم يوجد ترجع قيمة خالية (None)</td><td><b>أعطيني</b> قيمة هذا المفتاح</td></tr>
+<tr class="f"><td class="m">dictName.update(x)</td><td>تضيف أزواجًا جديدة إن لم توجد مفاتيحها، أو تحدّث قيمة المفاتيح الموجودة</td><td><b>أضيفي</b> أو <b>حدّثي</b></td></tr>
+<tr class="f"><td class="m">dictName.values()</td><td>ترجع جميع القيم الموجودة في القاموس</td><td>كل <b>القيم</b></td></tr>
+<tr class="f"><td class="m">dictName.keys()</td><td>ترجع جميع المفاتيح الموجودة في القاموس</td><td>كل <b>المفاتيح</b></td></tr>
+<tr class="f"><td class="m">dictName.clear()</td><td>تحذف جميع العناصر الموجودة في القاموس</td><td><b>فرّغي</b> القاموس</td></tr>
+</table>
+<p class="small">نستبدل كلمة dictName باسم القاموس الذي أنشأناه.</p>
+</section>
+
+<section class="slide" data-t="الدالة get">
+<p class="eb">٥ · دوال القاموس · get()</p>
+<h2>الدالة <span class="m">get()</span></h2>
+<div class="row" style="flex:1">
+<div class="col" style="flex:0 0 640px">
+<div class="syntax" style="font-size:26px;padding:16px"><b class="kk">dictName</b>.get(<b class="vv">key</b>)</div>
+<div class="card b" style="flex:none"><p class="tag">كيف أستخدمها؟</p><ol style="font-size:23px;line-height:1.6"><li>اكتبي <b>اسم القاموس</b> ثم نقطة.</li><li>اكتبي <b>get</b>.</li><li>بين القوسين <b>المفتاح</b> الذي تبحثين عن قيمته.</li><li>إن لم يوجد المفتاح ترجع <b>None</b> (قيمة خالية).</li></ol></div>
+</div>
+<div class="col"><p class="lbl">مثال</p>
+<pre class="code" style="font-size:19px">Marks={<span class="s">"Sara"</span>:95, <span class="s">"Noura"</span>:88, <span class="s">"Reem"</span>:92}
+print(Marks.get(<span class="s">"Noura"</span>))
+print(Marks.get(<span class="s">"Huda"</span>))</pre>
+<pre class="out f">88
+None</pre>
+<p class="note f"><b>الفرق عن [ ]:</b> <span class="m">Marks["Huda"]</span> تُظهر <b>رسالة خطأ</b> لأن المفتاح غير موجود، أما get فترجع None بهدوء.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="الدالة update">
+<p class="eb">٥ · دوال القاموس · update()</p>
+<h2>الدالة <span class="m">update()</span></h2>
+<div class="row" style="flex:1">
+<div class="col" style="flex:0 0 640px">
+<div class="syntax" style="font-size:26px;padding:16px"><b class="kk">dictName</b>.update({<b class="vv">key : value</b>})</div>
+<div class="card b" style="flex:none"><p class="tag">كيف أستخدمها؟</p><ol style="font-size:23px;line-height:1.6"><li>اكتبي اسم القاموس ثم <b>.update</b>.</li><li>بين القوسين ضعي <b>قاموسًا صغيرًا</b> { } فيه العنصر.</li><li>المفتاح <b>غير موجود</b> ← يُضاف عنصرًا جديدًا.</li><li>المفتاح <b>موجود</b> ← تتحدث قيمته.</li></ol></div>
+</div>
+<div class="col"><p class="lbl">مثال</p>
+<pre class="code" style="font-size:19px">Marks={<span class="s">"Sara"</span>:95, <span class="s">"Noura"</span>:88, <span class="s">"Reem"</span>:92}
+Marks.update({<span class="s">"Huda"</span>:90})
+Marks.update({<span class="s">"Sara"</span>:100})
+print(Marks)</pre>
+<pre class="out f">{'Sara': 100, 'Noura': 88, 'Reem': 92,
+ 'Huda': 90}</pre>
+<p class="note f">Huda <b>أُضيفت</b> لأنها جديدة، و Sara <b>تغيّرت</b> درجتها من 95 إلى 100.</p></div>
+</div>
+</section>
+
+<section class="slide stepper" data-t="مثال الكتاب update" data-k="upd">
+<p class="eb">٥ · الدالة update() · مثال سطرًا سطرًا</p>
+<h2>مثال الكتاب: update() على أرقام الهوية</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="الدالتان keys و values">
+<p class="eb">٥ · دوال القاموس · keys() و values()</p>
+<h2>الدالة <span class="m">keys() و values()</span></h2>
+<div class="row" style="flex:1">
+<div class="col" style="flex:0 0 640px">
+<div class="syntax" style="font-size:26px;padding:16px"><b class="kk">dictName</b>.keys()<br><b class="kk">dictName</b>.values()</div>
+<div class="card b" style="flex:none"><p class="tag">كيف أستخدمها؟</p><ol style="font-size:23px;line-height:1.6"><li>اكتبي اسم القاموس ثم نقطة.</li><li><b>keys</b> للمفاتيح، و <b>values</b> للقيم.</li><li>القوسان <b>فارغان</b>: لا نضع شيئًا بينهما.</li></ol></div>
+</div>
+<div class="col"><p class="lbl">مثال</p>
+<pre class="code" style="font-size:19px">Marks={<span class="s">"Sara"</span>:95, <span class="s">"Noura"</span>:88, <span class="s">"Reem"</span>:92}
+print(Marks.keys())
+print(Marks.values())</pre>
+<pre class="out f">dict_keys(['Sara', 'Noura', 'Reem'])
+dict_values([95, 88, 92])</pre>
+<p class="note f">keys أعطتنا <b>أسماء الطالبات</b>، و values أعطتنا <b>درجاتهن</b>.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="الدالة clear">
+<p class="eb">٥ · دوال القاموس · clear()</p>
+<h2>الدالة <span class="m">clear()</span></h2>
+<div class="row" style="flex:1">
+<div class="col" style="flex:0 0 640px">
+<div class="syntax" style="font-size:26px;padding:16px"><b class="kk">dictName</b>.clear()</div>
+<div class="card b" style="flex:none"><p class="tag">كيف أستخدمها؟</p><ol style="font-size:23px;line-height:1.6"><li>اكتبي اسم القاموس ثم <b>.clear()</b>.</li><li>القوسان <b>فارغان</b>.</li><li>تُحذف كل العناصر ويبقى القاموس <b>فارغًا</b> { }.</li></ol></div>
+</div>
+<div class="col"><p class="lbl">مثال</p>
+<pre class="code" style="font-size:19px">Marks={<span class="s">"Sara"</span>:95, <span class="s">"Noura"</span>:88, <span class="s">"Reem"</span>:92}
+Marks.clear()
+print(Marks)</pre>
+<pre class="out f" style="font-size:30px">{}</pre>
+<p class="note f">القاموس ما زال موجودًا لكنه فارغ. أما <span class="m">del Marks</span> فتحذفه نهائيًا.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="حذف عنصر">
+<p class="eb">٦ · حذف عنصر من القاموس</p>
+<h2>الكلمة del: نحذف عنصرًا أو القاموس كله</h2>
+<div class="row">
+<div class="card b"><p class="tag">حذف عنصر واحد بمفتاحه</p>
+<pre class="code" style="font-size:19px">del ArabGulf[<span class="s">"Oman"</span>]
+print(ArabGulf)</pre>
+<pre class="out f">{'SaudiArabia': 'Riyadh', 'Bahrain': 'Manama'}</pre>
+<p class="f">اختفى عنصر <b>Oman</b> فقط.</p></div>
+<div class="card p"><p class="tag">حذف القاموس بأكمله</p>
+<pre class="code" style="font-size:19px">del ArabGulf
+print(ArabGulf)</pre>
+<pre class="out f" style="color:#C0392B">NameError: name 'ArabGulf' is not defined</pre>
+<p class="f">رسالة خطأ لأننا نطبع قاموسًا <b>حذفناه</b> فلم يعد موجودًا.</p></div>
+</div>
+<p class="tip f"><b>قارني:</b> <span class="m">clear()</span> تُفرغ القاموس ويبقى <span class="m">{}</span>، أما <span class="m">del</span> فتحذفه نهائيًا.</p>
+</section>
+
+<section class="slide" data-t="استخدامات هياكل البيانات">
+<p class="eb">٧ · استخدامات هياكل البيانات</p>
+<h2>متى أستخدم القائمة أو الصف أو القاموس؟</h2>
+<div class="row">
+<div class="card b"><span class="num">[ ]</span><h3>القائمة (List)</h3><p>عند الحاجة إلى <b>تغيير</b> عناصرها بشكل متكرر.</p><p class="small">مثال: قائمة المشتريات</p></div>
+<div class="card b f"><span class="num">( )</span><h3>الصف (Tuple)</h3><p>عند تخزين بيانات <b>دون الحاجة إلى تغييرها</b>.</p><p class="small">مثال: رقم الهوية</p></div>
+<div class="card b f"><span class="num">{ }</span><h3>القاموس (Dictionary)</h3><p>١. ربط منطقي بين <b>المفتاح والقيمة</b>.<br>٢. <b>البحث</b> عن البيانات بمفتاح محدد.</p><p class="small">مثال: دليل الهاتف</p></div>
+</div>
+</section>
+
+<section class="slide dark" data-t="وقت المعمل">
+<p class="eb">من معمل بايثون</p>
+<h1>وقت المعمل! 🧪</h1>
+<p class="lead">نتدرب معًا على أنشطة <b>معمل بايثون</b>، ثم تكملينها في المعمل:</p>
+<div class="labmenu">
+<span>⏱️ تحدي ٣٠ ثانية</span><span>🎩 Mr. Trap صائد الأخطاء</span><span>🔮 توقّعي</span><span>🚦 إشارة المرور</span><span>✋ إجابتي + مدى ثقتي</span><span>💻 تحدي البرمجة</span>
+</div>
+</section>
+
+<section class="slide quiz lab" data-t="تحدي ٣٠ ثانية 1" data-ans="1">
+<p class="eb">⏱️ تحدي ٣٠ ثانية · السؤال ١ من ٥</p>
+<h2>القاموس يُكتب بين:</h2>
+<div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">[ ]</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span><span class="m">{ }</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">( )</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (ب) — القاموس بالأقواس المتعرجة.</p>
+<div class="qbar"><button class="qbtn tm">ابدئي ٣٠ ثانية ⏱️</button><span class="timer"></span><button class="qbtn reveal">إظهار الإجابة</button><span>الإجابة الصحيحة تكسب النقاط مهما كان وقتها، فلا تستعجلي على حساب الدقة.</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="تحدي ٣٠ ثانية 2" data-ans="2">
+<p class="eb">⏱️ تحدي ٣٠ ثانية · السؤال ٢ من ٥</p>
+<h2>ما الذي يفصل المفتاح عن القيمة في <span class="m">{ }</span>؟</h2>
+<div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">,</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span><span class="m">=</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">:</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (ج) — النقطتان بين المفتاح والقيمة، والفاصلة بين العناصر.</p>
+<div class="qbar"><button class="qbtn tm">ابدئي ٣٠ ثانية ⏱️</button><span class="timer"></span><button class="qbtn reveal">إظهار الإجابة</button><span>الإجابة الصحيحة تكسب النقاط مهما كان وقتها، فلا تستعجلي على حساب الدقة.</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="تحدي ٣٠ ثانية 3" data-ans="0">
+<p class="eb">⏱️ تحدي ٣٠ ثانية · السؤال ٣ من ٥</p>
+<h2><span class="m">get</span> لمفتاح غير موجود ترجع:</h2>
+<div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">None</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span>رسالة خطأ</span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">0</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (أ) — get آمنة: ترجع None ولا تُظهر خطأ.</p>
+<div class="qbar"><button class="qbtn tm">ابدئي ٣٠ ثانية ⏱️</button><span class="timer"></span><button class="qbtn reveal">إظهار الإجابة</button><span>الإجابة الصحيحة تكسب النقاط مهما كان وقتها، فلا تستعجلي على حساب الدقة.</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="تحدي ٣٠ ثانية 4" data-ans="2">
+<p class="eb">⏱️ تحدي ٣٠ ثانية · السؤال ٤ من ٥</p>
+<h2>أي دالة تحذف جميع العناصر؟</h2>
+<div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">keys()</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span><span class="m">update()</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">clear()</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (ج) — clear تفرّغ القاموس فيبقى {}.</p>
+<div class="qbar"><button class="qbtn tm">ابدئي ٣٠ ثانية ⏱️</button><span class="timer"></span><button class="qbtn reveal">إظهار الإجابة</button><span>الإجابة الصحيحة تكسب النقاط مهما كان وقتها، فلا تستعجلي على حساب الدقة.</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="تحدي ٣٠ ثانية 5" data-ans="1">
+<p class="eb">⏱️ تحدي ٣٠ ثانية · السؤال ٥ من ٥</p>
+<h2>المفتاح في القاموس:</h2>
+<div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span>يتكرر كما نريد</span></button><button class="opt" data-j="1"><span class="l">ب</span><span>لا يتكرر</span></button><button class="opt" data-j="2"><span class="l">ج</span><span>رقم فهرس يبدأ من 0</span></button></div>
+<p class="why f">الإجابة الصحيحة: (ب) — كل مفتاح فريد، ونصل به للقيمة.</p>
+<div class="qbar"><button class="qbtn tm">ابدئي ٣٠ ثانية ⏱️</button><span class="timer"></span><button class="qbtn reveal">إظهار الإجابة</button><span>الإجابة الصحيحة تكسب النقاط مهما كان وقتها، فلا تستعجلي على حساب الدقة.</span></div>
+</section>
+
+<section class="slide" data-t="Mr. Trap صائد الأخطاء">
+<p class="eb">🎩 من المعمل</p>
+<h2>Mr. Trap: صائد الأخطاء</h2>
+<div class="trapintro"><svg class="trapch" aria-hidden="true"><use href="#trap"/></svg><p><b>Mr. Trap:</b> أنا صائد الأخطاء! سأقول كلامًا أو أكتب كودًا، وأحيانًا أخبّئ فيه فخًّا 😏. هل تستطيعين كشفي؟ لا تصدقيني بسرعة!</p></div>
+<div class="tfgrid"><div class="tf" data-a="f"><p class="tfq"><span class="tfn">١</span>نصل إلى القيم في القاموس بالفهرس 0 و1 و2.</p>
+<div class="tfb"><button class="tfo" data-v="t">✓ كلامه صحيح</button><button class="tfo trapb" data-v="f">🪤 فيه فخ!</button></div><p class="tfx">فخ! في القاموس نصل للقيمة <b>بالمفتاح</b> لا بالفهرس.</p></div><div class="tf" data-a="f"><p class="tfq"><span class="tfn">٢</span>هذا يطبع درجة هند بأمان حتى لو لم تكن موجودة:</p><pre class="code" style="font-size:19px;margin:0">g = {"Sara": 95}
+print(g["Hind"])</pre>
+<div class="tfb"><button class="tfo" data-v="t">✓ كلامه صحيح</button><button class="tfo trapb" data-v="f">🪤 فيه فخ!</button></div><p class="tfx">فخ! [ ] مع مفتاح غير موجود تُظهر <b>رسالة خطأ</b>. الآمن هو <b>g.get("Hind")</b> الذي يرجع None.</p></div><div class="tf" data-a="t"><p class="tfq"><span class="tfn">٣</span>في القاموس لا يتكرر المفتاح نفسه.</p>
+<div class="tfb"><button class="tfo" data-v="t">✓ كلامه صحيح</button><button class="tfo trapb" data-v="f">🪤 فيه فخ!</button></div><p class="tfx">صحيح! كل مفتاح فريد.</p></div><div class="tf" data-a="t"><p class="tfq"><span class="tfn">٤</span>هذا يعدّل درجة سارة إلى 97:</p><pre class="code" style="font-size:19px;margin:0">g = {"Sara": 95}
+g["Sara"] = 97</pre>
+<div class="tfb"><button class="tfo" data-v="t">✓ كلامه صحيح</button><button class="tfo trapb" data-v="f">🪤 فيه فخ!</button></div><p class="tfx">صحيح! التعيين لمفتاح موجود يغيّر قيمته.</p></div></div>
+</section>
+
+<section class="slide quiz lab" data-t="توقّعي ١" data-ans="0">
+<p class="eb">🔮 CODE LAB · ص١٨٧ · توقّعي</p>
+<h2>ماذا تطبع <span class="m">ArabGulf.get("Qatar")</span> والمفتاح غير موجود؟</h2>
+<pre class="code" style="font-size:21px">ArabGulf={"SaudiArabia":"Riyadh", "Oman":"Muscat"}
+print(ArabGulf.get("Qatar"))</pre><div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">None</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span>رسالة خطأ <span class="m">KeyError</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">Doha</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (أ) — get آمنة: ترجع <b>None</b> بلا خطأ. أما <span class="m">ArabGulf["Qatar"]</span> فتُظهر KeyError.</p>
+<div class="qbar"><button class="qbtn show">3…2…1 SHOW!</button><button class="qbtn reveal">إظهار الإجابة</button><span class="timer"></span><span>اكتبي حرف إجابتك في الدردشة</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="توقّعي ٢" data-ans="0">
+<p class="eb">🔮 CODE LAB · ص١٩١ · حذف القاموس كاملًا ثم طباعته!</p>
+<h2>توقّعي: ماذا سيحدث؟</h2>
+<pre class="code" style="font-size:21px">ArabGulf={"SaudiArabia":"Riyadh", "Oman":"Muscat"}
+del ArabGulf
+print(ArabGulf)</pre><div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span>خطأ <span class="m">NameError</span> لأن القاموس حُذف</span></button><button class="opt" data-j="1"><span class="l">ب</span><span>يطبع <span class="m">{}</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span>يطبع القاموس كما هو</span></button></div>
+<p class="why f">الإجابة الصحيحة: (أ) — <span class="m">del ArabGulf</span> يحذف القاموس <b>نفسه</b> فلا يعود موجودًا، فتظهر NameError. لو أردنا قاموسًا فارغًا {} نستخدم <b>clear()</b>.</p>
+<div class="qbar"><button class="qbtn show">3…2…1 SHOW!</button><button class="qbtn reveal">إظهار الإجابة</button><span class="timer"></span><span>اكتبي حرف إجابتك في الدردشة</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="فقاعة كودة" data-ans="0">
+<p class="eb">💬 أكملي فقاعة كودة</p>
+<h2><b>كودة:</b> إذن الفرق الأهم بين القائمة والقاموس… ؟</h2>
+<div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span>القائمة نصل إلى عناصرها <b>بالفهرس</b>، والقاموس <b>بالمفتاح</b></span></button><button class="opt" data-j="1"><span class="l">ب</span><span>القاموس لا يمكن تعديله</span></button><button class="opt" data-j="2"><span class="l">ج</span><span>القائمة لا تقبل النصوص</span></button></div>
+<p class="why f">الإجابة الصحيحة: (أ) — القائمة: فهرس 0، 1، 2… والقاموس: مفتاح ← قيمة. وكلاهما يمكن تعديله ويقبل النصوص.</p>
+<div class="qbar"><button class="qbtn show">3…2…1 SHOW!</button><button class="qbtn reveal">إظهار الإجابة</button><span class="timer"></span><span>اكتبي حرف إجابتك في الدردشة</span></div>
+</section>
+
+<section class="slide" data-t="ارفعي اللون المناسب">
+<p class="eb">🚦 إشارة المرور · COLOR SHOW</p>
+<h2>ارفعي اللون المناسب</h2>
+<p class="legend">🟢 صحيحة · 🟡 صحيحة جزئيًا · 🔴 غير صحيحة — ارفعي اللون أمام الكاميرا أو اكتبيه في الدردشة، ثم اضغطي اللون لكشف الإجابة.</p>
+<div class="tfgrid c3"><div class="tf" data-a="g"><p class="tfq"><span class="tfn">١</span>القاموس يُكتب بين أقواس متعرجة <span class="m">{ }</span> والنقطتان تفصلان المفتاح عن القيمة.</p><div class="tfb"><button class="tfo cg" data-v="g">🟢 صحيحة</button><button class="tfo cy" data-v="y">🟡 جزئيًا</button><button class="tfo cr" data-v="r">🔴 خطأ</button></div><p class="tfx">صحيحة تمامًا ✔</p></div><div class="tf" data-a="r"><p class="tfq"><span class="tfn">٢</span>يمكن أن يتكرر المفتاح نفسه مرتين في القاموس.</p><div class="tfb"><button class="tfo cg" data-v="g">🟢 صحيحة</button><button class="tfo cy" data-v="y">🟡 جزئيًا</button><button class="tfo cr" data-v="r">🔴 خطأ</button></div><p class="tfx">المفتاح <b>فريد</b>. لو كررناه تبقى آخر قيمة فقط.</p></div><div class="tf" data-a="g"><p class="tfq"><span class="tfn">٣</span><span class="m">get()</span> ترجع <span class="m">None</span> إذا لم تجد المفتاح.</p><div class="tfb"><button class="tfo cg" data-v="g">🟢 صحيحة</button><button class="tfo cy" data-v="y">🟡 جزئيًا</button><button class="tfo cr" data-v="r">🔴 خطأ</button></div><p class="tfx">صحيحة، ولا تظهر رسالة خطأ.</p></div><div class="tf" data-a="y"><p class="tfq"><span class="tfn">٤</span><span class="m">update()</span> تضيف عناصر جديدة إلى القاموس.</p><div class="tfb"><button class="tfo cg" data-v="g">🟢 صحيحة</button><button class="tfo cy" data-v="y">🟡 جزئيًا</button><button class="tfo cr" data-v="r">🔴 خطأ</button></div><p class="tfx">جزئيًا: تضيف الجديد <b>وتحدّث</b> قيمة المفتاح الموجود أيضًا.</p></div><div class="tf" data-a="r"><p class="tfq"><span class="tfn">٥</span><span class="m">del ArabGulf</span> يفرّغ القاموس ويبقيه موجودًا.</p><div class="tfb"><button class="tfo cg" data-v="g">🟢 صحيحة</button><button class="tfo cy" data-v="y">🟡 جزئيًا</button><button class="tfo cr" data-v="r">🔴 خطأ</button></div><p class="tfx">del يحذفه <b>كاملًا</b>. التفريغ مع بقائه هو <b>clear()</b>.</p></div><div class="tf" data-a="r"><p class="tfq"><span class="tfn">٦</span><span class="m">keys()</span> ترجع جميع القيم.</p><div class="tfb"><button class="tfo cg" data-v="g">🟢 صحيحة</button><button class="tfo cy" data-v="y">🟡 جزئيًا</button><button class="tfo cr" data-v="r">🔴 خطأ</button></div><p class="tfx">keys ترجع <b>المفاتيح</b>، و values ترجع القيم.</p></div></div>
+</section>
+
+<section class="slide quiz lab" data-t="إجابتي + مدى ثقتي 1" data-ans="1">
+<p class="eb">✋ إجابتي + مدى ثقتي · ١ من ٤</p>
+<h2>ما الناتج؟</h2>
+<p class="note" style="padding:10px 22px;font-size:23px"><b>إجابتي + مدى ثقتي:</b> اختاري الإجابة أولًا، ثم ثقتك: ١ خمّنت … ٥ أستطيع شرحها لغيري.</p><pre class="code" style="font-size:21px">numbers={1:"One", 2:"Two"}
+numbers.clear()
+print(numbers)</pre><div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">None</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span><span class="m">{}</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span>خطأ</span></button></div>
+<p class="why f">الإجابة الصحيحة: (ب) — clear تفرّغ القاموس فيبقى {}.</p>
+<div class="qbar"><button class="qbtn show">3…2…1 SHOW!</button><button class="qbtn reveal">إظهار الإجابة</button><span class="timer"></span><span>ارفعي يدك أو اكتبي رقم ثقتك <b>من ١ إلى ٥</b> في الدردشة</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="إجابتي + مدى ثقتي 2" data-ans="2">
+<p class="eb">✋ إجابتي + مدى ثقتي · ٢ من ٤</p>
+<h2>ما الناتج؟</h2>
+<p class="note" style="padding:10px 22px;font-size:23px"><b>إجابتي + مدى ثقتي:</b> اختاري الإجابة أولًا، ثم ثقتك: ١ خمّنت … ٥ أستطيع شرحها لغيري.</p><pre class="code" style="font-size:21px">d={"x":1,"y":2}
+del d["x"]
+print(len(d))</pre><div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">2</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span><span class="m">0</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">1</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (ج) — حذفنا x فبقي عنصر واحد، و <b>len</b> تعطي عدد العناصر.</p>
+<div class="qbar"><button class="qbtn show">3…2…1 SHOW!</button><button class="qbtn reveal">إظهار الإجابة</button><span class="timer"></span><span>ارفعي يدك أو اكتبي رقم ثقتك <b>من ١ إلى ٥</b> في الدردشة</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="إجابتي + مدى ثقتي 3" data-ans="1">
+<p class="eb">✋ إجابتي + مدى ثقتي · ٣ من ٤</p>
+<h2>ما الناتج؟</h2>
+<p class="note" style="padding:10px 22px;font-size:23px"><b>إجابتي + مدى ثقتي:</b> اختاري الإجابة أولًا، ثم ثقتك: ١ خمّنت … ٥ أستطيع شرحها لغيري.</p><pre class="code" style="font-size:21px">d={"a":1}
+d.update({"a":5})
+print(d)</pre><div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">{'a': 1, 'a': 5}</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span><span class="m">{'a': 5}</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">{'a': 6}</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (ب) — المفتاح a موجود، فتتحدث قيمته ولا يتكرر.</p>
+<div class="qbar"><button class="qbtn show">3…2…1 SHOW!</button><button class="qbtn reveal">إظهار الإجابة</button><span class="timer"></span><span>ارفعي يدك أو اكتبي رقم ثقتك <b>من ١ إلى ٥</b> في الدردشة</span></div>
+</section>
+
+<section class="slide quiz lab" data-t="إجابتي + مدى ثقتي 4" data-ans="1">
+<p class="eb">✋ إجابتي + مدى ثقتي · ٤ من ٤</p>
+<h2>ما الناتج؟</h2>
+<p class="note" style="padding:10px 22px;font-size:23px"><b>إجابتي + مدى ثقتي:</b> اختاري الإجابة أولًا، ثم ثقتك: ١ خمّنت … ٥ أستطيع شرحها لغيري.</p><pre class="code" style="font-size:21px">numbers={1:"One", 2:"Two", 3:"Three"}
+print(numbers[2])</pre><div class="opts"><button class="opt" data-j="0"><span class="l">أ</span><span><span class="m">One</span></span></button><button class="opt" data-j="1"><span class="l">ب</span><span><span class="m">Two</span></span></button><button class="opt" data-j="2"><span class="l">ج</span><span><span class="m">Three</span></span></button><button class="opt" data-j="3"><span class="l">د</span><span><span class="m">2</span></span></button></div>
+<p class="why f">الإجابة الصحيحة: (ب) — هذا <b>فخ الفهرس</b>! 2 هنا <b>مفتاح</b> وليس فهرسًا، وقيمته Two.</p>
+<div class="qbar"><button class="qbtn show">3…2…1 SHOW!</button><button class="qbtn reveal">إظهار الإجابة</button><span class="timer"></span><span>ارفعي يدك أو اكتبي رقم ثقتك <b>من ١ إلى ٥</b> في الدردشة</span></div>
+</section>
+
+<section class="slide stepper" data-t="تحدي البرمجة" data-k="avg">
+<p class="eb">💻 تحدي البرمجة: معدلات الطالبات · ص١٩٤ (تدريب ٥)</p>
+<h2>أنشئي قاموس المعدلات، واطبعي، وأضيفي، ثم فرّغي</h2>
+<div class="stp"></div>
+</section>
+
+
+<div id="qhere"></div>
+
+<div id="prog"></div>
+<div class="buddy" id="buddy" title="اضغطي لإظهار الكلام أو إخفائه"><svg class="ch" id="chsvg"><use id="chuse" href="#snake"/></svg><div class="bub" id="bub"></div></div>
+<canvas id="ink" width="1600" height="900"></canvas>
+</div></div>
+
+<nav id="bar" aria-label="أدوات العرض">
+<button id="prev" title="السابق (السهم الأيسر)" class="nav">→ السابق</button>
+<span id="count">1 / 1</span>
+<button id="next" title="التالي (السهم الأيمن أو المسافة)" class="nav nx">التالي ←</button>
+<select id="jump" aria-label="الانتقال إلى شريحة"></select>
+<span class="sep"></span>
+<button id="pen" title="القلم (P)">قلم</button>
+<button id="hl" title="قلم التظليل (H)">تظليل</button>
+<button class="dot act" data-c="#E0245E" style="background:#E0245E" aria-label="أحمر"></button>
+<button class="dot" data-c="#1F6FEB" style="background:#1F6FEB" aria-label="أزرق"></button>
+<button class="dot" data-c="#2E7D4F" style="background:#2E7D4F" aria-label="أخضر"></button>
+<button class="dot" data-c="#14213D" style="background:#14213D" aria-label="كحلي"></button>
+<button id="er" title="الممحاة (E)">ممحاة</button>
+<button id="undo" title="تراجع (Z)">تراجع</button>
+<button id="clr" title="مسح الشريحة (C)">مسح</button>
+<span class="sep"></span>
+<button id="crew" title="إظهار أو إخفاء الشخصيات">الشخصيات</button>
+<button id="fs" title="ملء الشاشة (F)">⛶</button>
+</nav>
+
+<script>
+{
+const Q=[
+'HW',
+['q16','ما ناتج <span class="m">print(dict(Riyadh=1, Jeddah=2))</span>؟',['<span class="m">{&#39;Riyadh&#39;: 1, &#39;Jeddah&#39;: 2}</span>','<span class="m">[Riyadh, Jeddah]</span>','<span class="m">(1, 2)</span>','رسالة خطأ'],0,'dict() تنشئ قاموسًا، وتضع المفاتيح بين علامات تنصيص عند الطباعة.'],
+['q17','لماذا كُتب المفتاح <span class="m">SaudiArabia</span> بلا مسافة في dict()؟',['لأنه أقصر','لأن المفتاح في dict() بلا تنصيص ولا يقبل المسافات','لأن المسافة تحذف العنصر','لا يوجد سبب'],1,'المفتاح في dict() يُكتب مثل اسم المتغير.'],
+['q18','في <span class="m">{"a":1, "b":2}</span> ما وظيفة النقطتين <span class="m">:</span>؟',['تفصل بين العناصر','تفصل المفتاح عن القيمة','تنهي القاموس','تحذف العنصر'],1,'النقطتان بين المفتاح والقيمة، والفاصلة بين العناصر.'],
+['q8','ما الفرق بين القائمة والقاموس في الوصول للعناصر؟',['لا فرق بينهما','القائمة بالمفتاح والقاموس بالفهرس','القائمة برقم الفهرس والقاموس بالمفتاح','كلاهما بالمفتاح'],2,'هذا هو الاختلاف الرئيسي بينهما (تدريب 1).'],
+['q9','هل يمكن أن يتكرر المفتاح نفسه في القاموس؟',['نعم دائمًا','لا، كل مفتاح لا يتكرر','نعم إذا اختلفت القيمة','نعم في dict() فقط'],1,'كل مفتاح يوصلنا لقيمة واحدة فقط.'],
+['q12','ماذا ترجع <span class="m">Marks.get("Huda")</span> إذا لم تكن Huda موجودة؟',['رسالة خطأ','قيمة خالية <span class="m">None</span>','أول عنصر','صفر'],1,'get ترجع None إن لم تجد المفتاح.'],
+['q19','ما ناتج <span class="m">print(Marks.values())</span> للقاموس <span class="m">{"Sara":95,"Noura":88}</span>؟',['<span class="m">dict_keys([&#39;Sara&#39;, &#39;Noura&#39;])</span>','<span class="m">dict_values([95, 88])</span>','<span class="m">{}</span>','<span class="m">None</span>'],1,'values ترجع القيم فقط.'],
+['q11','ما ناتج طباعة القاموس بعد <span class="m">clear()</span>؟',['<span class="m">None</span>','<span class="m">{}</span>','<span class="m">NameError</span>','<span class="m">[]</span>'],1,'clear تفرّغه فيبقى قاموسًا فارغًا.'],
+['q4','بعد <span class="m">Students["Ali"]="Social Studies"</span> ماذا تصبح قيمة Ali؟',['<span class="m">English Language</span>','<span class="m">Social Studies</span>','يُحذف Ali','يظهر خطأ'],1,'التعيين لمفتاح موجود يغيّر قيمته (تدريب «جرّب بنفسك» في الكتاب).']];
+const L=['أ','ب','ج','د'],ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const cls=Q.slice(0,Q.indexOf('HW')),hw=Q.slice(Q.indexOf('HW')+1);
+const qs=(arr,tag,ask)=>arr.map((q,i)=>`<section class="slide quiz" data-t="${tag} ${i+1}" data-ans="${q[3]}">
+<p class="eb">${tag==='سؤال'?'':'واجب منزلي · '}سؤال ${ar(i+1)} من ${ar(arr.length)}</p>
+<h2>${q[1]}</h2>
+<div class="opts">${q[2].map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${L[j]}</span><span>${o}</span></button>`).join('')}</div>
+<p class="why f">الإجابة الصحيحة: (${L[q[3]]}) — ${q[4]}</p>
+<div class="qbar"><button class="qbtn reveal">اكشفي الإجابة</button>${tag==='سؤال'?'<button class="qbtn tm">مؤقت ٣٠ ثانية</button><span class="timer"></span>':''}<span>${ask}</span></div>
+</section>`).join('');
+const hwIntro=`<section class="slide dark" data-t="واجب منزلي"><p class="eb">انتهت الحصة · شكرًا لكُنّ</p><h1>واجب منزلي</h1><p class="lead">٩ أسئلة للمراجعة في المنزل: اضغطي على الإجابة التي تختارينها لتعرفي إن كانت صحيحة.</p><p class="lead">وجرّبي بنفسك: أنشئي قاموسًا فيه أسماء ثلاث طالبات والفاكهة المفضلة لكل واحدة.</p></section>`;
+document.getElementById('qhere').outerHTML=qs(cls,'سؤال','اكتبي حرف إجابتك في دردشة تيمز، ثم اضغطي على الإجابة.')+hwIntro+qs(hw,'واجب','اختاري إجابتك بالضغط عليها.');
+
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.slide')],cv=document.getElementById('ink'),cx=cv.getContext('2d');
+let cur=0;
+// add run buttons to code blocks whose next sibling output is a fragment
+for(const c of document.querySelectorAll('.code')){const o=c.nextElementSibling;if(o&&o.classList.contains('out')){const b=document.createElement('button');b.className='run';b.textContent='▶ تشغيل';b.onclick=()=>{showFrag(o);fill(o)};c.appendChild(b)}}
+const pad=n=>String(n).padStart(2,'0');
+function fill(o){const d=new Date(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ if(o.dataset.live==='time')o.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())} ${days[d.getDay()]} ${d.getHours()<12?'AM':'PM'}`;
+ if(o.dataset.live==='date')o.textContent=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function showFrag(el){el.classList.add('v');if(el.dataset.live)fill(el)}
+const frags=s=>[...s.querySelectorAll('.f')];
+// jump list
+const jump=document.getElementById('jump');jump.innerHTML=S.map((s,i)=>`<option value="${i}">${i+1}. ${s.dataset.t}</option>`).join('');
+// drawings per slide
+const ink=S.map(()=>[]);
+function redraw(){cx.clearRect(0,0,1600,900);for(const st of ink[cur]){cx.globalAlpha=st.h?0.35:1;cx.strokeStyle=st.c;cx.lineWidth=st.w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();st.p.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(st.p.length===1)cx.lineTo(st.p[0][0]+.1,st.p[0][1]);cx.stroke()}cx.globalAlpha=1}
+function go(i,back){i=Math.max(0,Math.min(S.length-1,i));S[cur].querySelectorAll('video').forEach(v=>v.pause());S[cur].classList.remove('on');cur=i;const s=S[cur];s.classList.add('on');
+ if(back&&!s.classList.contains('quiz'))frags(s).forEach(showFrag);if(s.classList.contains('stepper')&&typeof STEP!=='undefined'){s.dataset.step=back?STEP[s.dataset.k].steps.length:(s.dataset.step||0);renderStep(s)}
+ document.getElementById('count').textContent=`${cur+1} / ${S.length}`;jump.value=cur;redraw();
+ onSlide();try{history.replaceState(null,'','#s'+(cur+1))}catch(e){} try{localStorage.setItem('libdeck',cur)}catch(e){}}
+function next(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n<STEP[s.dataset.k].steps.length){s.dataset.step=n+1;renderStep(s);return}}if(s.classList.contains('quiz')&&!s.dataset.done){reveal(s);return}const f=frags(s).find(e=>!e.classList.contains('v'));if(f){showFrag(f);return}go(cur+1)}
+function prev(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n>0){s.dataset.step=n-1;renderStep(s);return}}go(cur-1,true)}
+// quiz
+function reveal(s){s.dataset.done=1;s.querySelector(`.opt[data-j="${s.dataset.ans}"]`).classList.add('ok');showFrag(s.querySelector('.why'));stopT(s)}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o&&!document.body.classList.contains('pen')){const s=o.closest('.slide');if(+o.dataset.j===+s.dataset.ans){if(!s.dataset.done)cheer();reveal(s)}else{o.classList.remove('no');void o.offsetWidth;o.classList.add('no');oops()}}
+ const r=e.target.closest('.reveal');if(r)reveal(r.closest('.slide'));
+ const t=e.target.closest('.tm');if(t)startT(t.closest('.slide'))});
+const timers=new Map();
+function startT(s){stopT(s);let n=30;const el=s.querySelector('.timer');el.textContent=ar(n);timers.set(s,setInterval(()=>{n--;el.textContent=n>0?ar(n):'انتهى!';if(n<=0)stopT(s)},1000))}
+function stopT(s){clearInterval(timers.get(s));timers.delete(s)}
+// pen
+let mode=null,color='#E0245E',stroke=null;
+const body=document.body,btn=id=>document.getElementById(id);
+function setMode(m){mode=mode===m?null:m;body.classList.toggle('pen',!!mode);body.classList.toggle('eraser',mode==='er');for(const k of['pen','hl','er'])btn(k).classList.toggle('act',mode===k)}
+btn('pen').onclick=()=>setMode('pen');btn('hl').onclick=()=>setMode('hl');btn('er').onclick=()=>setMode('er');
+btn('clr').onclick=()=>{ink[cur]=[];redraw()};btn('undo').onclick=()=>{ink[cur].pop();redraw()};
+for(const d of document.querySelectorAll('.dot'))d.onclick=()=>{color=d.dataset.c;document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('act',x===d));if(!mode||mode==='er')setMode('pen')};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height]};
+function eraseAt(p){const before=ink[cur].length;ink[cur]=ink[cur].filter(st=>!st.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<22));if(ink[cur].length!==before)redraw()}
+cv.addEventListener('pointerdown',e=>{if(!mode)return;cv.setPointerCapture(e.pointerId);const p=pt(e);if(mode==='er'){eraseAt(p);stroke='er';return}
+ stroke={c:color,w:mode==='hl'?26:5,h:mode==='hl',p:[p]};ink[cur].push(stroke);redraw()});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const p=pt(e);if(stroke==='er'){eraseAt(p);return}stroke.p.push(p);redraw()});
+const end=()=>{stroke=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+// nav
+btn('next').onclick=next;btn('prev').onclick=prev;jump.onchange=()=>{go(+jump.value);jump.blur()};
+btn('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+stage.addEventListener('click',e=>{if(mode||e.target.closest('button,a,select,video,.clickpad'))return;if(!S[cur].classList.contains('quiz'))next()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='VIDEO')return;const k=e.key;
+ if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='p'||k==='P'||k==='ح')setMode('pen');else if(k==='h'||k==='H'||k==='ا')setMode('hl');else if(k==='e'||k==='E'||k==='ث')setMode('er');
+ else if(k==='c'||k==='C'||k==='ؤ'){ink[cur]=[];redraw()}else if(k==='z'||k==='Z'||k==='ئ'){ink[cur].pop();redraw()}
+ else if(k==='f'||k==='F'||k==='ب')btn('fs').click();else if(k==='Escape'&&mode)setMode(mode)});
+
+const SAY={'الغلاف':['s','أهلًا يا بنات! اليوم نتعرف على <b>القاموس</b>: أذكى طريقة لترتيب البيانات!'],
+'خريطة الدرس':['r','خمس محطات، ومع كل محطة <b>أمثلة وأسئلة</b>!'],
+'هياكل البيانات':['s','القاموس من هياكل البيانات <b>الخطية</b>، مثل القائمة والصف.'],
+'القائمة والصف':['r','القائمة <b>[ ]</b> تتغير، والصف <b>( )</b> ثابت لا يتغير.'],
+'ما القاموس؟':['s','تخيّلي جهات الاتصال: تبحثين <b>بالاسم</b> فيظهر الرقم. هذا هو القاموس!'],
+'إنشاء القاموس':['r','<b>{ }</b> أو <b>dict()</b>، والنتيجة واحدة.'],
+'الوصول إلى العناصر':['s','المفتاح هو <b>كلمة السر</b> للوصول إلى القيمة.'],
+'دوال القاموس':['r','خمس دوال: <b>get</b> و<b>update</b> و<b>keys</b> و<b>values</b> و<b>clear</b>.'],
+'قاموس واحد بطريقتين':['s','نفس القاموس، <b>طريقتان</b> للكتابة، و<b>نتيجة واحدة</b>!'],
+'حوّلي بين الطريقتين':['r','فكّري أولًا، ثم اضغطي «التالي» لتظهر <b>الإجابة</b>.'],
+'الدالة get':['s','get <b>لا تغضب</b>: إن لم تجد المفتاح تقول None فقط.'],
+'الدالة update':['r','update ذكية: <b>جديد</b>؟ تضيفه. <b>موجود</b>؟ تحدّثه.'],
+'الدالتان keys و values':['s','<b>keys</b> = المفاتيح، <b>values</b> = القيم. والقوسان فارغان!'],
+'الدالة clear':['r','clear <b>تفرّغ</b> القاموس، لكنه يبقى موجودًا.'],
+'حذف عنصر':['r','انتبهي: بعد <b>del</b> القاموس كله لا يمكن طباعته!'],
+'استخدامات هياكل البيانات':['s','لكل هيكل <b>وظيفته</b>: نختار حسب ما نحتاجه.'],
+'وقت المعمل':['r','وقت التحدي! جهّزن <b>الدردشة</b> للإجابات السريعة!'],
+'فقاعة كودة':['r','ساعدن <b>كودة</b> تكمل جملتها!'],
+'واجب منزلي':['s','أحسنتن اليوم! <b>أراكن في الواجب</b>.']};
+const QSAY=[['s','فكّري جيدًا قبل أن تختاري!'],['r','اقرئي كل الخيارات أولًا.'],['s','تذكّري ما رأيناه في الأمثلة.'],['r','أنا متأكد أنكِ تعرفين الإجابة!']];
+const bud=document.getElementById('buddy'),bub=document.getElementById('bub'),chuse=document.getElementById('chuse');let bt;
+function say(w,t,ms){chuse.setAttribute('href',w==='s'?'#snake':'#robot');bub.className='bub'+(w==='s'?' s':'');bub.innerHTML=t;clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),ms||9000)}
+bud.addEventListener('click',e=>{e.stopPropagation();bub.classList.toggle('off');if(!bub.classList.contains('off')){clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),9000)}});
+btn('crew').onclick=()=>{body.classList.toggle('nobuddy');btn('crew').classList.toggle('act',!body.classList.contains('nobuddy'))};btn('crew').classList.add('act');
+function onSlide(){const s=S[cur];bud.style.display=(s.dataset.t==='الغلاف'||s.classList.contains('stepper')||s.querySelector('video,.clickpad,.tfgrid,.opgrid'))?'none':'';
+ const v=SAY[s.dataset.t]||(s.classList.contains('quiz')?QSAY[cur%QSAY.length]:null);if(v)say(v[0],v[1]);else bub.classList.add('off');
+ document.getElementById('prog').style.width=((cur+1)/S.length*100)+'%'}
+function cheer(){bud.classList.remove('jump');void bud.offsetWidth;bud.classList.add('jump');say('s','<b>أحسنتِ!</b> إجابة صحيحة، رائعة!',5000);
+ const cols=['#F4B400','#E0245E','#7B61FF','#14A38B','#1F6FEB'];for(let i=0;i<46;i++){const c=document.createElement('span');c.className='conf';c.style.left=(Math.random()*1600)+'px';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.4)+'s';stage.appendChild(c);setTimeout(()=>c.remove(),2300)}}
+function oops(){say('r','قريبة! <b>حاولي مرة ثانية</b>.',4000)}
+S.forEach((s,i)=>{if(!s.classList.contains('dark'))s.classList.add('bg'+(i%3))});
+
+// ---- line-by-line stepper ----
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const K=(t)=>esc(t).replace(/("[^"]*")/g,'<span class="s">$1</span>').replace(/^(\s*)(for|del|print)\b/,'$1<span class="k">$2</span>');
+const G=[["'SaudiArabia'","'Riyadh'"],["'Oman'","'Muscat'"],["'Bahrain'","'Manama'"]];
+const E=[["'Khalid'","'Project Manager'"],["'Saad'","'Data Analyst'"],["'Hamad'","'Software Engineer'"]];
+const ID=[["'Khalid'","154327"],["'Saad'","154876"],["'Hamad'","164523"]];
+const B=[["123","['Ali', 15000]"],["444","['Fahd', 13000]"],["888","['Khalid', 11000]"]];
+const mk=(rows,mark)=>rows.map(([k,v])=>[k,v,mark&&mark[k]||'']);
+const STEP={
+input:{code:['myDict = dict()','for i in range(3):','    key = input("Enter the key: ")','    value = input("Enter the value: ")','    myDict[key] = value','print(myDict)'],
+ steps:[[[0],'<b>dict()</b> تنشئ قاموسًا <b>فارغًا</b> اسمه myDict.',{n:'myDict',d:[]}],
+ [[1],'حلقة <b>for</b> تكرر ما بداخلها <b>3 مرات</b>، لنُدخل 3 عناصر.',{n:'myDict',d:[],v:[['i','0']]}],
+ [[2,3],'المرة الأولى: تكتب المستخدمة المفتاح <b>Saudi Arabia</b> والقيمة <b>Riyadh</b>.',{n:'myDict',d:[],v:[['key',"'Saudi Arabia'"],['value',"'Riyadh'"]],o:['Enter the key: Saudi Arabia','Enter the value: Riyadh']}],
+ [[4],'<b>myDict[key] = value</b> تضيف الزوج الجديد إلى القاموس.',{n:'myDict',d:[["'Saudi Arabia'","'Riyadh'",'new']],o:['Enter the key: Saudi Arabia','Enter the value: Riyadh']}],
+ [[2,3,4],'المرة الثانية: المفتاح <b>Oman</b> والقيمة <b>Muscat</b>، ويُضاف.',{n:'myDict',d:[["'Saudi Arabia'","'Riyadh'"],["'Oman'","'Muscat'",'new']],o:['Enter the key: Oman','Enter the value: Muscat']}],
+ [[2,3,4],'المرة الثالثة: <b>Bahrain</b> و <b>Manama</b>. انتهت الحلقة.',{n:'myDict',d:[["'Saudi Arabia'","'Riyadh'"],["'Oman'","'Muscat'"],["'Bahrain'","'Manama'",'new']],o:['Enter the key: Bahrain','Enter the value: Manama']}],
+ [[5],'<b>print</b> تطبع القاموس كاملًا.',{n:'myDict',d:[["'Saudi Arabia'","'Riyadh'"],["'Oman'","'Muscat'"],["'Bahrain'","'Manama'"]],o:["{'Saudi Arabia': 'Riyadh', 'Oman': 'Muscat',"," 'Bahrain': 'Manama'}"]}]]},
+emp:{code:['Employees= {','    "Khalid" : "Project Manager",','    "Saad" : "Data Analyst",','    "Hamad" : "Software Engineer"','    }','Employees["Saad"]= "Data Scientist"','print(Employees)'],
+ steps:[[[0,1,2,3,4],'ننشئ قاموس الموظفين: الاسم <b>مفتاح</b>، والوظيفة <b>قيمة</b>.',{n:'Employees',d:mk(E)}],
+ [[5],'<b>Employees["Saad"]</b> نصل إلى عنصر Saad بمفتاحه، ونعطيه قيمة جديدة <b>Data Scientist</b>. المفتاح موجود، فتتغير قيمته فقط.',{n:'Employees',d:[E[0],["'Saad'","'Data Scientist'",'chg'],E[2]]}],
+ [[6],'<b>print</b> تطبع القاموس بعد التعديل.',{n:'Employees',d:[E[0],["'Saad'","'Data Scientist'"],E[2]],o:["{'Khalid': 'Project Manager', 'Saad': 'Data Scientist',"," 'Hamad': 'Software Engineer'}"]}]]},
+upd:{code:['id_numbers= {"Khalid": 154327,','            "Saad": 154876,','            "Hamad": 164523}','new_id={"Ahmed":174527}','id_numbers.update(new_id)','update_id={"Saad":154651}','id_numbers.update(update_id)','print(id_numbers)'],
+ steps:[[[0,1,2],'قاموس أرقام الهوية لثلاثة أشخاص.',{n:'id_numbers',d:mk(ID)}],
+ [[3],'نجهّز قاموسًا صغيرًا فيه عنصر جديد: <b>Ahmed</b>.',{n:'id_numbers',d:mk(ID),v:[['new_id',"{'Ahmed': 174527}"]]}],
+ [[4],'<b>update(new_id)</b>: المفتاح Ahmed <b>غير موجود</b>، إذن <b>يُضاف</b> عنصرًا جديدًا.',{n:'id_numbers',d:[...ID,["'Ahmed'","174527",'new']]}],
+ [[5],'قاموس صغير فيه <b>Saad</b> برقم جديد.',{n:'id_numbers',d:[...ID,["'Ahmed'","174527"]],v:[['update_id',"{'Saad': 154651}"]]}],
+ [[6],'<b>update(update_id)</b>: المفتاح Saad <b>موجود</b>، إذن <b>تتحدث قيمته</b>.',{n:'id_numbers',d:[ID[0],["'Saad'","154651",'chg'],ID[2],["'Ahmed'","174527"]]}],
+ [[7],'النتيجة النهائية.',{n:'id_numbers',d:[ID[0],["'Saad'","154651"],ID[2],["'Ahmed'","174527"]],o:["{'Khalid': 154327, 'Saad': 154651,"," 'Hamad': 164523, 'Ahmed': 174527}"]}]]},};
+function viz(st){if(!st)return '';
+ const rows=st.d.length?st.d.map(([k,v,f])=>`<div class="kv ${f||''}"><span class="k">${esc(k)}</span><span class="ar">:</span><span class="v">${esc(v)}</span>${f==='new'?'<em>جديد</em>':f==='chg'?'<em>تغيّر</em>':''}</div>`).join(''):'<div class="empty">{ } فارغ</div>';
+ const vars=st.v?`<div class="vars">${st.v.map(([a,b])=>`<span><b>${a}</b> = ${esc(b)}</span>`).join('')}</div>`:'';
+ const out=st.o?`<pre class="out" style="font-size:18px;margin:0">${esc(st.o.join('\n'))}</pre>`:'';
+ return `<div class="dv"><div class="dname">${st.n}</div>${rows}</div>${vars}${out}`}
+function renderStep(s){const d=STEP[s.dataset.k],n=+(s.dataset.step||0),box=s.querySelector('.stp');
+ const cur=n?d.steps[n-1]:null,hl=cur?cur[0]:[],doneUpTo=cur?Math.max(...cur[0]):-1;
+ const txt=n?cur[1]:'سنقرأ الكود <b>سطرًا سطرًا</b>. اضغطي «التالي» لنعرف فائدة كل سطر، ونرى كيف يتغير <b>القاموس</b>.';
+ box.innerHTML=`<div class="lines${n===d.steps.length?' all':''}">${d.code.map((l,i)=>`<div class="ln${hl.includes(i)?' on':i<=doneUpTo?' done':''}"><i>${i+1}</i><span>${K(l)}</span></div>`).join('')}</div>
+ <div class="sx"><p class="cnt">${n?`الخطوة ${ar(n)} من ${ar(d.steps.length)}`:'هيا نبدأ'}</p><div class="say">${txt}</div>
+ ${viz(cur?cur[2]:null)}
+ <p class="hint">«التالي» للخطوة التالية · «السابق» للرجوع</p></div>`}
+const SV=[["'Noura'","95"],["'Sara'","88"],["'Reem'","92"],["'Lama'","90"],["'Huda'","85"]];
+STEP.avg={code:['students={"Noura":95, "Sara":88, "Reem":92,','          "Lama":90, "Huda":85}','print(students.keys())','print(students.values())','students.update({"Maha":93})','print(students.values())','students.clear()','print(students)'],
+ steps:[[[0,1],'١. ننشئ قاموس <b>students</b>: اسم الطالبة <b>مفتاح</b>، ومعدلها <b>قيمة</b>، لخمس طالبات.',{n:'students',d:SV.map(r=>[...r,'new'])}],
+ [[2],'٢. نطبع قائمة <b>المفاتيح</b> بـ keys().',{n:'students',d:SV,o:["dict_keys(['Noura', 'Sara', 'Reem', 'Lama', 'Huda'])"]}],
+ [[3],'٣. نطبع قائمة <b>القيم</b> بـ values().',{n:'students',d:SV,o:["dict_values([95, 88, 92, 90, 85])"]}],
+ [[4],'٤. نضيف طالبة جديدة <b>Maha</b> بـ update(). المفتاح غير موجود، فيُضاف.',{n:'students',d:[...SV,["'Maha'","93",'new']]}],
+ [[5],'٥. نطبع القيم الجديدة: ظهرت 93 في آخرها.',{n:'students',d:[...SV,["'Maha'","93"]],o:["dict_values([95, 88, 92, 90, 85, 93])"]}],
+ [[6],'٦. نحذف جميع العناصر بـ clear().',{n:'students',d:[]}],
+ [[7],'ونطبع القاموس: صار فارغًا.',{n:'students',d:[],o:['{}']}]]};
+document.querySelectorAll('.stepper').forEach(renderStep);
+
+document.addEventListener('click',e=>{const b=e.target.closest('.show');if(!b||document.body.classList.contains('pen'))return;const s=b.closest('.slide'),el=s.querySelector('.timer');let n=3;el.textContent=ar(n);const t=setInterval(()=>{n--;if(n>0)el.textContent=ar(n);else{clearInterval(t);el.textContent='SHOW!';if(!s.dataset.done)cheer();reveal(s)}},800)});
+document.addEventListener('click',e=>{const b=e.target.closest('.tfo');if(!b||document.body.classList.contains('pen'))return;const it=b.closest('.tf');
+ if(b.dataset.v===it.dataset.a){it.classList.remove('bad');it.classList.add('good');b.classList.add('picked');cheer()}else{it.classList.add('bad');setTimeout(()=>it.classList.remove('bad'),600);oops()}});
+// fit
+function fit(){const w=innerWidth,h=innerHeight-64,sc=Math.min(w/1600,h/900)*.98;stage.style.transform=`translate(-50%,-50%) scale(${sc})`}
+addEventListener('resize',fit);fit();
+let start=0;const m=/^#s(\d+)$/.exec(location.hash);if(m)start=+m[1]-1;else{try{start=+localStorage.getItem('libdeck')||0}catch(e){}}
+S.forEach(s=>s.classList.remove('on'));cur=0;S[0].classList.add('on');go(start);
+}
+</script>
+</body>
+</html>

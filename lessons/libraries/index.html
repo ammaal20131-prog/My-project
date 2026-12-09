@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المكتبات البرمجية</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*
+VOICE: a calm, confident classroom presenter for 9th-grade girls in a Teams lesson.
+IDEA: the lesson deck behaves like a teacher's whiteboard projected on a screen: slides you can write on.
+PICTURE: each slide's own example (code, its output, the window it opens) is the picture.
+COLOUR and TYPE: navy ink #14213D, white paper, magenta #B42A55 for the point that matters, blue #2B6CA3 support; Cairo headings, Tajawal text, JetBrains Mono code.
+LAYOUT: one 1600x900 stage scaled to fit, toolbar docked at the bottom, pen layer over the stage.
+*/
+:root{color-scheme:light;--navy:#14213D;--paper:#F6F7FA;--card:#fff;--pink:#B42A55;--pinkS:#FBE7EE;--blue:#2B6CA3;--blueS:#E3EEF8;--ink:#3D4659;--muted:#5A6275;--line:#DCE1EA;--green:#2E7D4F;--greenS:#E2F2E7;--red:#C0392B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#E9EDF3;overflow:hidden;font-family:'Tajawal',Tahoma,Arial,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0 0 64px 0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;box-shadow:0 6px 30px #14213d1f;padding:64px 80px 56px;display:none;flex-direction:column;gap:26px;overflow:hidden;border-radius:6px}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.slide.dark{background:linear-gradient(135deg,#fff 55%,#FBE7EE);color:var(--ink);justify-content:center}
+.eb{font:700 22px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink);margin:0}
+.dark .eb{color:var(--pink)}
+h1{font:800 96px/1.1 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+h2{font:800 50px/1.2 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0;text-wrap:balance}
+h3{font:700 30px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+p{margin:0;font-size:27px;line-height:1.55}
+.lead{font-size:29px}
+.dark .lead{color:var(--ink);max-width:1200px}
+.small{font-size:22px;color:var(--muted)}
+ul,ol{margin:0;padding-inline-start:36px;font-size:26px;line-height:1.7}
+.m{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate}
+.row{display:flex;gap:28px}
+.col{flex:1;display:flex;flex-direction:column;gap:16px}
+.card{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:28px 32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px #14213d0d}
+.card.p{border-top:7px solid var(--pink)}.card.b{border-top:7px solid var(--blue)}
+.tag{font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink)}.card.b .tag{color:var(--blue)}
+.num{flex:none;width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.code{position:relative;font:22px/1.6 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#F3F5FA;border:2px solid #DCE1EA;color:var(--navy);border-radius:16px;padding:22px 28px;white-space:pre;margin:0}
+.code .k{color:#B42A55;font-weight:600}.code .s{color:#2E7D4F}
+.run{position:absolute;top:12px;right:12px;font:700 18px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;background:#2E7D4F;color:#fff;border:0;border-radius:10px;padding:6px 16px;cursor:pointer;direction:rtl}
+.run:hover{background:#38945e}
+.out{font:22px/1.55 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#DCEBF4;color:var(--navy);border-radius:16px;padding:16px 28px;white-space:pre;margin:0}
+.lbl{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--blue)}
+.note{background:var(--pinkS);border-radius:14px;padding:18px 26px;font-size:25px;color:#3D2230}
+.tip{background:var(--blueS);border-radius:14px;padding:18px 26px;font-size:25px}
+table{border-collapse:collapse;width:100%;font-size:24px;background:#fff;border-radius:14px;overflow:hidden}
+th{background:var(--pink);color:#fff;font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:12px 20px;text-align:right}
+td{padding:11px 20px;border-bottom:1px solid var(--line);text-align:right}
+td.m{text-align:left;color:var(--navy);font-size:21px}
+tr:nth-child(even) td{background:#F4F6FA}
+.f{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.f.v{opacity:1;transform:none;pointer-events:auto}
+.win{direction:ltr;border:2px solid #9AA3B2;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #0003}
+.win .bar{background:#EDEFF3;border-bottom:1px solid #9AA3B2;font:15px Tahoma,sans-serif;padding:5px 10px;display:flex;justify-content:space-between;color:var(--navy)}
+.pill{border-radius:24px;color:#fff;display:grid;place-items:center;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:26px}
+.arrow{font:800 52px 'Cairo';color:var(--pink);align-self:center}
+/* mind map */
+.mm{display:flex;align-items:center;gap:0;flex:1}
+.mm .core{flex:none;width:330px;background:var(--navy);color:#fff;border-radius:30px;padding:34px;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.mm svg{flex:none;width:90px;height:520px}
+.mm .br{flex:1;display:flex;flex-direction:column;gap:18px}
+.mm .b{background:var(--blueS);border:2px solid var(--blue);border-radius:16px;padding:14px 24px;font-size:25px}
+.mm .b b{color:var(--navy);font-family:'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+a{color:var(--blue);font-weight:700}
+.dark a{color:var(--pink)}
+/* quiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{display:flex;align-items:center;gap:20px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 26px;font-size:28px;color:var(--navy);cursor:pointer;text-align:right;font-family:inherit;transition:background .25s,border-color .25s}
+.opt:hover{border-color:var(--blue)}
+.opt .l{flex:none;width:54px;height:54px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.opt.ok{background:var(--greenS);border-color:var(--green)}.opt.ok .l{background:var(--green)}
+.opt.no{background:#FBEAEA;border-color:var(--red)}.opt.no .l{background:var(--red)}
+.opt.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.why{background:var(--greenS);border-radius:14px;padding:18px 26px;font-size:26px;color:#16351F}
+.qbar{display:flex;align-items:center;gap:20px;font-size:22px;color:var(--muted)}
+.qbtn{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:8px 20px;cursor:pointer}
+.qbtn:hover{background:var(--navy);color:#fff}
+.timer{font:800 30px 'Cairo';color:var(--pink);min-width:70px}
+/* pen layer */
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:5;touch-action:none}
+body.pen #ink{pointer-events:auto;cursor:crosshair}
+body.eraser #ink{cursor:cell}
+/* toolbar */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid #DCE1EA;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;direction:rtl;z-index:10;flex-wrap:nowrap;overflow-x:auto}
+#bar button,#bar select{height:44px;min-width:44px;border:0;border-radius:10px;background:#EEF1F6;color:var(--navy);font:700 17px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;cursor:pointer;padding:0 12px;flex:none}
+#bar button:hover{background:#DDE3EC}
+#bar button.nav{min-width:110px;font-size:19px}#bar button.nx{background:var(--navy);color:#fff}#bar button.nx:hover{background:#24345c}
+#bar button.act{background:var(--pink);color:#fff}
+#bar button:focus-visible,.opt:focus-visible,.qbtn:focus-visible,.run:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#bar .sep{width:1px;height:32px;background:#DCE1EA;flex:none}
+#bar .dot{width:30px;height:30px;min-width:30px;border-radius:50%;padding:0;border:3px solid transparent}
+#bar .dot.act{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset;background-clip:padding-box}
+#count{color:var(--navy);font:700 18px 'Cairo';min-width:84px;text-align:center;flex:none}
+#bar select{max-width:230px}
+
+:root{--yel:#F4B400;--teal:#14A38B;--vio:#7B61FF}
+.slide.bg0{background:radial-gradient(circle at 100% 0,#FFE3EC 0 170px,transparent 171px),radial-gradient(circle at 0 100%,#E2F7F1 0 210px,transparent 211px),#fff}
+.slide.bg1{background:radial-gradient(circle at 0 0,#FFF3C9 0 160px,transparent 161px),radial-gradient(circle at 100% 100%,#EAE6FF 0 220px,transparent 221px),#fff}
+.slide.bg2{background:radial-gradient(circle at 100% 100%,#DDF0FF 0 200px,transparent 201px),radial-gradient(circle at 0 0,#FFE3EC 0 150px,transparent 151px),#fff}
+.slide.dark{background:radial-gradient(circle at 8% 85%,#E2F7F1 0 260px,transparent 261px),radial-gradient(circle at 95% 8%,#FFF3C9 0 190px,transparent 191px),linear-gradient(135deg,#fff 50%,#FBE7EE)}
+h2{color:var(--navy)}
+.eb{display:inline-block;align-self:flex-start;background:#FFE3EC;border-radius:999px;padding:2px 18px}
+.dark .eb{background:#fff}
+.card:nth-child(4n+2).p,.card:nth-child(4n+2).b{border-top-color:var(--teal)}
+.card:nth-child(4n+3).p,.card:nth-child(4n+3).b{border-top-color:var(--vio)}
+.card:nth-child(4n+4).p,.card:nth-child(4n+4).b{border-top-color:var(--yel)}
+.card:nth-child(4n+2) .num{background:var(--teal)}.card:nth-child(4n+3) .num{background:var(--vio)}.card:nth-child(4n+4) .num{background:var(--yel);color:var(--navy)}
+.card{border-radius:24px}
+.f.v{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.92)}}
+#prog{position:absolute;top:0;right:0;height:8px;background:linear-gradient(90deg,var(--yel),var(--pink),var(--vio));border-radius:0 6px 0 6px;z-index:6;transition:width .4s}
+.buddy{position:absolute;left:16px;bottom:10px;z-index:4;display:flex;align-items:flex-end;gap:6px;direction:ltr;cursor:pointer}
+.buddy svg.ch{width:118px;height:130px;flex:none;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px #14213d33)}
+.buddy.jump svg.ch{animation:jump .6s ease 2}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes jump{40%{transform:translateY(-38px) rotate(-6deg)}}
+.bub{direction:rtl;max-width:470px;background:#fff;border:3px solid var(--vio);border-radius:22px 22px 22px 4px;padding:12px 20px;font:600 23px/1.45 'Tajawal',Tahoma,sans-serif;color:var(--navy);margin-bottom:84px;box-shadow:0 6px 18px #14213d22;transition:opacity .4s,transform .4s;transform-origin:0 100%}
+.bub b{color:var(--pink)}
+.bub.s{border-color:var(--teal)}
+.bub.off{opacity:0;transform:scale(.6);pointer-events:none}
+body.nobuddy .buddy{display:none}
+.cover-crew{position:absolute;left:60px;bottom:70px;display:flex;gap:10px;align-items:flex-end;direction:ltr}
+.cover-crew svg{width:210px;height:230px;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 12px #14213d33)}
+.cover-crew svg+svg{animation-delay:-1.3s;width:190px;height:215px}
+.conf{position:absolute;top:-20px;width:14px;height:20px;border-radius:3px;z-index:7;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(960px) rotate(540deg);opacity:.6}}
+.blink{animation:blink 4s infinite;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.buddy svg.ch,.cover-crew svg,.f.v,.blink,.buddy.jump svg.ch{animation:none}.conf{display:none}}
+
+.stp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;min-height:0}
+.lines{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:18px;padding:16px 10px;direction:ltr;text-align:left;font:21px/1.35 'JetBrains Mono',monospace;color:var(--navy);align-self:start}
+.ln{display:flex;gap:14px;padding:5px 12px;border-radius:10px;white-space:pre;opacity:.4;transition:opacity .3s,background .3s}
+.ln i{font-style:normal;color:#9AA3B2;min-width:24px;text-align:right}
+.ln.done{opacity:.85}.ln.on{opacity:1;background:#FFF3C9;box-shadow:inset 4px 0 0 var(--yel)}
+.lines.all .ln{opacity:1}
+.ln .k{color:#B42A55;font-weight:600}.ln .s{color:#2E7D4F}
+.sx{display:flex;flex-direction:column;gap:18px}
+.sx .cnt{font:700 21px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--vio)}
+.sx .say{background:#fff;border:3px solid var(--vio);border-radius:22px;padding:20px 26px;font-size:27px;line-height:1.55;min-height:150px;box-shadow:0 6px 18px #14213d14}
+.sx .say b{color:var(--pink)}
+.boards{display:flex;gap:22px;direction:rtl}
+.board{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center}
+.board p{font:700 19px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--muted)}
+.board.scr p{color:var(--blue)}
+.mini{position:relative;width:100%;aspect-ratio:4/3;border:3px dashed #C9CED8;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#9AA3B2;font-size:19px;background:#fff;transition:background .35s}
+.mini.w{border-style:solid;border-color:#9AA3B2}
+.mini .rq{position:absolute;left:7.5%;top:10%;width:15%;height:20%;background:#D0403A;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mini.r .rq{transform:none}
+.mini.st{background-color:#0B1026;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#cfe 1px,transparent 1.4px);background-size:38px 34px,57px 49px;background-position:0 0,19px 21px}
+.hint{font-size:20px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.slide.on,.opt.no{animation:none}.f{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="snake" viewBox="0 0 120 130">
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#2FA866" stroke-width="28" stroke-linecap="round"/>
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#7BD89F" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 13"/>
+<ellipse cx="56" cy="34" rx="33" ry="28" fill="#2FA866"/>
+<ellipse cx="56" cy="40" rx="24" ry="15" fill="#7BD89F"/>
+<g class="blink"><circle cx="44" cy="28" r="10" fill="#fff"/><circle cx="68" cy="28" r="10" fill="#fff"/><circle cx="46" cy="29" r="5" fill="#14213D"/><circle cx="70" cy="29" r="5" fill="#14213D"/><circle cx="48" cy="26" r="1.8" fill="#fff"/><circle cx="72" cy="26" r="1.8" fill="#fff"/></g>
+<ellipse cx="34" cy="42" rx="6" ry="4" fill="#FF9DB8"/><ellipse cx="79" cy="42" rx="6" ry="4" fill="#FF9DB8"/>
+<path d="M49 45 Q57 52 65 45" fill="none" stroke="#14213D" stroke-width="3" stroke-linecap="round"/>
+<path d="M57 50 L57 58 M57 58 L53 62 M57 58 L61 62" stroke="#E0245E" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M28 10 L40 16 L28 24 Z M52 10 L40 16 L52 24 Z" fill="#FF5C8A"/><circle cx="40" cy="16" r="4" fill="#E0245E"/>
+</symbol>
+<symbol id="robot" viewBox="0 0 120 140">
+<line x1="60" y1="8" x2="60" y2="24" stroke="#5A4BD1" stroke-width="4"/><circle cx="60" cy="8" r="7" fill="#F4B400"/>
+<rect x="16" y="22" width="88" height="64" rx="20" fill="#7B61FF"/>
+<rect x="27" y="33" width="66" height="42" rx="12" fill="#14213D"/>
+<g class="blink"><rect x="38" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/><rect x="70" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/></g>
+<path d="M48 63 Q60 71 72 63" fill="none" stroke="#6EE7F9" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="12" cy="54" r="7" fill="#5A4BD1"/><circle cx="108" cy="54" r="7" fill="#5A4BD1"/>
+<rect x="34" y="90" width="52" height="40" rx="14" fill="#5B8DEF"/>
+<path d="M60 117 C50 108 52 100 60 105 C68 100 70 108 60 117 Z" fill="#FF5C8A"/>
+<rect x="20" y="96" width="12" height="26" rx="6" fill="#7B61FF"/><rect x="88" y="96" width="12" height="26" rx="6" fill="#7B61FF"/>
+</symbol></defs></svg>
+<div id="wrap"><div id="stage">
+
+<section class="slide dark" data-t="الغلاف">
+<p class="eb">المهارات الرقمية · الصف الثالث المتوسط</p>
+<h1>المكتبات البرمجية</h1>
+<p class="lead">الدرس الثاني: من المكتبة القياسية في بايثون إلى الرسم بنموذج باي جايم (pygame)</p>
+<div class="cover-crew" aria-hidden="true"><svg><use href="#snake"/></svg><svg><use href="#robot"/></svg></div>
+<p class="lead" style="color:var(--blue);font-weight:700">معنا اليوم: <b style="color:#2FA866">بايثونة</b> و<b style="color:var(--vio)">زِر</b> ليساعدانا في الشرح!</p>
+<p class="small">التنقل: زر «التالي» أو المسافة أو السهم الأيمن، و«السابق» بالسهم الأيسر · القلم: زر «قلم» أو حرف P</p>
+</section>
+
+<section class="slide" data-t="خريطة الدرس">
+<p class="eb">خريطة الدرس</p>
+<h2>الخريطة الذهنية: ماذا سنتعلم اليوم؟</h2>
+<div class="mm">
+<div class="core">المكتبات البرمجية في بايثون</div>
+<svg viewBox="0 0 90 520" aria-hidden="true"><g fill="none" stroke="#2B6CA3" stroke-width="2.5"><path d="M90 260 C45 260 45 40 0 40"/><path d="M90 260 C45 260 45 150 0 150"/><path d="M90 260 L0 260"/><path d="M90 260 C45 260 45 370 0 370"/><path d="M90 260 C45 260 45 480 0 480"/></g></svg>
+<div class="br">
+<div class="b f"><b>المكتبة البرمجية</b> · المفهوم والخصائص</div>
+<div class="b f"><b>مكتبة بايثون القياسية</b> · النموذج والدالة وطرق الاستيراد</div>
+<div class="b f"><b>الوحدات الأكثر استخدامًا</b> · sys و os و dir و math و tkinter و time و datetime</div>
+<div class="b f"><b>مدير حزم بايثون (PIP)</b> · تثبيت الحزم والمقطع الخاص</div>
+<div class="b f"><b>نموذج pygame</b> · الشاشة والرسم والصور</div>
+</div>
+</div>
+<p class="small">للمراجعة بعد الحصة: <a href="https://notebooklm.link.google/QNYBs7RdIXoM" target="_blank" rel="noopener">افتحي الخريطة الذهنية التفاعلية</a></p>
+</section>
+
+<section class="slide" data-t="ما المكتبة البرمجية؟">
+<p class="eb">١ · المفهوم</p>
+<h2>ما المكتبة البرمجية؟</h2>
+<p class="lead">مجموعة من التعليمات البرمجية المدمجة سابقًا في لغات البرمجة، وتُستخدم لتقليل الوقت المستغرق في البرمجة الفعلية.</p>
+<div class="row" style="flex-wrap:wrap">
+<div class="card p f" style="flex:1 1 45%;flex-direction:row;align-items:center;gap:22px"><span class="num">١</span><div><h3>تُكتب بأي لغة برمجة</h3></div></div>
+<div class="card p f" style="flex:1 1 45%;flex-direction:row;align-items:center;gap:22px"><span class="num">٢</span><div><h3>توصلنا إلى تعليمات مكتوبة سابقًا</h3><p class="small">بدل كتابتها من الصفر كل مرة.</p></div></div>
+<div class="card p f" style="flex:1 1 45%;flex-direction:row;align-items:center;gap:22px"><span class="num">٣</span><div><h3>تستخدمها برامج متعددة</h3><p class="small">ذات طبيعة مختلفة.</p></div></div>
+<div class="card p f" style="flex:1 1 45%;flex-direction:row;align-items:center;gap:22px"><span class="num">٤</span><div><h3>نعرف وظيفتها فقط</h3><p class="small">لا نحتاج إلى تفاصيلها الداخلية.</p></div></div>
+</div>
+</section>
+
+<section class="slide" data-t="النموذج البرمجي">
+<p class="eb">٢ · المكتبات في بايثون</p>
+<h2>النموذج البرمجي (Module)</h2>
+<p class="lead">حزمة ملفات تحتوي على مقاطع برمجية، يتم استيرادها لتنفيذ وظائف مختلفة، وتكون بامتداد <span class="m">.py</span></p>
+<div class="row">
+<div class="card b"><h3>من أمثلة النماذج القياسية</h3>
+<ul><li>واجهة المستخدم الرسومية <span class="m">tkinter</span></li><li>خصائص الجهاز ونظام التشغيل <span class="m">platform</span></li><li>السلحفاة <span class="m">turtle</span></li><li>أوبن بيكسل <span class="m">openpyxl</span></li></ul></div>
+<div class="card p f"><h3>أهمية النماذج البرمجية</h3>
+<ol><li>إعادة استخدام المقطع البرمجي.</li><li>تساعد في تنظيم المشروعات وتقسيمها.</li></ol></div>
+</div>
+</section>
+
+<section class="slide" data-t="المكتبة القياسية">
+<p class="eb">٣ · مكتبة بايثون القياسية</p>
+<h2>المكتبة القياسية ← النموذج ← الدالة</h2>
+<p class="lead">واسعة للغاية وتقدم مجموعة واسعة من النماذج البرمجية، وتحتوي على نماذج مدمجة مكتوبة بلغة برمجة (C). وتوجد الدوال داخل النماذج البرمجية داخل المكتبات القياسية.</p>
+<div class="row" style="align-items:stretch">
+<div class="pill" style="flex:1;background:var(--navy)">المكتبة القياسية<span class="m" style="font:400 20px 'JetBrains Mono'">Standard Library</span></div>
+<span class="arrow f">←</span>
+<div class="pill f" style="flex:1;background:var(--blue)">النموذج البرمجي<span class="m" style="font:400 20px 'JetBrains Mono'">math</span></div>
+<span class="arrow f">←</span>
+<div class="pill f" style="flex:1;background:var(--pink)">الدالة<span class="m" style="font:400 20px 'JetBrains Mono'">math.pi</span></div>
+</div>
+<p class="note f"><b>مكتبات بايثون الخارجية (External libraries):</b> مكتبات إضافية غير مثبتة في بايثون؛ نثبتها أولًا ثم نستوردها إلى البرنامج.</p>
+</section>
+
+<section class="slide" data-t="طرق الاستيراد">
+<p class="eb">٤ · استخدام المكتبة القياسية</p>
+<h2>ثلاث طرق لاستيراد النموذج</h2>
+<p class="lead">المكتبة مثبتة بالفعل، فيكفي أن نضيف سطر الاستيراد في أعلى البرنامج.</p>
+<table>
+<tr><th style="width:330px">الطريقة</th><th>سطر الاستيراد</th><th>طريقة الاستدعاء</th></tr>
+<tr><td><b>١. استيراد الكل</b></td><td class="m">from module_name import *</td><td class="m">function_name()</td></tr>
+<tr class="f"><td><b>٢. استيراد دوال محددة</b></td><td class="m">from module_name import a, b, c</td><td class="m">a()  b()  c()</td></tr>
+<tr class="f"><td><b>٣. استيراد النموذج</b> (الأفضل)</td><td class="m">import module_name</td><td class="m">module_name.function_name()</td></tr>
+</table>
+<p class="note f">في الطريقة الثالثة نكتب اسم النموذج ثم نقطة ثم اسم الدالة، مثل <span class="m">math.sqrt(20)</span></p>
+</section>
+
+<section class="slide" data-t="نموذج sys">
+<p class="eb">٥ · نموذج sys</p>
+<h2>نموذج sys: معلومات عن النظام وبايثون</h2>
+<p class="lead">الهدف منه مساعدة المطوّر في معرفة المزيد عن النظام الخاص بجهاز المستخدم ومشغّل بايثون المثبت على الجهاز.</p>
+<div class="row">
+<div class="card b"><p class="tag">نسخة بايثون ومسار تخزين الحزم</p>
+<pre class="code"><span class="k">import</span> sys
+print(sys.version)
+print(sys.path)</pre>
+<pre class="out f">3.7.0 (v3.7.0 ... 32 bit (Intel)]
+['C:\\Python37\\lib', ... ]</pre>
+<p class="f"><b>version</b> نسخة بايثون، و <b>path</b> قائمة بمسارات حفظ النماذج.</p></div>
+<div class="card p"><p class="tag">نظام تشغيل الجهاز</p>
+<pre class="code"><span class="k">import</span> sys
+print(sys.platform)</pre>
+<pre class="out f">'win32'</pre>
+<p class="f">الجهاز يعمل بنظام <b>ويندوز</b>.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="نموذج os">
+<p class="eb">٦ · نموذج os</p>
+<h2>نموذج os: التعامل مع نظام التشغيل</h2>
+<p class="lead">يوفر دوال لإنشاء مجلد وإزالته، وجلب محتوياته، وتغيير المسار الحالي أو تحديده.</p>
+<div class="row">
+<div class="card b"><p class="tag">عرض مسار العمل الحالي</p>
+<pre class="code"><span class="k">import</span> os
+print(os.getcwd())</pre>
+<pre class="out f">'C:\Users\BL\AppData\Local\
+Programs\Python\Python37-32'</pre>
+<p class="f">مسار المجلد الذي يُحفظ فيه ملف البرنامج.</p></div>
+<div class="card p"><p class="tag">عرض ملفات المجلد</p>
+<pre class="code"><span class="k">import</span> os
+print(os.listdir())</pre>
+<pre class="out f">['DLLs', 'Doc', 'Lib',
+ 'python.exe', ... ]</pre>
+<p class="f">قائمة بأسماء ملفات المجلد الحالي.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="الدالة dir()">
+<p class="eb">٦ · نموذج dir()</p>
+<h2>dir(): ما الدوال الموجودة داخل نموذج os؟</h2>
+<p class="lead">إحدى الدوال المفيدة لمعرفة محتويات النموذج البرمجي، ويمكن استدعاؤها على أي كائن.</p>
+<div class="row">
+<div class="col"><p class="lbl">الكود في بايثون</p>
+<pre class="code"><span class="k">import</span> os
+print(dir(os))</pre>
+<pre class="out f">['F_OK', 'O_APPEND', ... ,
+ 'chdir', 'getcwd', 'listdir',
+ 'mkdir', 'remove', ... ]</pre></div>
+<div class="card p f"><h3>شرح المثال</h3>
+<ul><li><span class="m">dir(os)</span> تعرض كل خصائص النموذج ودواله في قائمة.</li><li>ابحثي في الناتج: ستجدين <span class="m">getcwd</span> و <span class="m">listdir</span>.</li><li>تعمل مع أي كائن: الفئات والدوال والنصوص والأرقام.</li></ul></div>
+</div>
+</section>
+
+<section class="slide" data-t="نموذج math">
+<p class="eb">٧ · نموذج math</p>
+<h2>نموذج math: الثوابت الرياضية</h2>
+<p class="lead">يعرّف بعض الدوال الرياضية الأكثر شيوعًا، مثل الدوال المثلثية واللوغاريتمية وتحويل الزاوية، ويعرّف الثوابت أيضًا.</p>
+<div class="row">
+<div class="col"><p class="lbl">الكود في بايثون</p>
+<pre class="code"><span class="k">import</span> math
+print(math.pi)
+print(math.e)</pre>
+<pre class="out f">3.141592653589793
+2.718281828459045</pre></div>
+<div class="col f"><table>
+<tr><th>السطر</th><th>ماذا يفعل؟</th></tr>
+<tr><td class="m">import math</td><td>يستورد نموذج الرياضيات</td></tr>
+<tr><td class="m">math.pi</td><td>يطبع الثابت باي π</td></tr>
+<tr><td class="m">math.e</td><td>يطبع رقم أويلر e</td></tr>
+</table><p class="small">لبقية الأمثلة الرياضية راجعي الكتاب الإلكتروني.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="نموذج tkinter">
+<p class="eb">٨ · نموذج tkinter</p>
+<h2>tkinter: إنشاء نافذة بأربع دوال</h2>
+<p class="lead">من الحالات التي نستورد فيها كامل النموذج، لأننا نستخدم مجموعة كبيرة من دواله.</p>
+<div class="row">
+<div class="col"><p class="lbl">الكود في بايثون</p>
+<pre class="code"><span class="k">from</span> tkinter <span class="k">import</span> *
+window = Tk()
+window.title(<span class="s">"Hello Python"</span>)
+window.geometry(<span class="s">"300x300"</span>)
+window.mainloop()</pre>
+<div class="win f" style="width:300px;align-self:center"><div class="bar"><span>Hello Python</span><span>–  ☐  ✕</span></div><div style="height:200px;background:#E9E8E3"></div></div></div>
+<div class="col f"><table>
+<tr><th>السطر</th><th>ماذا يفعل؟</th></tr>
+<tr><td class="m">Tk()</td><td>ينشئ النافذة</td></tr>
+<tr><td class="m">title()</td><td>يكتب عنوان النافذة</td></tr>
+<tr><td class="m">geometry()</td><td>يحدد حجمها 300×300</td></tr>
+<tr><td class="m">mainloop()</td><td>يُبقي النافذة مفتوحة</td></tr>
+</table></div>
+</div>
+</section>
+
+<section class="slide" data-t="نموذج time">
+<p class="eb">٩ · نموذج time</p>
+<h2>time: ما الوقت؟ وما اليوم من الأسبوع؟</h2>
+<p class="lead">نموذج برمجي معروف متاح في بايثون، يوفر دوال للعمل مع الأوقات.</p>
+<div class="row">
+<div class="col"><p class="lbl">الكود في بايثون</p>
+<pre class="code"><span class="k">import</span> time
+print(time.strftime(<span class="s">"%H:%M"</span>),
+      time.strftime(<span class="s">"%A %p"</span>))</pre>
+<pre class="out f" data-live="time">10:49 Wednesday AM</pre>
+<p class="small f">الناتج هنا هو الوقت الحالي على جهازك.</p></div>
+<div class="col f"><table>
+<tr><th style="width:120px">الرمز</th><th>معناه</th></tr>
+<tr><td class="m">%H</td><td>الساعة بنظام 24 ساعة</td></tr>
+<tr><td class="m">%M</td><td>الدقيقة</td></tr>
+<tr><td class="m">%A</td><td>اسم اليوم من الأسبوع</td></tr>
+<tr><td class="m">%p</td><td>صباحًا (AM) أم مساءً (PM)</td></tr>
+</table></div>
+</div>
+</section>
+
+<section class="slide" data-t="نموذج datetime">
+<p class="eb">١٠ · نموذج datetime</p>
+<h2>datetime: تاريخ اليوم</h2>
+<p class="lead">نحتاج إلى التعامل مع التواريخ والوقت بكثرة في البرامج المختلفة، لذلك توفر المكتبة القياسية نموذج datetime.</p>
+<div class="row">
+<div class="col"><p class="lbl">الكود في بايثون</p>
+<pre class="code"><span class="k">import</span> datetime
+print(datetime.date.today())</pre>
+<pre class="out f" data-live="date" style="font-size:34px">2023-11-15</pre>
+<p class="small f">الناتج هنا هو تاريخ اليوم على جهازك.</p></div>
+<div class="col f"><table>
+<tr><th>الجزء</th><th>معناه</th></tr>
+<tr><td class="m">أول 4 أرقام</td><td>السنة</td></tr>
+<tr><td class="m">الرقمان الأوسطان</td><td>الشهر</td></tr>
+<tr><td class="m">آخر رقمين</td><td>اليوم</td></tr>
+</table></div>
+</div>
+</section>
+
+<section class="slide" data-t="المقطع البرمجي الخاص">
+<p class="eb">١١ · خارج المكتبة القياسية</p>
+<h2>مميزات إنشاء المقطع البرمجي الخاص بك</h2>
+<div class="row">
+<div class="card p f"><span class="num">١</span><h3>يلائم احتياجاتك</h3><p>المقطع البرمجي الخاص بك يلائم احتياجاتك الحقيقية.</p></div>
+<div class="card p f"><span class="num">٢</span><h3>تحكّم كامل</h3><p>تتحكمين فيه كاملًا، وتصححين الأخطاء وتغيّرين بنفس اللحظة عند الضرورة.</p></div>
+<div class="card p f"><span class="num">٣</span><h3>أكثر موثوقية</h3><p>لأن معلومات التوثيق في النماذج الخارجية قد لا تكون كافية أو صحيحة.</p></div>
+</div>
+<p class="tip f"><b style="color:var(--blue)">مدير حزم بايثون (PIP):</b> يثبّت حزمًا إضافية غير موجودة في المكتبة القياسية باستخدام الأمر <b>install</b>، من فهرس حزمة بايثون (PyPI).</p>
+</section>
+
+<section class="slide" data-t="تثبيت pygame">
+<p class="eb">١٢ · نموذج باي جايم</p>
+<h2>تثبيت pygame في باي تشارم</h2>
+<p class="lead">يُستخدم لإنشاء أشكال هندسية على الشاشة، وقبل استخدامه يجب تثبيته في باي تشارم (PyCharm).</p>
+<p class="tip"><b style="color:var(--blue)">ما اسمها الصحيح؟</b> يسمّيها الكتاب <b>«نموذج pygame البرمجي»</b> و<b>«المكتبة القياسية pygame»</b>، والأدق أنها <b>مكتبة خارجية</b>: غير مثبتة مع بايثون، نثبّتها أولًا ثم نستوردها كنموذج بـ <span class="m">import pygame</span>.</p>
+<div class="row">
+<div class="card b f" style="align-items:center;text-align:center"><span class="num" style="width:80px;height:80px;font-size:40px">١</span><p>في نافذة PyCharm اضغطي <b>Packages</b></p></div>
+<div class="card b f" style="align-items:center;text-align:center"><span class="num" style="width:80px;height:80px;font-size:40px">٢</span><p>اكتبي <b>pygame</b> في شريط البحث</p></div>
+<div class="card b f" style="align-items:center;text-align:center"><span class="num" style="width:80px;height:80px;font-size:40px">٣</span><p>اختاري pygame ثم اضغطي <b>Install</b></p></div>
+<div class="card b f" style="align-items:center;text-align:center"><span class="num" style="width:80px;height:80px;font-size:40px">٤</span><p>تظهر رسالة بأن التثبيت <b>اكتمل</b></p></div>
+</div>
+</section>
+
+<section class="slide" data-t="أوامر إنشاء الشاشة">
+<p class="eb">١٢ · نموذج باي جايم</p>
+<h2>أوامر إنشاء الشاشة: ماذا يفعل كل أمر؟</h2>
+<table style="font-size:23px">
+<tr><th style="width:560px">الأمر</th><th>الوصف (من الكتاب)</th><th style="width:400px">بلغة بسيطة</th></tr>
+<tr><td class="m">import pygame</td><td>استيراد جميع دوال النموذج</td><td>أحضري <b>صندوق أدوات</b> الرسم</td></tr>
+<tr class="f"><td class="m">pygame.init()</td><td>تهيئة جميع دوال pygame التي يتم استدعاؤها</td><td><b>شغّلي</b> الأدوات قبل استخدامها</td></tr>
+<tr class="f"><td class="m">screen = pygame.display.set_mode((x,y))</td><td>فتح نافذة بالحجم (x,y) وحفظها في المتغير screen</td><td>جهّزي <b>لوحة الرسم</b> بالمقاس الذي تريدينه</td></tr>
+<tr class="f"><td class="m">colorName = (r,g,b)</td><td>تعريف متغير اللون في نظام RGB</td><td><b>اخلطي لونًا</b> من أحمر وأخضر وأزرق</td></tr>
+<tr class="f"><td class="m">screen.fill(colorName)</td><td>تعبئة الشاشة باللون المحدد</td><td><b>لوّني اللوحة كلها</b> بهذا اللون</td></tr>
+<tr class="f"><td class="m">pygame.display.update()</td><td>عرض جميع الرسومات منذ آخر استدعاء</td><td><b>اعرضي الرسمة</b> للجميع على الشاشة</td></tr>
+</table>
+<p class="small">أمثلة ألوان: <span class="m">darkBlue = (0,0,128)</span> · <span class="m">red = (255,0,0)</span> · كل رقم من 0 إلى 255</p>
+</section>
+
+<section class="slide" data-t="فيديو: التخزين المؤقت المزدوج">
+<p class="eb">١٢ · نموذج باي جايم · فيديو</p>
+<h2>لماذا نحتاج <span class="m">pygame.display.update()</span>؟</h2>
+<div class="row" style="flex:1;align-items:stretch">
+<div class="col" style="gap:14px">
+<p class="note"><b>قبل المشاهدة:</b> لماذا نكتب <span class="m">update()</span> في آخر كل برنامج pygame؟ شاهدن المقطع لتعرفن.</p>
+<div class="card b f" style="flex:none;gap:10px"><p class="tag">الفكرة: التخزين المؤقت المزدوج (double buffering)</p>
+<ul style="font-size:24px;line-height:1.6"><li>عندنا لوحتان: <b>الشاشة</b> (اللوحة المعروضة) و<b>الذاكرة الخفية</b> (المسودة).</li><li>يرسم البرنامج كل شيء على <b>المسودة</b> أولًا، ونحن لا نرى إلا الإطار القديم.</li><li><span class="m">update()</span> تبدّل اللوحتين بلمح البصر، فتظهر الصورة كاملة <b>بلا وميض</b>.</li></ul></div>
+<p class="tip f"><b>تشبيه:</b> معلمة عندها سبورتان؛ ترسم على الخلفية وأنتن تنظرن إلى الأمامية، ثم تبدّلهما. <span class="m">update()</span> هي التبديل.</p>
+<p class="note f"><b>بعد المشاهدة:</b> لو حذفنا <span class="m">update()</span> ماذا يحدث؟ ← يبقى الرسم في المسودة <b>ولا يظهر على الشاشة</b>.</p>
+</div>
+<div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:8px">
+<video src="video.mp4" controls playsinline preload="metadata" style="height:610px;width:auto;border-radius:16px;background:#000;box-shadow:0 8px 24px #0003"></video>
+<p class="small">مدة المقطع دقيقة و١٢ ثانية</p>
+</div>
+</div>
+</section>
+
+<section class="slide stepper" data-t="رسم مستطيل" data-k="rect">
+<p class="eb">١٢ · نموذج باي جايم · مثال سطرًا سطرًا</p>
+<h2>مثال: رسم مستطيل أحمر على خلفية زرقاء</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="تحميل الخلفية">
+<p class="eb">١٢ · نموذج باي جايم</p>
+<h2>تحميل صورة خلفية في النافذة</h2>
+<table>
+<tr><th style="width:700px">الأمر</th><th>الوصف (من الكتاب)</th><th style="width:330px">بلغة بسيطة</th></tr>
+<tr><td class="m">background=pygame.image.load("file name").convert()</td><td class="f">تحميل صورة جديدة من ملف</td><td class="f">أحضري <b>الصورة</b> من ملفها</td></tr>
+<tr><td class="m">window.blit(background,(x,y))</td><td class="f">وضع صورة داخل صورة أخرى</td><td class="f"><b>الصقي</b> الصورة على اللوحة</td></tr>
+<tr><td class="m">pygame.display.update()</td><td class="f">تحديث الشاشة لعرض الرسومات</td><td class="f"><b>اعرضي</b> النتيجة</td></tr>
+</table>
+<p class="tip f">في الشريحة التالية نطبّق الأوامر الثلاثة على مثال كامل، <b>سطرًا سطرًا</b>.</p>
+</section>
+
+<section class="slide stepper" data-t="شرح كود الخلفية" data-k="bg">
+<p class="eb">١٢ · نموذج باي جايم · مثال سطرًا سطرًا</p>
+<h2>مثال: وضع خلفية نجوم في النافذة</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide dark" data-t="أسئلة الدرس">
+<p class="eb">تقويم الدرس</p>
+<h1>أسئلة الدرس</h1>
+<p class="lead">٧ أسئلة اختيار من متعدد. اكتبي حرف إجابتك في دردشة تيمز، ثم نضغط على الإجابات معًا لنعرف الصحيحة.</p>
+</section>
+
+<div id="qhere"></div>
+
+<div id="prog"></div>
+<div class="buddy" id="buddy" title="اضغطي لإظهار الكلام أو إخفائه"><svg class="ch" id="chsvg"><use id="chuse" href="#snake"/></svg><div class="bub" id="bub"></div></div>
+<canvas id="ink" width="1600" height="900"></canvas>
+</div></div>
+
+<nav id="bar" aria-label="أدوات العرض">
+<button id="prev" title="السابق (السهم الأيسر)" class="nav">→ السابق</button>
+<span id="count">1 / 1</span>
+<button id="next" title="التالي (السهم الأيمن أو المسافة)" class="nav nx">التالي ←</button>
+<select id="jump" aria-label="الانتقال إلى شريحة"></select>
+<span class="sep"></span>
+<button id="pen" title="القلم (P)">قلم</button>
+<button id="hl" title="قلم التظليل (H)">تظليل</button>
+<button class="dot act" data-c="#E0245E" style="background:#E0245E" aria-label="أحمر"></button>
+<button class="dot" data-c="#1F6FEB" style="background:#1F6FEB" aria-label="أزرق"></button>
+<button class="dot" data-c="#2E7D4F" style="background:#2E7D4F" aria-label="أخضر"></button>
+<button class="dot" data-c="#14213D" style="background:#14213D" aria-label="كحلي"></button>
+<button id="er" title="الممحاة (E)">ممحاة</button>
+<button id="undo" title="تراجع (Z)">تراجع</button>
+<button id="clr" title="مسح الشريحة (C)">مسح</button>
+<span class="sep"></span>
+<button id="crew" title="إظهار أو إخفاء الشخصيات">الشخصيات</button>
+<button id="fs" title="ملء الشاشة (F)">⛶</button>
+</nav>
+
+<script>
+{
+const Q=[
+['q3','أي ترتيب صحيح من الأكبر إلى الأصغر؟',['دالة ← نموذج ← مكتبة','نموذج ← مكتبة ← دالة','مكتبة قياسية ← نموذج ← دالة','مكتبة ← دالة ← نموذج'],2,'المكتبة القياسية تضم النماذج، والنموذج يضم الدوال.'],
+['q4','بعد كتابة <span class="m">import math</span> كيف نستدعي دالة الجذر؟',['<span class="m">sqrt(20)</span>','<span class="m">math.sqrt(20)</span>','<span class="m">math(sqrt 20)</span>','<span class="m">import.sqrt(20)</span>'],1,'مع import نكتب اسم النموذج ثم نقطة ثم اسم الدالة.'],
+['q7','أي دالة تعرض مسار العمل الحالي؟',['<span class="m">os.listdir()</span>','<span class="m">os.getcwd()</span>','<span class="m">os.chdir()</span>','<span class="m">dir(os)</span>'],1,'getcwd اختصار get current working directory.'],
+['q17','ما فائدة الدالة <span class="m">dir(os)</span>؟',['تغيير المسار الحالي','عرض ملفات المجلد','عرض جميع دوال النموذج os وخصائصه','حذف مجلد'],2,'dir مفيدة لمعرفة محتويات النموذج، ويمكن استدعاؤها على أي كائن.'],
+['q12','أي سطر يُبقي نافذة tkinter مفتوحة؟',['<span class="m">window = Tk()</span>','<span class="m">window.title()</span>','<span class="m">window.geometry()</span>','<span class="m">window.mainloop()</span>'],3,'بدون mainloop تُفتح النافذة وتُغلق فورًا.'],
+['q11','ماذا يعرض الأمر <span class="m">time.strftime("%A")</span>؟',['الساعة','الدقيقة','اسم اليوم من الأسبوع','صباحًا أم مساءً'],2,'يعرض اسم اليوم من الأسبوع، مثل Wednesday.'],
+['q16','ما وظيفة الأمر <span class="m">window.blit(background,(x,y))</span>؟',['تحميل صورة جديدة من ملف','وضع صورة داخل صورة أخرى','تحديث الشاشة','إغلاق النافذة'],1,'blit تضع الصورة في النافذة عند الموقع (x,y)، و (0,0) يملأ النافذة.'],
+'HW',
+['q1','ما المكتبة البرمجية؟',['برنامج لتصميم الصور','مجموعة تعليمات برمجية مدمجة سابقًا','ملف نصي لحفظ البيانات','نظام تشغيل للحاسب'],1,'المكتبة البرمجية مجموعة تعليمات مدمجة سابقًا تقلل وقت البرمجة.'],
+['q2','ما امتداد ملف النموذج البرمجي في بايثون؟',['<span class="m">.txt</span>','<span class="m">.py</span>','<span class="m">.exe</span>','<span class="m">.docx</span>'],1,'النموذج البرمجي حزمة ملفات امتدادها .py'],
+['q6','ما ناتج <span class="m">print(sys.platform)</span> على جهاز ويندوز في مثال الكتاب؟',['<span class="m">\'win32\'</span>','<span class="m">\'windows\'</span>','<span class="m">\'3.7.0\'</span>','<span class="m">\'C:\\\'</span>'],0,'sys.platform تعرض نظام التشغيل، و win32 تعني ويندوز.'],
+['q13','في <span class="m">pygame.Rect(30, 30, 60, 60)</span> ماذا يمثل الرقمان 60, 60؟',['موقع المستطيل','العرض والارتفاع','اللون','سمك الحدود'],1,'أول رقمين موقع البداية x و y، وآخر رقمين العرض والارتفاع.'],
+['q14','ماذا يحدث إذا نسينا <span class="m">pygame.display.update()</span>؟',['تُغلق النافذة','لا تظهر الرسومات على الشاشة','يتغير لون الخلفية','يظهر خطأ في الاستيراد'],1,'لا يظهر الرسم إلا بعد update().'],
+['q18','من مميزات إنشاء المقطع البرمجي الخاص بك:',['يحتاج إلى تحديثات من مطوّر آخر','يلائم احتياجاتك الحقيقية','تكلفته مرتفعة دائمًا','لا يمكن تعديله'],1,'مقطعك الخاص يلائم احتياجاتك، وتتحكمين فيه كاملًا، وهو أكثر موثوقية.']];
+const L=['أ','ب','ج','د'],ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const cls=Q.slice(0,Q.indexOf('HW')),hw=Q.slice(Q.indexOf('HW')+1);
+const qs=(arr,tag,ask)=>arr.map((q,i)=>`<section class="slide quiz" data-t="${tag} ${i+1}" data-ans="${q[3]}">
+<p class="eb">${tag==='سؤال'?'':'واجب منزلي · '}سؤال ${ar(i+1)} من ${ar(arr.length)}</p>
+<h2>${q[1]}</h2>
+<div class="opts">${q[2].map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${L[j]}</span><span>${o}</span></button>`).join('')}</div>
+<p class="why f">الإجابة الصحيحة: (${L[q[3]]}) — ${q[4]}</p>
+<div class="qbar"><button class="qbtn reveal">اكشفي الإجابة</button>${tag==='سؤال'?'<button class="qbtn tm">مؤقت ٣٠ ثانية</button><span class="timer"></span>':''}<span>${ask}</span></div>
+</section>`).join('');
+const hwIntro=`<section class="slide dark" data-t="واجب منزلي"><p class="eb">انتهت الحصة · شكرًا لكُنّ</p><h1>واجب منزلي</h1><p class="lead">٦ أسئلة للمراجعة في المنزل: اضغطي على الإجابة التي تختارينها لتعرفي إن كانت صحيحة.</p><p class="lead">وراجعي الدرس من <a href="https://notebooklm.link.google/QNYBs7RdIXoM" target="_blank" rel="noopener">الخريطة الذهنية التفاعلية</a></p></section>`;
+document.getElementById('qhere').outerHTML=qs(cls,'سؤال','اكتبي حرف إجابتك في دردشة تيمز، ثم اضغطي على الإجابة.')+hwIntro+qs(hw,'واجب','اختاري إجابتك بالضغط عليها.');
+
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.slide')],cv=document.getElementById('ink'),cx=cv.getContext('2d');
+let cur=0;
+// add run buttons to code blocks whose next sibling output is a fragment
+for(const c of document.querySelectorAll('.code')){const o=c.nextElementSibling;if(o&&o.classList.contains('out')){const b=document.createElement('button');b.className='run';b.textContent='▶ تشغيل';b.onclick=()=>{showFrag(o);fill(o)};c.appendChild(b)}}
+const pad=n=>String(n).padStart(2,'0');
+function fill(o){const d=new Date(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ if(o.dataset.live==='time')o.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())} ${days[d.getDay()]} ${d.getHours()<12?'AM':'PM'}`;
+ if(o.dataset.live==='date')o.textContent=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function showFrag(el){el.classList.add('v');if(el.dataset.live)fill(el)}
+const frags=s=>[...s.querySelectorAll('.f')];
+// jump list
+const jump=document.getElementById('jump');jump.innerHTML=S.map((s,i)=>`<option value="${i}">${i+1}. ${s.dataset.t}</option>`).join('');
+// drawings per slide
+const ink=S.map(()=>[]);
+function redraw(){cx.clearRect(0,0,1600,900);for(const st of ink[cur]){cx.globalAlpha=st.h?0.35:1;cx.strokeStyle=st.c;cx.lineWidth=st.w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();st.p.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(st.p.length===1)cx.lineTo(st.p[0][0]+.1,st.p[0][1]);cx.stroke()}cx.globalAlpha=1}
+function go(i,back){i=Math.max(0,Math.min(S.length-1,i));S[cur].querySelectorAll('video').forEach(v=>v.pause());S[cur].classList.remove('on');cur=i;const s=S[cur];s.classList.add('on');
+ if(back&&!s.classList.contains('quiz'))frags(s).forEach(showFrag);if(s.classList.contains('stepper')&&typeof STEP!=='undefined'){s.dataset.step=back?STEP[s.dataset.k].steps.length:(s.dataset.step||0);renderStep(s)}
+ document.getElementById('count').textContent=`${cur+1} / ${S.length}`;jump.value=cur;redraw();
+ onSlide();try{history.replaceState(null,'','#s'+(cur+1))}catch(e){} try{localStorage.setItem('libdeck',cur)}catch(e){}}
+function next(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n<STEP[s.dataset.k].steps.length){s.dataset.step=n+1;renderStep(s);return}}if(s.classList.contains('quiz')&&!s.dataset.done){reveal(s);return}const f=frags(s).find(e=>!e.classList.contains('v'));if(f){showFrag(f);return}go(cur+1)}
+function prev(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n>0){s.dataset.step=n-1;renderStep(s);return}}go(cur-1,true)}
+// quiz
+function reveal(s){s.dataset.done=1;s.querySelector(`.opt[data-j="${s.dataset.ans}"]`).classList.add('ok');showFrag(s.querySelector('.why'));stopT(s)}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o&&!document.body.classList.contains('pen')){const s=o.closest('.slide');if(+o.dataset.j===+s.dataset.ans){if(!s.dataset.done)cheer();reveal(s)}else{o.classList.remove('no');void o.offsetWidth;o.classList.add('no');oops()}}
+ const r=e.target.closest('.reveal');if(r)reveal(r.closest('.slide'));
+ const t=e.target.closest('.tm');if(t)startT(t.closest('.slide'))});
+const timers=new Map();
+function startT(s){stopT(s);let n=30;const el=s.querySelector('.timer');el.textContent=ar(n);timers.set(s,setInterval(()=>{n--;el.textContent=n>0?ar(n):'انتهى!';if(n<=0)stopT(s)},1000))}
+function stopT(s){clearInterval(timers.get(s));timers.delete(s)}
+// pen
+let mode=null,color='#E0245E',stroke=null;
+const body=document.body,btn=id=>document.getElementById(id);
+function setMode(m){mode=mode===m?null:m;body.classList.toggle('pen',!!mode);body.classList.toggle('eraser',mode==='er');for(const k of['pen','hl','er'])btn(k).classList.toggle('act',mode===k)}
+btn('pen').onclick=()=>setMode('pen');btn('hl').onclick=()=>setMode('hl');btn('er').onclick=()=>setMode('er');
+btn('clr').onclick=()=>{ink[cur]=[];redraw()};btn('undo').onclick=()=>{ink[cur].pop();redraw()};
+for(const d of document.querySelectorAll('.dot'))d.onclick=()=>{color=d.dataset.c;document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('act',x===d));if(!mode||mode==='er')setMode('pen')};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height]};
+function eraseAt(p){const before=ink[cur].length;ink[cur]=ink[cur].filter(st=>!st.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<22));if(ink[cur].length!==before)redraw()}
+cv.addEventListener('pointerdown',e=>{if(!mode)return;cv.setPointerCapture(e.pointerId);const p=pt(e);if(mode==='er'){eraseAt(p);stroke='er';return}
+ stroke={c:color,w:mode==='hl'?26:5,h:mode==='hl',p:[p]};ink[cur].push(stroke);redraw()});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const p=pt(e);if(stroke==='er'){eraseAt(p);return}stroke.p.push(p);redraw()});
+const end=()=>{stroke=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+// nav
+btn('next').onclick=next;btn('prev').onclick=prev;jump.onchange=()=>{go(+jump.value);jump.blur()};
+btn('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+stage.addEventListener('click',e=>{if(mode||e.target.closest('button,a,select,video'))return;if(!S[cur].classList.contains('quiz'))next()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='VIDEO')return;const k=e.key;
+ if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='p'||k==='P'||k==='ح')setMode('pen');else if(k==='h'||k==='H'||k==='ا')setMode('hl');else if(k==='e'||k==='E'||k==='ث')setMode('er');
+ else if(k==='c'||k==='C'||k==='ؤ'){ink[cur]=[];redraw()}else if(k==='z'||k==='Z'||k==='ئ'){ink[cur].pop();redraw()}
+ else if(k==='f'||k==='F'||k==='ب')btn('fs').click();else if(k==='Escape'&&mode)setMode(mode)});
+
+const SAY={'الغلاف':['s','أهلًا يا بنات! أنا <b>بايثونة</b>، وهذا صديقي <b>زِر</b>. اليوم نكتشف المكتبات البرمجية!'],
+'خريطة الدرس':['r','هذه خريطة رحلتنا اليوم: <b>خمس محطات</b>. جاهزات؟'],
+'ما المكتبة البرمجية؟':['s','تخيّلي مكتبة المدرسة: بدل أن تكتبي الكتاب من جديد، <b>تستعيرينه جاهزًا</b>!'],
+'النموذج البرمجي':['r','النموذج مثل <b>كتاب واحد</b> في المكتبة، ولكل كتاب موضوعه.'],
+'المكتبة القياسية':['s','المكتبة = <b>الخزانة</b>، النموذج = <b>الدرج</b>، الدالة = <b>الورقة</b> داخل الدرج.'],
+'طرق الاستيراد':['r','نصيحتي: <b>import math</b> ثم <b>math.sqrt()</b>، فنعرف من أين جاءت الدالة.'],
+'نموذج sys':['s','sys يعرّفنا بالجهاز: أي <b>نسخة بايثون</b>؟ وأي <b>نظام تشغيل</b>؟'],
+'نموذج os':['r','os هو <b>مدير الملفات</b>: أين أنا؟ وماذا يوجد في المجلد؟'],
+'الدالة dir()':['s','dir مثل <b>فهرس الكتاب</b>: تعرض كل ما في النموذج.'],
+'نموذج math':['r','π و e <b>جاهزان</b> في math، لا داعي لحفظ أرقامهما!'],
+'نموذج tkinter':['s','بأربعة أسطر فقط صنعنا <b>نافذة حقيقية</b>!'],
+'نموذج time':['r','اضغطي <b>تشغيل</b>… الناتج هو الوقت الآن فعلًا!'],
+'نموذج datetime':['s','today() تعطينا تاريخ اليوم: <b>سنة - شهر - يوم</b>.'],
+'المقطع البرمجي الخاص':['r','أحيانًا أفضل حل أن <b>تكتبي الكود بنفسك</b>.'],
+'تثبيت pygame':['s','pygame ليست جاهزة مع بايثون، <b>نثبّتها أولًا</b>.'],
+'أوامر إنشاء الشاشة':['r','الترتيب مهم: استيراد ← تهيئة ← نافذة ← لون ← <b>عرض</b>.'],
+'فيديو: التخزين المؤقت المزدوج':['s','شاهدن المقطع، ثم أخبرنني: <b>لماذا نحتاج update()؟</b>'],
+'رسم مستطيل':['r','راقبي <b>المسودة</b> و<b>الشاشة</b>: متى يظهر الرسم فعلًا؟'],
+'تحميل الخلفية':['s','ثلاثة أوامر فقط: <b>أحضري</b> الصورة، <b>الصقيها</b>، ثم <b>اعرضيها</b>.'],
+'شرح كود الخلفية':['r','<b>(0,0)</b> هي الزاوية العلوية، فتملأ الخلفية النافذة كلها.'],
+'أسئلة الدرس':['r','وقت التحدي! <b>من تجيب أولًا؟</b>'],
+'واجب منزلي':['s','أحسنتن اليوم! <b>أراكن في الواجب</b>.']};
+const QSAY=[['s','فكّري جيدًا قبل أن تختاري!'],['r','اقرئي كل الخيارات أولًا.'],['s','تذكّري ما رأيناه في الأمثلة.'],['r','أنا متأكد أنكِ تعرفين الإجابة!']];
+const bud=document.getElementById('buddy'),bub=document.getElementById('bub'),chuse=document.getElementById('chuse');let bt;
+function say(w,t,ms){chuse.setAttribute('href',w==='s'?'#snake':'#robot');bub.className='bub'+(w==='s'?' s':'');bub.innerHTML=t;clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),ms||9000)}
+bud.addEventListener('click',e=>{e.stopPropagation();bub.classList.toggle('off');if(!bub.classList.contains('off')){clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),9000)}});
+btn('crew').onclick=()=>{body.classList.toggle('nobuddy');btn('crew').classList.toggle('act',!body.classList.contains('nobuddy'))};btn('crew').classList.add('act');
+function onSlide(){const s=S[cur];bud.style.display=(s.dataset.t==='الغلاف'||s.classList.contains('stepper')||s.querySelector('video'))?'none':'';
+ const v=SAY[s.dataset.t]||(s.classList.contains('quiz')?QSAY[cur%QSAY.length]:null);if(v)say(v[0],v[1]);else bub.classList.add('off');
+ document.getElementById('prog').style.width=((cur+1)/S.length*100)+'%'}
+function cheer(){bud.classList.remove('jump');void bud.offsetWidth;bud.classList.add('jump');say('s','<b>أحسنتِ!</b> إجابة صحيحة، رائعة!',5000);
+ const cols=['#F4B400','#E0245E','#7B61FF','#14A38B','#1F6FEB'];for(let i=0;i<46;i++){const c=document.createElement('span');c.className='conf';c.style.left=(Math.random()*1600)+'px';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.4)+'s';stage.appendChild(c);setTimeout(()=>c.remove(),2300)}}
+function oops(){say('r','قريبة! <b>حاولي مرة ثانية</b>.',4000)}
+S.forEach((s,i)=>{if(!s.classList.contains('dark'))s.classList.add('bg'+(i%3))});
+
+// ---- line-by-line stepper ----
+const K=(t)=>t.replace(/("[^"]*")/g,'<span class="s">$1</span>').replace(/^(\s*)(import|from)\b/,'$1<span class="k">$2</span>');
+const STEP={rect:{code:['import pygame','import time','pygame.init()','darkBlue = (0,0,128)','red = (255,0,0)','screen = pygame.display.set_mode((400,300))','screen.fill(darkBlue)','pygame.draw.rect(screen, red,','        pygame.Rect(30, 30, 60, 60))','pygame.display.update()','time.sleep(5)','pygame.quit()'],
+ steps:[[[0],'نستورد مكتبة <b>pygame</b> لنستخدم أدوات الرسم التي فيها.','',''],
+ [[1],'نستورد نموذج <b>time</b>؛ سنحتاجه في الأخير لننتظر قليلًا قبل إغلاق النافذة.','',''],
+ [[2],'<b>init()</b> = تهيئة: نشغّل أدوات pygame قبل أي أمر آخر، مثل تشغيل الجهاز قبل استخدامه.','',''],
+ [[3],'نعرّف لونًا اسمه <b>darkBlue</b> بنظام RGB: أحمر 0، أخضر 0، أزرق 128، فيكون <b>أزرق داكنًا</b>.','',''],
+ [[4],'ونعرّف لونًا اسمه <b>red</b>: أحمر 255 (أقصى قيمة)، أخضر 0، أزرق 0، فيكون <b>أحمر صريحًا</b>.','',''],
+ [[5],'<b>set_mode((400,300))</b> تفتح نافذة عرضها <b>400</b> وارتفاعها <b>300</b> بكسل، ونحفظها في المتغير <b>screen</b>. تظهر سوداء فارغة.','k','k'],
+ [[6],'<b>fill(darkBlue)</b> تلوّن النافذة كلها بالأزرق… لكن انتبهي: التلوين حدث في <b>المسودة</b> فقط، والشاشة ما زالت سوداء!','b','k'],
+ [[7,8],'<b>draw.rect</b> ترسم مستطيلًا: على <b>screen</b>، باللون <b>red</b>، يبدأ عند <b>x=30</b> و <b>y=30</b>، وعرضه <b>60</b> وارتفاعه <b>60</b>. وهذا أيضًا في المسودة.','br','k'],
+ [[9],'<b>update()</b> لحظة التبديل! كل ما رسمناه في المسودة <b>يظهر على الشاشة دفعة واحدة</b>.','br','br'],
+ [[10],'<b>sleep(5)</b>: ينتظر البرنامج <b>5 ثوانٍ</b> حتى نتمكن من رؤية الرسم.','br','br'],
+ [[11],'<b>quit()</b>: تُغلق النافذة وينتهي البرنامج.','','']]},
+ bg:{code:['import pygame','pygame.init()','window = pygame.display.set_mode((1200,800))','background = pygame.image.load(','        "stars.png").convert()','window.blit(background, (0,0))','pygame.display.update()'],
+ steps:[[[0],'نستورد مكتبة <b>pygame</b>.','',''],
+ [[1],'<b>init()</b>: نشغّل أدوات pygame.','',''],
+ [[2],'نفتح نافذة كبيرة <b>1200×800</b> ونسمّيها <b>window</b>. تظهر سوداء فارغة.','k','k'],
+ [[3,4],'<b>image.load("stars.png")</b> تُحضر الصورة من ملفها (يجب أن يكون الملف في مجلد البرنامج نفسه)، ونحفظها في المتغير <b>background</b>. و <b>convert()</b> تجهّزها لتُعرض بسرعة. الصورة جاهزة، لكنها <b>لم توضع على النافذة بعد</b>.','k','k'],
+ [[5],'<b>blit(background, (0,0))</b> تلصق الصورة على النافذة بدءًا من النقطة <b>(0,0)</b>، أي الزاوية العلوية، فتغطي النافذة كلها… في <b>المسودة</b>.','st','k'],
+ [[6],'<b>update()</b>: تظهر الخلفية على الشاشة!','st','st']]}};
+function mini(st){const c=st==='k'?' w':st==='b'||st==='br'?' w':st==='st'?' w st':'';const bg=st==='k'?'#000':st==='b'||st==='br'?'#262C5A':'';
+ return `<div class="mini${c}${st==='br'?' r':''}" style="${bg?'background-color:'+bg:''}">${st?'':'لا توجد نافذة'}<span class="rq"></span></div>`}
+function renderStep(s){const d=STEP[s.dataset.k],n=+(s.dataset.step||0),box=s.querySelector('.stp');
+ const cur=n?d.steps[n-1]:null,hl=cur?cur[0]:[],doneUpTo=cur?Math.max(...cur[0]):-1;
+ const txt=n?cur[1]:'سنقرأ الكود <b>سطرًا سطرًا</b>. اضغطي «التالي» لنعرف فائدة كل سطر، ونرى ماذا يحدث في <b>المسودة</b> وعلى <b>الشاشة</b>.';
+ box.innerHTML=`<div class="lines${n===d.steps.length?' all':''}">${d.code.map((l,i)=>`<div class="ln${hl.includes(i)?' on':i<=doneUpTo?' done':''}"><i>${i+1}</i><span>${K(l)}</span></div>`).join('')}</div>
+ <div class="sx"><p class="cnt">${n?`الخطوة ${ar(n)} من ${ar(d.steps.length)}`:'هيا نبدأ'}</p><div class="say">${txt}</div>
+ <div class="boards"><div class="board"><p>المسودة (الذاكرة الخفية)</p>${mini(cur?cur[2]:'')}</div><div class="board scr"><p>الشاشة (ما نراه)</p>${mini(cur?cur[3]:'')}</div></div>
+ <p class="hint">«التالي» للسطر التالي · «السابق» للرجوع</p></div>`}
+document.querySelectorAll('.stepper').forEach(renderStep);
+// fit
+function fit(){const w=innerWidth,h=innerHeight-64,sc=Math.min(w/1600,h/900)*.98;stage.style.transform=`translate(-50%,-50%) scale(${sc})`}
+addEventListener('resize',fit);fit();
+let start=0;const m=/^#s(\d+)$/.exec(location.hash);if(m)start=+m[1]-1;else{try{start=+localStorage.getItem('libdeck')||0}catch(e){}}
+S.forEach(s=>s.classList.remove('on'));cur=0;S[0].classList.add('on');go(start);
+}
+</script>
+</body>
+</html>

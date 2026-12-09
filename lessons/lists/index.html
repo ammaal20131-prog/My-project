@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>درس القوائم وصفوف البيانات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2140;--purple:#8e6fb0;--lav:#efe8f7;--lav2:#e2d6f0;--yellow:#ecd77a;--cream:#fcf5d8;--orange:#f0973c;--green:#4f9a5b;--red:#c9504a;--amber:#e3b52c;--code:#1f1b29;--blue:#e6eef8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#f4eff9;font-family:'Readex Pro',system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#wrap{flex:1;position:relative;min-height:0}
+#stage{position:absolute;width:1600px;height:900px;transform-origin:0 0;background:#fff;border-radius:34px;box-shadow:0 10px 0 var(--lav2),0 18px 40px rgba(60,30,90,.18);overflow:hidden;touch-action:pan-x pan-y}
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:50}
+#board{position:absolute;inset:0;z-index:40;display:none;background:#fffef8;background-image:linear-gradient(#e9e3f3 2px,transparent 2px);background-size:100% 64px}
+#board.on{display:block}
+#board .lbl{position:absolute;top:22px;left:30px;font-size:26px;color:#a79bb9}
+
+/* slides */
+.slide{position:absolute;inset:0;padding:46px 64px 40px;display:none;flex-direction:column;gap:22px}
+.slide.active{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.head{display:flex;align-items:center;gap:22px}
+.tag{background:#4f3f55;color:var(--yellow);font-weight:700;letter-spacing:2px;font-size:24px;padding:8px 20px;border-radius:14px;font-family:'Readex Pro'}
+h2{margin:0;font-size:56px;font-weight:700;line-height:1.2}
+.pg{font-size:26px;color:#8a7f98;margin-inline-start:auto}
+.goal{background:var(--cream);border-inline-start:10px solid var(--yellow);border-radius:20px;padding:14px 26px;font-size:30px}
+.row{display:flex;gap:34px;flex:1;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;gap:20px;min-width:0;min-height:0}
+p,li{font-size:34px;line-height:1.6;margin:0}
+code,.m{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate;background:var(--lav);padding:0 10px;border-radius:10px;font-size:.92em;white-space:nowrap}
+.code{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;background:var(--code);color:#f1ecf9;border-radius:24px;padding:22px 30px;font-size:34px;line-height:1.55;white-space:pre;overflow-x:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;flex-shrink:0}
+.code .cl{padding:0 10px;margin:0 -10px;border-radius:8px;transition:background .2s}
+.code .cl.hot{background:#4b3d63}
+.code .s{color:#f2d37b}.code .n{color:#9fd6a6}.code .k{color:#d6a5f5}.code .f{color:#8cc4f2}.code .c{color:#8a8199;font-style:italic}
+.con{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;background:#120f18;color:#cfe9d2;border-radius:20px;padding:16px 26px;font-size:28px;line-height:1.5;min-height:100px;white-space:pre-wrap;overflow-y:auto;overflow-x:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex-shrink:1}
+.con::-webkit-scrollbar{width:14px;height:14px}.con::-webkit-scrollbar-thumb{background:#5a4f6e;border-radius:8px}
+.con .cmd{color:#a99cc0}.con .err{color:#ff8f86}.con .ok{color:#9fe2a8}
+.con:before{content:"المخرجات ▸";display:block;direction:rtl;text-align:right;font-family:'Readex Pro';font-size:20px;color:#6f6680;margin-bottom:4px}
+.btn{font-family:inherit;font-size:30px;font-weight:600;border:0;border-radius:999px;padding:14px 32px;background:var(--lav);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--lav2);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--lav2)}
+.btn.go{background:var(--green);color:#fff;box-shadow:0 5px 0 #367443}
+.btn.y{background:var(--yellow);box-shadow:0 5px 0 #c9b257}
+.btn.o{background:var(--orange);color:#fff;box-shadow:0 5px 0 #c46f22}
+.btn.mono{font-family:'JetBrains Mono',monospace;direction:ltr;font-size:26px}
+.btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.card{background:#f8f5fb;border:3px solid var(--lav2);border-radius:26px;padding:22px 28px}
+
+/* comic bubbles */
+.who{display:flex;gap:20px;align-items:flex-start}
+.ava{font-size:84px;line-height:1;flex:none}
+.bub{position:relative;background:#fff;border:4px solid var(--ink);border-radius:30px;padding:18px 28px;font-size:34px;line-height:1.55;flex:1}
+.who.k .bub{background:#fff}
+.panel{border:5px solid var(--ink);border-radius:36px;padding:22px}
+.hide{opacity:0;transform:scale(.96);pointer-events:none;transition:.35s}
+.show{opacity:1!important;transform:none!important;pointer-events:auto!important}
+
+/* list boxes */
+.boxes{direction:ltr;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:flex-start;min-height:150px}
+.box{width:170px;text-align:center;cursor:pointer;transition:.3s;animation:pop .35s}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.box .v{background:#fff;border:4px solid var(--purple);border-radius:20px;height:96px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;transition:.3s}
+.box .ix{font-family:'JetBrains Mono',monospace;font-size:26px;margin-top:6px;border-radius:10px}
+.box .pos{color:#5b4a85}.box .neg{color:var(--orange)}
+.boxes.nopos .pos,.boxes.noneg .neg{visibility:hidden}
+.box.hot .v{background:var(--yellow);border-color:var(--ink);transform:translateY(-8px)}
+.box.mx .v{background:#cfe9d2;border-color:var(--green)}
+.box.mn .v{background:#f6d3cf;border-color:var(--red)}
+.box.new .v{background:#ffe2c4;border-color:var(--orange)}
+.box.lock .v{border-color:#7a6a3b;background:#fff8dc;position:relative}
+.box.lock .v:after{content:"🔒";position:absolute;top:-22px;right:-14px;font-size:30px}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.bracket{font-family:'JetBrains Mono',monospace;font-size:110px;color:var(--purple);line-height:.9;font-weight:300}
+.empty{font-family:'JetBrains Mono',monospace;font-size:34px;color:#9b8fae;padding:40px}
+.readout{direction:ltr;font-family:'JetBrains Mono',monospace;font-size:36px;text-align:center;background:var(--cream);border-radius:18px;padding:12px;min-height:66px}
+
+/* quiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.opt{background:#fff;border:4px solid var(--lav2);border-radius:22px;padding:18px 24px;font-size:30px;cursor:pointer;transition:.2s}
+.opt.mono{font-family:'JetBrains Mono',monospace;direction:ltr;text-align:left;font-size:27px}
+.opt.right{border-color:var(--green);background:#e3f3e5}
+.opt.right:after{content:" ✓";color:var(--green);font-weight:700}
+.opt.wrong{border-color:var(--red);background:#fbe5e3;animation:shake .4s}
+.explain{font-size:29px;background:var(--blue);border-radius:18px;padding:14px 22px;display:none;line-height:1.55}
+.explain.show{display:block}
+
+/* traffic light */
+.tl{display:flex;align-items:center;gap:20px;background:#f8f5fb;border-radius:22px;padding:12px 22px}
+.tl .st{flex:1;font-size:29px;line-height:1.45}
+.lights{display:flex;gap:12px;flex:none}
+.light{width:66px;height:66px;border-radius:50%;border:5px solid #b7aec2;cursor:pointer;opacity:.55;transition:.2s}
+.light[data-v=g]{background:#5fb36c}.light[data-v=y]{background:#ecc84a}.light[data-v=r]{background:#d9605a}
+.light.on{opacity:1;border-color:var(--ink);transform:scale(1.12)}
+.tl .res{font-size:24px;width:100%;display:none;color:#4a3f58;margin-top:6px}
+.tl.done .res{display:block}
+.tl.wrongpick{outline:4px solid var(--red)}
+.tl.rightpick{outline:4px solid var(--green)}
+
+/* flip */
+.flips{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1}
+.flip{perspective:1400px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:20px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.flip .fa{background:var(--code);color:#fff}
+.flip .ba{background:#fff4ef;border:4px solid var(--orange);transform:rotateY(180deg)}
+.flip .q{font-size:26px;color:var(--yellow)}
+.flip .cd{font-family:'JetBrains Mono',monospace;direction:ltr;text-align:left;font-size:28px;white-space:pre}
+.flip .er{font-family:'JetBrains Mono',monospace;direction:ltr;text-align:left;font-size:22px;color:var(--red);font-weight:700}
+.flip .why{font-size:27px;line-height:1.5}
+
+/* table */
+table{width:100%;border-collapse:separate;border-spacing:0 10px;font-size:30px}
+th{font-size:32px;padding:12px 18px;background:#4f3f55;color:var(--yellow)}
+th:first-child{border-radius:0 18px 18px 0}th:last-child{border-radius:18px 0 0 18px}
+td{background:#f8f5fb;padding:12px 18px;text-align:center}
+td:first-child{text-align:right;font-weight:600;border-radius:0 18px 18px 0}
+td:last-child{border-radius:18px 0 0 18px}
+tr.rv td:not(:first-child) span{opacity:0;transition:.3s}
+tr.rv.show td span{opacity:1}
+tr.rv{cursor:pointer}
+
+/* misc */
+.chip{display:inline-block;font-family:'JetBrains Mono',monospace;direction:ltr;font-size:28px;padding:8px 20px;border-radius:999px;background:#fff;border:3px solid var(--lav2);cursor:pointer}
+.chip.sel{background:var(--yellow);border-color:var(--ink)}
+.mtab{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:26px;align-items:center}
+.mtab .m{font-size:24px}
+.lines{flex:1;border-radius:20px;background:#fffef8;background-image:linear-gradient(#e6def1 2px,transparent 2px);background-size:100% 62px;border:3px dashed var(--lav2)}
+.dlg{position:absolute;inset:0;background:rgba(43,33,64,.35);display:none;align-items:center;justify-content:center;z-index:20}
+.dlg.on{display:flex}
+.dlg .win{background:#fff;border-radius:28px;padding:30px 36px;width:760px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:18px}
+.dlg .win .t{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:28px}
+input.inp{font-family:'JetBrains Mono',monospace;font-size:34px;padding:14px 20px;border:4px solid var(--purple);border-radius:18px;direction:ltr;width:100%;-webkit-user-select:text;user-select:text}
+.big{font-size:120px;line-height:1}
+.title-slide{justify-content:center;align-items:flex-start;background:radial-gradient(circle at 12% 20%,#f6eefc 0,transparent 40%),radial-gradient(circle at 85% 90%,#fcf5d8 0,transparent 35%)}
+.title-slide h1{font-size:96px;margin:0;line-height:1.1}
+.goals li{font-size:31px;line-height:1.7}
+.hint{font-size:24px;color:#7a6f8a;background:var(--lav);border-radius:16px;padding:10px 20px}
+
+/* toolbar */
+#bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;background:#fff;border-top:2px solid var(--lav2)}
+#bar::-webkit-scrollbar{display:none}
+.tb{flex:none;min-width:52px;height:52px;border-radius:16px;border:0;background:var(--lav);font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;color:var(--ink);padding:0 10px}
+.tb.act{background:var(--ink);color:#fff}
+.tb.nav{background:var(--yellow);font-weight:700;font-size:20px;padding:0 18px}
+.sw{width:40px;height:40px;border-radius:50%;border:4px solid #fff;outline:2px solid var(--lav2);cursor:pointer;flex:none}
+.sw.act{outline:4px solid var(--ink)}
+.sep{width:2px;height:36px;background:var(--lav2);flex:none;margin:0 4px}
+#count{font-weight:700;min-width:90px;font-size:20px}
+#ov{position:fixed;inset:0;background:rgba(43,33,64,.55);z-index:100;display:none;align-items:center;justify-content:center}
+#ov.on{display:flex}
+#ov .g{background:#fff;border-radius:28px;padding:26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;width:min(900px,92vw);max-height:80vh;overflow:auto}
+#ov .g button{font-family:inherit;font-size:18px;text-align:right;border:3px solid var(--lav2);background:#faf7fd;border-radius:16px;padding:12px;cursor:pointer;color:var(--ink)}
+#ov .g button.cur{border-color:var(--ink);background:var(--cream)}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;font-size:18px;opacity:0;transition:.3s;pointer-events:none;z-index:120}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="wrap">
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide title-slide" data-title="البداية">
+  <div class="head"><span class="tag">PYTHON LAB</span><span class="hint">✏️ القلم يكتب · 👆 الإصبع يضغط ويقلّب · نقرة القلم = ضغطة</span></div>
+  <div style="display:flex;align-items:center;gap:40px;margin-top:10px">
+    <div class="big">🐍</div>
+    <div><h1>القوائم وصفوف البيانات</h1>
+    <p style="font-size:34px;color:#7a6f8a;direction:rtl"><span class="m">List</span> و <span class="m">Tuple</span> · الكتاب ص١٣٣–١٤٧</p></div>
+  </div>
+  <div class="card" style="margin-top:20px;width:100%">
+    <p style="font-weight:700;margin-bottom:6px">🎯 في نهاية الدرس سأكون قادرة على أن:</p>
+    <ul class="goals" style="margin:0;padding-inline-start:40px">
+      <li>أنشئ قائمة وأصل إلى عناصرها بالفهرس الموجب والسالب</li>
+      <li>أعدّل عناصر القائمة وأمرّ عليها بالتكرار <span class="m">for</span></li>
+      <li>أستخدم <span class="m">len</span> <span class="m">sum</span> <span class="m">max</span> <span class="m">min</span> ودوال القائمة <span class="m">append</span> <span class="m">remove</span> <span class="m">sort</span>…</li>
+      <li>أفرّق بين القائمة والصف ومتى أستخدم كلًّا منهما</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="مشكلة كودة">
+  <div class="head"><span class="tag">COMIC</span><h2>مشكلة كودة 🤖</h2><span class="pg">ص١٣٣</span></div>
+  <div class="row">
+    <div class="col">
+      <div class="panel" style="background:var(--cream)"><div class="who"><div class="ava">🤖</div><div class="bub"><b>كودة:</b> مرحبًا! عندي درجات ٤ اختبارات… هل أصنع ٤ متغيرات؟</div></div></div>
+      <div id="p2b" class="panel hide" style="background:var(--lav)"><div class="who"><div class="ava">🐍</div><div class="bub"><b>بيثو:</b> لا تحتاجين! القائمة <span class="m">List</span> تحفظها كلها في <b>متغير واحد</b> بين أقواس مربعة <span class="m">[ ]</span></div></div></div>
+      <div class="btns"><button class="btn y" data-reveal="#p2b,#c2b">اسألي بيثو 🐍</button></div>
+    </div>
+    <div class="col">
+      <p>❌ الطريقة الطويلة:</p>
+      <div class="code" data-hl>g1=89
+g2=88
+g3=98
+g4=95</div>
+      <div id="c2b" class="hide"><p>✅ مع القائمة:</p>
+      <div class="code" data-hl>grades=[89,88,98,95]</div></div>
+      <p class="card" style="font-size:30px">🤔 ماذا لو كانت درجات <b>٣٠ طالبة</b>؟</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="الفهرس">
+  <div class="head"><span class="tag">INDEX</span><h2>كل عنصر له رقم موقع: الفهرس</h2><span class="pg">ص١٣٤–١٣٦</span></div>
+  <div class="goal">القائمة: مجموعة عناصر <b>مرتّبة</b> بين أقواس مربعة <span class="m">[ ]</span> تفصل بينها فواصل. <b>العدّ يبدأ من 0 لا من 1!</b></div>
+  <div class="code" data-hl style="text-align:center">grades=[89,88,98,95]</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr">
+    <span class="bracket">[</span><div class="boxes noneg" id="b3"></div><span class="bracket">]</span>
+  </div>
+  <div class="btns" style="justify-content:center">
+    <button class="btn" data-act="pos3">الفهرس الموجب 0،1،2…</button>
+    <button class="btn o" data-act="neg3">الفهرس السالب ‎-1، -2…</button>
+  </div>
+  <div class="readout" id="r3">👆 اضغطي على أي عنصر</div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="الفهرسة السالبة">
+  <div class="head"><span class="tag">PREDICT</span><h2>🔮 توقعي قبل التشغيل: ما أول كلمة ستظهر؟</h2><span class="pg">ص١٣٦</span></div>
+  <div class="row">
+    <div class="col">
+      <div class="code" data-hl>fruits=["apple","orange","banana"]
+print(fruits[-1])
+print(fruits[-2])</div>
+      <div class="quiz opts" data-ans="a" data-exp="#e4">
+        <div class="opt mono" data-k="a">banana</div><div class="opt mono" data-k="b">apple</div>
+        <div class="opt mono" data-k="c">رسالة خطأ</div><div class="opt mono" data-k="d">orange</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="explain" id="e4">‎<span class="m">-1</span> هو آخر عنصر، و <span class="m">-2</span> الذي قبله.<br>المخرجات: <b>banana</b> ثم <b>orange</b>.</div>
+      <div class="lines"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="تعديل عنصر">
+  <div class="head"><span class="tag">EDIT</span><h2>تعديل عنصر في القائمة</h2><span class="pg">ص١٣٦</span></div>
+  <div class="row">
+    <div class="col">
+      <div class="code" data-hl>fruits=["apple","orange","banana"]
+fruits[1]="grape"
+print(fruits)</div>
+      <p style="font-size:30px">🔮 ماذا ستطبع <span class="m">print(fruits)</span>؟</p>
+      <div class="quiz" data-ans="b" data-exp="#e5" style="display:flex;flex-direction:column;gap:12px">
+        <div class="opt mono" data-k="a">['grape', 'orange', 'banana']</div>
+        <div class="opt mono" data-k="b">['apple', 'grape', 'banana']</div>
+        <div class="opt mono" data-k="c">['apple', 'orange', 'grape']</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="boxes" id="b5" style="margin-top:20px"></div>
+      <div class="btns" style="justify-content:center"><button class="btn go" data-act="run5">▶ شغّلي</button><button class="btn" data-act="reset5">↺ الأصل</button></div>
+      <div class="con" id="o5"></div>
+      <div class="explain" id="e5">الفهرس <span class="m">1</span> هو العنصر <b>الثاني</b> (لأن العد يبدأ من 0)، فيُستبدل <span class="m">orange</span> بـ <span class="m">grape</span>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="التكرار for">
+  <div class="head"><span class="tag">LOOP</span><h2>المرور على عناصر القائمة بالتكرار <span class="m">for</span></h2><span class="pg">ص١٣٥</span></div>
+  <div class="row">
+    <div class="col">
+      <div class="code" data-hl id="c6">fruits=["apple","orange","banana"]
+for f in fruits:
+    print(f)</div>
+      <div class="boxes" id="b6"></div>
+      <div class="btns"><button class="btn go" data-act="step6">▶ خطوة تالية</button><button class="btn" data-act="reset6">↺ من البداية</button></div>
+    </div>
+    <div class="col">
+      <div class="readout" id="r6" style="font-size:32px">f = ؟</div>
+      <div class="con" id="o6" style="flex:1"></div>
+      <p class="card" style="font-size:28px">💡 في كل دورة يأخذ المتغير <span class="m">f</span> عنصرًا واحدًا بالترتيب، حتى تنتهي القائمة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="الدوال الجاهزة">
+  <div class="head"><span class="tag">BUILT-IN</span><h2>الدوال الجاهزة <span class="m">len</span> <span class="m">sum</span> <span class="m">max</span> <span class="m">min</span></h2><span class="pg">ص١٣٧–١٣٨</span></div>
+  <div class="btns" style="justify-content:center"><button class="chip sel" data-act="mode7" data-m="n">grades = أرقام</button><button class="chip" data-act="mode7" data-m="l">letters = حروف</button></div>
+  <div class="boxes" id="b7"></div>
+  <div class="btns" style="justify-content:center">
+    <button class="btn mono" data-act="f7" data-f="len">len( )</button>
+    <button class="btn mono" data-act="f7" data-f="sum">sum( )</button>
+    <button class="btn mono" data-act="f7" data-f="max">max( )</button>
+    <button class="btn mono" data-act="f7" data-f="min">min( )</button>
+    <span class="sep"></span>
+    <button class="btn" data-act="add7">＋ عنصر</button><button class="btn" data-act="del7">－ آخر عنصر</button>
+  </div>
+  <div class="row" style="flex:1">
+    <div class="col"><div class="con" id="o7" style="flex:1"></div></div>
+    <div class="col" style="flex:.8"><div class="card" style="font-size:27px;line-height:1.7">
+      <span class="m">len</span> عدد العناصر<br><span class="m">sum</span> مجموع العناصر (أرقام فقط!)<br><span class="m">max</span> الأكبر · <span class="m">min</span> الأصغر<br>🔤 مع الحروف: المقارنة حسب الترتيب الأبجدي</div></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="دوال القائمة">
+  <div class="head"><span class="tag">METHODS</span><h2>دوال القائمة: جرّبيها بنفسك</h2><span class="pg">ص١٣٩–١٤١</span></div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr"><span class="m" style="font-size:30px">grades =</span><span class="bracket" style="font-size:90px">[</span><div class="boxes nopos noneg" id="b8" style="min-height:120px"></div><span class="bracket" style="font-size:90px">]</span></div>
+  <div class="btns" style="justify-content:center"><span style="font-size:26px">القيمة x:</span>
+    <span id="v8"></span>
+  </div>
+  <div class="btns" style="justify-content:center">
+    <button class="btn mono" data-act="m8" data-f="append">.append(x)</button>
+    <button class="btn mono" data-act="m8" data-f="remove">.remove(x)</button>
+    <button class="btn mono" data-act="m8" data-f="count">.count(x)</button>
+    <button class="btn mono" data-act="m8" data-f="sort">.sort()</button>
+    <button class="btn mono" data-act="m8" data-f="reverse">.reverse()</button>
+    <button class="btn mono" data-act="m8" data-f="clear">.clear()</button>
+    <button class="btn" data-act="reset8">↺</button>
+  </div>
+  <div class="row">
+    <div class="col"><div class="con" id="o8" style="flex:1"></div></div>
+    <div class="col" style="flex:.75"><div class="card mtab">
+      <span class="m">append</span><span>تضيف في النهاية</span>
+      <span class="m">remove</span><span>تحذف <b>أول</b> ظهور للقيمة</span>
+      <span class="m">count</span><span>كم مرة تكررت القيمة؟</span>
+      <span class="m">sort</span><span>ترتّب تصاعديًا</span>
+      <span class="m">reverse</span><span>تعكس الترتيب الحالي</span>
+      <span class="m">clear</span><span>تمسح كل العناصر</span>
+    </div></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="تحدي الأخطاء">
+  <div class="head"><span class="tag">STOP & THINK</span><h2>🚦 ماذا يحدث؟ اقلبي البطاقة</h2></div>
+  <div class="flips">
+    <div class="flip"><div class="in"><div class="fa"><div class="q">القائمة فيها ٣ عناصر فقط</div><div class="cd">fruits=["apple","orange","banana"]
+print(fruits[3])</div></div>
+      <div class="ba"><div class="er">IndexError: list index out of range</div><div class="why">آخر فهرس هو <b>2</b> وليس 3، لأن العد يبدأ من 0.</div></div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><div class="q">حذف عنصر غير موجود</div><div class="cd">groceryList=["milk","bread"]
+groceryList.remove("dairy")</div></div>
+      <div class="ba"><div class="er">ValueError: list.remove(x): x not in list</div><div class="why">قبل الحذف تأكدي أن العنصر موجود في القائمة.</div></div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><div class="q">ترتيب أرقام ونصوص معًا</div><div class="cd">mix=[5,"a",2]
+mix.sort()</div></div>
+      <div class="ba"><div class="er">TypeError: '&lt;' not supported between instances of 'str' and 'int'</div><div class="why">لا يمكن مقارنة نص برقم، فلا يمكن الترتيب.</div></div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><div class="q">len أم count؟</div><div class="cd">g=[95,88,95]
+print(len(g), g.count(95))</div></div>
+      <div class="ba"><div class="er" style="color:var(--green)">3 2</div><div class="why"><span class="m">len</span> عدد كل العناصر، و <span class="m">count</span> عدد مرات تكرار قيمة معيّنة.</div></div></div></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="الإدخال من المستخدم">
+  <div class="head"><span class="tag">INPUT</span><h2>إدخال عناصر القائمة من المستخدم</h2><span class="pg">ص١٣٩</span></div>
+  <div class="row">
+    <div class="col">
+      <div class="code" data-hl>subjects=[ ]
+for i in range(3):
+    print("type the name of the subject")
+    subjects.append(input())
+print(subjects)</div>
+      <div class="btns"><button class="btn go" data-act="run10">▶ شغّلي</button><button class="btn" data-act="reset10">↺ الأصل</button></div>
+      <p class="card" style="font-size:28px">💡 نبدأ بقائمة <b>فارغة</b>، ثم نضيف إليها بـ <span class="m">append</span> في كل دورة.</p>
+    </div>
+    <div class="col">
+      <div class="boxes nopos noneg" id="b10" style="min-height:130px"></div>
+      <div class="con" id="o10" style="flex:1"></div>
+    </div>
+  </div>
+  <div class="dlg" id="d10"><div class="win"><div class="t" id="t10">type the name of the subject (1/3)</div><input class="inp" id="i10" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Math"><div class="btns"><button class="btn go" data-act="enter10">إدخال ⏎</button></div></div></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="الصف Tuple">
+  <div class="head"><span class="tag">TUPLE</span><h2>الصف <span class="m">Tuple</span>: بيانات مقفلة 🔒</h2><span class="pg">ص١٤٤</span></div>
+  <div class="row">
+    <div class="col">
+      <div class="panel" style="background:#fdf1e4;padding:16px"><div class="who"><div class="ava" style="font-size:64px">🤖</div><div class="bub" style="font-size:29px"><b>كودة:</b> وإذا أردتُ حفظ بيانات لا يجب أن تتغير أبدًا، مثل رقم الهوية والبريد؟</div></div></div>
+      <div class="panel" style="background:var(--blue);padding:16px"><div class="who"><div class="ava" style="font-size:64px">🐍</div><div class="bub" style="font-size:29px"><b>بيثو:</b> استخدمي الصف بأقواس دائرية <span class="m">( )</span>. إنه مقفل لا يقبل التعديل، فهو أكثر أمانًا.</div></div></div>
+      <div class="code" data-hl style="font-size:28px">PersonalInfo=("Khaled","khaled@edu.sa")
+PersonalInfo[0]="Saad"
+print(PersonalInfo[0])</div>
+    </div>
+    <div class="col">
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;direction:ltr"><span class="bracket" style="font-size:90px">(</span><div class="boxes noneg" id="b11" style="min-height:120px"></div><span class="bracket" style="font-size:90px">)</span></div>
+      <p style="font-size:24px;text-align:center;color:#7a6f8a">👆 حاولي تعديل أي عنصر بالضغط عليه</p>
+      <div class="quiz opts" data-ans="c" data-exp="#e11" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="opt" data-k="a">يطبع Khaled</div><div class="opt" data-k="b">يطبع Saad</div><div class="opt" data-k="c">رسالة خطأ</div>
+      </div>
+      <div class="con" id="o11" style="flex:1;min-height:80px"></div>
+      <div class="explain" id="e11">الصف <b>غير قابل للتعديل</b>، فيظهر <span class="m">TypeError</span>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="المقارنة">
+  <div class="head"><span class="tag">COMPARE</span><h2>القائمة أم الصف؟ اضغطي كل صف لكشفه</h2></div>
+  <table>
+    <tr><th></th><th>القائمة List</th><th>الصف Tuple</th></tr>
+    <tr class="rv"><td>الأقواس</td><td><span class="m">[ ]</span> مربعة</td><td><span class="m">( )</span> دائرية</td></tr>
+    <tr class="rv"><td>تعديل العناصر</td><td><span>✅ قابلة للتعديل</span></td><td><span>🔒 غير قابل للتعديل</span></td></tr>
+    <tr class="rv"><td>الفهرس يبدأ من</td><td><span>0 (ويقبل السالب)</span></td><td><span>0 (ويقبل السالب)</span></td></tr>
+    <tr class="rv"><td><span class="m">len</span> <span class="m">max</span> <span class="m">min</span> <span class="m">sum</span></td><td><span>✅</span></td><td><span>✅</span></td></tr>
+    <tr class="rv"><td><span class="m">append</span> <span class="m">remove</span> <span class="m">sort</span></td><td><span>✅</span></td><td><span>❌</span></td></tr>
+    <tr class="rv"><td>متى أستخدمه؟</td><td><span>بيانات تتغير: درجات، قائمة مشتريات</span></td><td><span>بيانات ثابتة: الهوية، أيام الأسبوع</span></td></tr>
+  </table>
+  <div class="panel" style="background:#f7eef3;padding:14px 20px"><div class="who"><div class="ava" style="font-size:56px">🤖</div><div class="bub" style="font-size:30px;border-style:dashed;background:var(--cream)"><b>كودة:</b> إذن الفرق بينهما هو… <span style="color:#b9a; font-size:26px">(اكتبيها بالقلم ✏️)</span></div></div></div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-title="إشارة المرور">
+  <div class="head"><span class="tag">TRAFFIC LIGHT</span><h2>🚦 اكشفي صحة الفكرة</h2><span class="pg" style="font-size:24px">🟢 صحيحة · 🟡 صحيحة جزئيًا · 🔴 غير صحيحة</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;align-content:start" id="tls">
+    <div class="tl" data-ans="r"><div class="st">ترقيم عناصر القائمة يبدأ من 1.<div class="res">🔴 يبدأ من <b>0</b>.</div></div></div>
+    <div class="tl" data-ans="g"><div class="st"><span class="m">fruits[-1]</span> تعطي آخر عنصر في القائمة.<div class="res">🟢 صحيح، الفهرس السالب يبدأ من النهاية.</div></div></div>
+    <div class="tl" data-ans="r"><div class="st">القائمة تُكتب بين أقواس دائرية <span class="m">( )</span>.<div class="res">🔴 القائمة <span class="m">[ ]</span> والصف <span class="m">( )</span>.</div></div></div>
+    <div class="tl" data-ans="r"><div class="st">يمكن تعديل عنصر في الصف.<div class="res">🔴 الصف مقفل، ويظهر TypeError.</div></div></div>
+    <div class="tl" data-ans="r"><div class="st"><span class="m">sort()</span> و <span class="m">reverse()</span> تؤديان العمل نفسه.<div class="res">🔴 sort ترتّب تصاعديًا، و reverse تعكس الترتيب الحالي.</div></div></div>
+    <div class="tl" data-ans="y"><div class="st">«القائمة أفضل دائمًا لأنها تقبل التعديل».<div class="res">🟡 تقبل التعديل فعلًا، لكن الصف أكثر أمانًا للبيانات الثابتة.</div></div></div>
+    <div class="tl" data-ans="g"><div class="st"><span class="m">len</span> تعطي عدد العناصر، و <span class="m">count</span> عدد تكرار قيمة.<div class="res">🟢 صحيح.</div></div></div>
+    <div class="tl" data-ans="r"><div class="st"><span class="m">remove</span> تحذف كل مرات تكرار القيمة.<div class="res">🔴 تحذف <b>أول</b> ظهور فقط.</div></div></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-title="بطاقة الخروج">
+  <div class="head"><span class="tag">EXIT TICKET</span><h2>🎟️ بطاقة الخروج</h2></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;flex:1">
+    <div class="col card"><p style="font-size:29px"><b>١.</b> اكتبي قائمة باسم <span class="m">colors</span> فيها ٣ ألوان.</p><div class="lines"></div></div>
+    <div class="col card"><p style="font-size:29px"><b>٢.</b> ما ناتج <span class="m">print(colors[-1])</span>؟ ولماذا؟</p><div class="lines"></div></div>
+    <div class="col card"><p style="font-size:29px"><b>٣.</b> لماذا نحفظ رقم الهوية في <b>صف</b> لا في قائمة؟</p><div class="lines"></div></div>
+  </div>
+  <p style="text-align:center;font-size:30px">🌟 أحسنتِ! القائمة <span class="m">[ ]</span> تتغير، والصف <span class="m">( )</span> مقفل 🔒</p>
+</section>
+
+<div id="board"><span class="lbl">📝 سبورة فارغة</span></div>
+<canvas id="ink"></canvas>
+</div>
+</div>
+
+<div id="bar">
+  <button class="tb nav" id="prev">→ السابق</button>
+  <button class="tb" id="count">1 / 14</button>
+  <button class="tb nav" id="next">التالي ←</button>
+  <span class="sep"></span>
+  <button class="tb" data-tool="hand" title="تفاعل فقط">👆</button>
+  <button class="tb act" data-tool="pen" title="قلم">✏️</button>
+  <button class="tb" data-tool="hl" title="تظليل">🖍️</button>
+  <button class="tb" data-tool="laser" title="ليزر">🔴</button>
+  <button class="tb" data-tool="eraser" title="ممحاة">🧽</button>
+  <span class="sep"></span>
+  <span class="sw act" data-color="#2b2140" style="background:#2b2140"></span>
+  <span class="sw" data-color="#d23b3b" style="background:#d23b3b"></span>
+  <span class="sw" data-color="#2f6fd6" style="background:#2f6fd6"></span>
+  <span class="sw" data-color="#2f9a4a" style="background:#2f9a4a"></span>
+  <span class="sw" data-color="#f0a020" style="background:#f0a020"></span>
+  <span class="sep"></span>
+  <button class="tb" id="undo" title="تراجع">↶</button>
+  <button class="tb" id="clear" title="مسح الكتابة">🗑️</button>
+  <button class="tb" id="boardBtn" title="سبورة فارغة">📝</button>
+  <button class="tb" id="finger" title="الكتابة بالإصبع/الماوس">✋</button>
+  <button class="tb" id="fs" title="ملء الشاشة">⛶</button>
+</div>
+</div>
+<div id="ov"><div class="g" id="ovg"></div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const stage=$('#stage'), cv=$('#ink'), ctx=cv.getContext('2d'), wrap=$('#wrap');
+const slides=$$('.slide');
+const S={i:0,tool:'pen',color:'#2b2140',finger:false,board:false,laser:[]};
+let INK={}; try{INK=JSON.parse(localStorage.getItem('ll-ink')||'{}')}catch(e){}
+let scale=1;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1400)}
+
+/* ---------- syntax highlight ---------- */
+$$('.code[data-hl]').forEach(el=>{
+  const lines=el.textContent.split('\n');
+  el.innerHTML=lines.map(l=>'<div class="cl">'+(esc(l).replace(/(&quot;[^&]*?&quot;|"[^"]*"|'[^']*')|(#.*$)|\b(for|in)\b|\b(print|range|input|len|sum|max|min)\b|(\.\w+)|\b(\d+)\b/g,(m,s,c,k,f,me,n)=>s?`<span class="s">${s}</span>`:c?`<span class="c">${c}</span>`:k?`<span class="k">${k}</span>`:f?`<span class="f">${f}</span>`:me?`.<span class="f">${me.slice(1)}</span>`:`<span class="n">${n}</span>`)||' ')+'</div>').join('');
+});
+
+/* ---------- layout ---------- */
+function fit(){
+  const W=wrap.clientWidth,H=wrap.clientHeight;
+  scale=Math.max(.1,Math.min((W-16)/1600,(H-16)/900));
+  stage.style.transform=`scale(${scale})`;
+  stage.style.left=((W-1600*scale)/2)+'px';stage.style.top=((H-900*scale)/2)+'px';
+  const dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(1600*scale*dpr);cv.height=Math.round(900*scale*dpr);
+  redraw();
+}
+window.addEventListener('resize',fit);
+
+/* ---------- navigation ---------- */
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  slides[S.i].classList.remove('active');S.i=n;slides[n].classList.add('active');
+  if(S.board)toggleBoard(false);
+  $('#count').textContent=(n+1)+' / '+slides.length;
+  try{localStorage.setItem('ll-slide',n)}catch(e){}
+  redraw();
+}
+$('#next').onclick=()=>go(S.i+1);$('#prev').onclick=()=>go(S.i-1);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown')go(S.i+1);
+  if(e.key==='ArrowRight'||e.key==='PageUp')go(S.i-1);
+  if(e.key==='z'&&(e.metaKey||e.ctrlKey))undo();
+});
+$('#count').onclick=()=>{
+  $('#ovg').innerHTML=slides.map((s,i)=>`<button data-go="${i}" class="${i===S.i?'cur':''}">${i+1}. ${s.dataset.title}</button>`).join('');
+  $('#ov').classList.add('on');
+};
+$('#ov').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go);$('#ov').classList.remove('on')};
+
+/* ---------- tools ---------- */
+$$('[data-tool]').forEach(b=>b.onclick=()=>{S.tool=b.dataset.tool;$$('[data-tool]').forEach(x=>x.classList.toggle('act',x===b));
+  toast({hand:'👆 تفاعل فقط',pen:'✏️ قلم',hl:'🖍️ تظليل',laser:'🔴 مؤشر ليزر',eraser:'🧽 ممحاة'}[S.tool])});
+$$('.sw').forEach(b=>b.onclick=()=>{S.color=b.dataset.color;$$('.sw').forEach(x=>x.classList.toggle('act',x===b));if(S.tool==='hand'||S.tool==='eraser'||S.tool==='laser')$('[data-tool=pen]').click()});
+$('#finger').onclick=()=>{S.finger=!S.finger;$('#finger').classList.toggle('act',S.finger);toast(S.finger?'✋ الإصبع والماوس يكتبان':'✏️ القلم فقط يكتب')};
+$('#undo').onclick=undo;
+let trash=null;
+$('#clear').onclick=()=>{const k=key();if((INK[k]||[]).length){trash={k,a:INK[k]};INK[k]=[];save();redraw();toast('🗑️ مُسح — اضغطي ↶ للاسترجاع')}};
+function undo(){const k=key(),a=INK[k]||[];if(a.length){a.pop()}else if(trash&&trash.k===k){INK[k]=trash.a;trash=null}save();redraw()}
+function toggleBoard(on){S.board=on===undefined?!S.board:on;$('#board').classList.toggle('on',S.board);$('#boardBtn').classList.toggle('act',S.board);redraw()}
+$('#boardBtn').onclick=()=>toggleBoard();
+$('#fs').onclick=()=>{const d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen);r&&r.call(d)}}catch(e){toast('ملء الشاشة غير متاح هنا')}};
+
+/* ---------- ink ---------- */
+const key=()=>S.board?'board':'s'+S.i;
+const strokes=()=>INK[key()]||(INK[key()]=[]);
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('ll-ink',JSON.stringify(INK))}catch(e){}},600)}
+const wid=p=>2.5+(p||.5)*6;
+function seg(s,a,b){ctx.lineWidth=wid((a[2]+b[2])/2);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+function drawStroke(s,alpha){
+  const p=s.pts;if(!p.length)return;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=s.c;ctx.fillStyle=s.c;
+  if(s.t==='hl'||s.t==='laser'){
+    ctx.globalAlpha=s.t==='hl'?.33:alpha;ctx.lineWidth=s.t==='hl'?28:9;
+    if(s.t==='laser'){ctx.shadowColor='#ff2d55';ctx.shadowBlur=18}
+    ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);
+    for(let k=1;k<p.length-1;k++){const mx=(p[k][0]+p[k+1][0])/2,my=(p[k][1]+p[k+1][1])/2;ctx.quadraticCurveTo(p[k][0],p[k][1],mx,my)}
+    const L=p[p.length-1];ctx.lineTo(L[0]+.01,L[1]);ctx.stroke();
+  }else{
+    if(p.length===1){ctx.beginPath();ctx.arc(p[0][0],p[0][1],wid(p[0][2])/2,0,7);ctx.fill()}
+    for(let k=1;k<p.length;k++)seg(s,p[k-1],p[k]);
+  }
+  ctx.restore();
+}
+function redraw(){
+  ctx.setTransform(cv.width/1600,0,0,cv.height/900,0,0);ctx.clearRect(0,0,1600,900);
+  (INK[key()]||[]).forEach(s=>drawStroke(s));
+  const now=Date.now();
+  S.laser=S.laser.filter(s=>!s.end||now-s.end<1100);
+  S.laser.forEach(s=>drawStroke(s,s.end?Math.max(0,1-(now-s.end)/1100):1));
+}
+let looping=false;
+function loop(){if(looping)return;looping=true;(function f(){redraw();if(S.laser.length)requestAnimationFrame(f);else{looping=false}})()}
+
+function toPt(e){const r=stage.getBoundingClientRect();let p=e.pressure;if(e.pointerType!=='pen'||!p)p=.5;return[Math.round((e.clientX-r.left)/scale*10)/10,Math.round((e.clientY-r.top)/scale*10)/10,Math.round(p*100)/100]}
+function erase(pt){const a=strokes();const n=a.length;INK[key()]=a.filter(s=>!s.pts.some(q=>Math.abs(q[0]-pt[0])<22&&Math.abs(q[1]-pt[1])<22));if(INK[key()].length!==n){save();redraw()}}
+
+let cur=null,down=null,swipe=null,suppress=0;
+stage.addEventListener('pointerdown',e=>{
+  const isPen=e.pointerType==='pen';
+  const field=e.target.closest('input,textarea');
+  const draw=S.tool!=='hand'&&(isPen||S.finger)&&!field;
+  if(!draw){if(!isPen&&!field&&!e.target.closest('.con,.code'))swipe={x:e.clientX,y:e.clientY,t:Date.now()};return}
+  e.preventDefault();e.stopPropagation();suppress=Date.now()+800;
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  const pt=toPt(e);down={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId};
+  if(S.tool==='eraser'){cur={t:'er'};erase(pt);return}
+  cur={t:S.tool==='hl'?'hl':S.tool==='laser'?'laser':'pen',c:S.tool==='laser'?'#ff2d55':S.color,pts:[pt]};
+  if(cur.t==='laser'){S.laser.push(cur);loop()}else{strokes().push(cur);drawStroke(cur)}
+},{capture:true});
+stage.addEventListener('pointermove',e=>{
+  if(!cur||!down||e.pointerId!==down.id)return;
+  e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of (evs.length?evs:[e])){
+    const pt=toPt(ev);
+    if(cur.t==='er'){erase(pt);continue}
+    const L=cur.pts[cur.pts.length-1];if(Math.abs(L[0]-pt[0])+Math.abs(L[1]-pt[1])<1.2)continue;
+    cur.pts.push(pt);
+    if(cur.t==='pen'){ctx.save();ctx.lineCap='round';ctx.strokeStyle=cur.c;seg(cur,L,pt);ctx.restore()}
+  }
+  if(cur.t==='hl')redraw();
+},{capture:true});
+function endStroke(e){
+  if(swipe&&e.pointerType!=='pen'){const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,dt=Date.now()-swipe.t;swipe=null;
+    if(Math.abs(dx)>90&&Math.abs(dy)<80&&dt<700){go(S.i+(dx>0?1:-1))}}
+  if(!cur||!down||e.pointerId!==down.id)return;
+  e.preventDefault();e.stopPropagation();suppress=Date.now()+500;
+  const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=Date.now()-down.t;
+  const c=cur;cur=null;
+  if(c.t!=='er'&&moved<7&&dt<350){ // pen tap => click
+    if(c.t==='laser')S.laser.splice(S.laser.indexOf(c),1);else strokes().pop();
+    redraw();
+    const el=document.elementFromPoint(e.clientX,e.clientY);
+    if(el){const f=el.closest('input,textarea');if(f)f.focus();else el.click()}
+    return;
+  }
+  if(c.t==='laser'){c.end=Date.now();loop()}else if(c.t!=='er'){save();if(c.t==='hl')redraw()}
+}
+stage.addEventListener('pointerup',endStroke,{capture:true});
+stage.addEventListener('pointercancel',endStroke,{capture:true});
+document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()<suppress&&stage.contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
+stage.addEventListener('touchmove',e=>{if(cur||!e.target.closest('.con,.code'))e.preventDefault()},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ---------- lesson widgets ---------- */
+const fmt=v=>typeof v==='string'?`"${esc(v)}"`:v;
+const repr=a=>'['+a.map(v=>typeof v==='string'?`'${esc(v)}'`:v).join(', ')+']';
+function boxes(el,arr,cls){el.innerHTML=arr.length?arr.map((v,i)=>`<div class="box ${cls?cls(i,v):''}" data-i="${i}"><div class="v">${fmt(v)}</div><div class="ix pos">${i}</div><div class="ix neg">${i-arr.length}</div></div>`).join(''):'<div class="empty">[ ] قائمة فارغة</div>'}
+function out(id,html,clear){const c=$(id);if(clear)c.innerHTML='';c.insertAdjacentHTML('beforeend',html+'\n');const lines=c.innerHTML.split('\n');if(lines.length>80)c.innerHTML=lines.slice(-80).join('\n');c.scrollTop=c.scrollHeight}
+const cmd=t=>`<span class="cmd">&gt;&gt;&gt; ${t}</span>`, err=t=>`<span class="err">${t}</span>`;
+
+// reveal + quiz + traffic + flips + table
+stage.addEventListener('click',e=>{
+  const t=e.target;
+  const rv=t.closest('[data-reveal]');if(rv){rv.dataset.reveal.split(',').forEach(s=>$(s).classList.add('show'));return}
+  const o=t.closest('.opt');if(o){const q=o.closest('.quiz');q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+    if(o.dataset.k===q.dataset.ans){o.classList.add('right');$(q.dataset.exp).classList.add('show')}else{o.classList.add('wrong')}return}
+  const l=t.closest('.light');if(l){const row=l.closest('.tl');row.querySelectorAll('.light').forEach(x=>x.classList.toggle('on',x===l));
+    row.classList.add('done');row.classList.toggle('rightpick',l.dataset.v===row.dataset.ans);row.classList.toggle('wrongpick',l.dataset.v!==row.dataset.ans);return}
+  const f=t.closest('.flip');if(f){f.classList.toggle('on');return}
+  const tr=t.closest('tr.rv');if(tr){tr.classList.toggle('show');return}
+  const a=t.closest('[data-act]');if(a&&ACT[a.dataset.act])ACT[a.dataset.act](a,e);
+  const bx=t.closest('.box');if(bx)BOX[bx.parentElement.id]&&BOX[bx.parentElement.id](+bx.dataset.i,bx);
+});
+$$('.tl').forEach(r=>r.insertAdjacentHTML('beforeend','<div class="lights"><div class="light" data-v="g"></div><div class="light" data-v="y"></div><div class="light" data-v="r"></div></div>'));
+
+const ACT={},BOX={};
+// slide 3
+const g3=[89,88,98,95];boxes($('#b3'),g3);
+ACT.pos3=()=>$('#b3').classList.toggle('nopos');
+ACT.neg3=()=>$('#b3').classList.toggle('noneg');
+BOX.b3=(i,b)=>{$$('#b3 .box').forEach(x=>x.classList.toggle('hot',x===b));$('#r3').innerHTML=`grades[${i}] → <b>${g3[i]}</b> &nbsp;&nbsp;|&nbsp;&nbsp; grades[${i-g3.length}] → <b>${g3[i]}</b>`};
+// slide 5
+const f5=()=>["apple","orange","banana"];let a5=f5();
+ACT.reset5=()=>{a5=f5();boxes($('#b5'),a5);$('#o5').innerHTML=''};ACT.reset5();
+ACT.run5=()=>{a5[1]="grape";boxes($('#b5'),a5,i=>i===1?'new':'');out('#o5',repr(a5),true)};
+// slide 6
+const a6=["apple","orange","banana"];let i6=-1;
+ACT.reset6=()=>{i6=-1;boxes($('#b6'),a6);$('#o6').innerHTML='';$('#r6').textContent='f = ؟';$$('#c6 .cl').forEach(x=>x.classList.remove('hot'))};ACT.reset6();
+ACT.step6=()=>{const L=$$('#c6 .cl');L.forEach(x=>x.classList.remove('hot'));i6++;
+  if(i6>=a6.length){$('#r6').textContent='انتهت القائمة ✅';L[1].classList.add('hot');$$('#b6 .box').forEach(x=>x.classList.remove('hot'));if(i6===a6.length)out('#o6','<span class="ok"># انتهى التكرار</span>');i6=a6.length;return}
+  L[2].classList.add('hot');boxes($('#b6'),a6,i=>i===i6?'hot':'');$('#r6').innerHTML=`دورة ${i6+1}: f = "${a6[i6]}"`;out('#o6',a6[i6])};
+// slide 7
+let m7='n',a7=[89,88,98,95];const pool=[70,100,77,92,65,88],lp=['m','c','z','d','k'];
+function r7(h){boxes($('#b7'),a7,h)}r7();
+const nm7=()=>m7==='n'?'grades':'letters';
+ACT.mode7=b=>{m7=b.dataset.m;$$('[data-act=mode7]').forEach(x=>x.classList.toggle('sel',x===b));a7=m7==='n'?[89,88,98,95]:["b","a","x"];r7();out('#o7',cmd(nm7()+'='+repr(a7)),true)};
+ACT.add7=()=>{a7.push(m7==='n'?pool[a7.length%pool.length]:lp[a7.length%lp.length]);r7(i=>i===a7.length-1?'new':'');out('#o7',cmd(`${nm7()}.append(${fmt(a7[a7.length-1])})`))};
+ACT.del7=()=>{if(a7.length){a7.pop();r7();out('#o7',cmd(`${nm7()}.pop()`))}};
+ACT.f7=b=>{const f=b.dataset.f,n=nm7();out('#o7',cmd(`print(${f}(${n}))`));
+  if(f==='len'){r7();out('#o7',a7.length);return}
+  if(!a7.length){r7();out('#o7',f==='sum'?0:err(`ValueError: ${f}() arg is an empty sequence`));return}
+  if(f==='sum'){if(m7==='l'){r7();out('#o7',err("TypeError: unsupported operand type(s) for +: 'int' and 'str'"))}else{r7();out('#o7',a7.reduce((s,x)=>s+x,0))}return}
+  const v=a7.reduce((p,x)=>f==='max'?(x>p?x:p):(x<p?x:p));const ix=a7.indexOf(v);r7(i=>i===ix?(f==='max'?'mx':'mn'):'');out('#o7',v)};
+// slide 8
+const vals=[100,88,95,70];let x8=100,a8;
+$('#v8').innerHTML=vals.map(v=>`<button class="chip ${v===x8?'sel':''}" data-act="x8" data-v="${v}">${v}</button>`).join(' ');
+ACT.x8=b=>{x8=+b.dataset.v;$$('[data-act=x8]').forEach(c=>c.classList.toggle('sel',c===b))};
+ACT.reset8=()=>{a8=[89,88,98,95];boxes($('#b8'),a8);out('#o8',cmd('grades=[89,88,98,95]'),true)};ACT.reset8();
+ACT.m8=b=>{const f=b.dataset.f;let hl=null;
+  if(f==='append'){a8.push(x8);hl=i=>i===a8.length-1?'new':'';out('#o8',cmd(`grades.append(${x8})`))}
+  if(f==='remove'){out('#o8',cmd(`grades.remove(${x8})`));const i=a8.indexOf(x8);if(i<0){out('#o8',err('ValueError: list.remove(x): x not in list'));$('#b8').classList.add('shake');setTimeout(()=>$('#b8').classList.remove('shake'),500);return}
+    const el=$$('#b8 .box')[i];el.style.opacity=0;el.style.transform='translateY(-40px) scale(.6)';setTimeout(()=>{a8.splice(i,1);boxes($('#b8'),a8);out('#o8',cmd('print(grades)')+'\n'+repr(a8))},320);return}
+  if(f==='count'){out('#o8',cmd(`print(grades.count(${x8}))`)+'\n'+a8.filter(v=>v===x8).length);hl=i=>a8[i]===x8?'hot':''}
+  if(f==='sort'){a8.sort((p,q)=>p-q);out('#o8',cmd('grades.sort()'))}
+  if(f==='reverse'){a8.reverse();out('#o8',cmd('grades.reverse()'))}
+  if(f==='clear'){a8=[];out('#o8',cmd('grades.clear()'))}
+  boxes($('#b8'),a8,hl);if(f!=='count')out('#o8',cmd('print(grades)')+'\n'+repr(a8))};
+// slide 10
+let a10=[];
+ACT.reset10=()=>{a10=[];boxes($('#b10'),a10);$('#o10').innerHTML='';$('#d10').classList.remove('on')};ACT.reset10();
+ACT.run10=()=>{ACT.reset10();out('#o10',cmd('subjects=[ ]'));ask10()};
+function ask10(){out('#o10','type the name of the subject');$('#t10').textContent=`type the name of the subject (${a10.length+1}/3)`;$('#i10').value='';$('#d10').classList.add('on');setTimeout(()=>{try{$('#i10').focus()}catch(e){}},50)}
+ACT.enter10=()=>{let v=$('#i10').value.trim()||['Math','Science','Arabic'][a10.length];a10.push(v);boxes($('#b10'),a10,i=>i===a10.length-1?'new':'');out('#o10',`<span class="ok">${esc(v)}</span>`);
+  try{$('#i10').blur()}catch(e){}
+  if(a10.length<3)ask10();else{$('#d10').classList.remove('on');out('#o10',repr(a10))}};
+$('#i10').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT.enter10()}});
+// slide 11
+const t11=["Khaled","khaled@edu.sa"];boxes($('#b11'),t11,()=> 'lock');
+$$('#b11 .box').forEach(b=>b.style.width='260px');$$('#b11 .v').forEach(v=>v.style.fontSize='24px');
+BOX.b11=(i,b)=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');out('#o11',cmd(`PersonalInfo[${i}]="Saad"`)+'\n'+err("TypeError: 'tuple' object does not support item assignment"),true)};
+
+/* ---------- start ---------- */
+let start=0;try{start=+(localStorage.getItem('ll-slide')||0)}catch(e){}
+slides[0].classList.add('active');fit();if(start)go(start);else go(0);
+})();
+</script>
+</body>
+</html>

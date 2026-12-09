@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمارين الحلقات المتداخلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one bright card per exercise; the spinning nested rings are the lesson's picture of a loop inside a loop. Single bright theme by choice. */
+:root {
+  color-scheme: light;
+  --bg: #F5F1FF;
+  --card: #FFFFFF;
+  --ink: #241B4B;
+  --muted: #6B6390;
+  --violet: #7A4DFF;
+  --pink: #FF3D8B;
+  --teal: #00B8C4;
+  --orange: #FF8A1F;
+  --sun: #FFD84D;
+  --ok: #0FA968;
+  --ok-soft: #DDF8EC;
+  --no: #E8344E;
+  --no-soft: #FFE3E7;
+  --code: #1B1638;
+  --display: "Baloo Bhaijaan 2", "Tajawal", "Segoe UI", Tahoma, sans-serif;
+  --body: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  --radius: 22px;
+  --shadow: 0 8px 24px rgba(36, 27, 75, .12);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+main { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
+h1, h2 { font-family: var(--display); line-height: 1.25; margin: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* ---------- rings (the loop picture) ---------- */
+.rings { position: relative; width: var(--size, 220px); aspect-ratio: 1; margin: 0 auto; flex: none; }
+.ring {
+  position: absolute; inset: var(--inset); border-radius: 50%;
+  border: var(--bw, 12px) solid var(--c); background: var(--fill, transparent);
+}
+.orbit { position: absolute; inset: calc(var(--bw, 12px) * -1); border-radius: 50%; animation: spin var(--t) linear infinite; }
+.orbit::before {
+  content: ""; position: absolute; top: calc(var(--bw, 12px) / 2 - 9px); left: calc(50% - 9px);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ring-label {
+  position: absolute; left: 50%; transform: translate(-50%, -50%); top: var(--top);
+  background: var(--c); color: #fff; font-weight: 800; font-size: 13px; line-height: 1;
+  padding: 6px 12px; border-radius: 999px; white-space: nowrap; z-index: 2;
+}
+.r-violet { --c: var(--violet); --fill: #E7DEFF; }
+.r-pink { --c: var(--pink); --fill: #FFE3EF; }
+.r-teal { --c: var(--teal); --fill: #D9F6F8; }
+.r-sun { --c: var(--sun); }
+.r-cyan { --c: #5EE6EE; }
+
+/* ---------- home ---------- */
+.hero {
+  background: var(--violet); color: #fff; border-radius: var(--radius); padding: 28px 22px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; box-shadow: var(--shadow);
+}
+.hero-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.hero h1 { font-size: clamp(30px, 7vw, 44px); font-weight: 800; }
+.hero p { margin: 0; color: #E7DEFF; }
+.hero .ring { --fill: transparent; }
+.btn {
+  border: 0; border-radius: 999px; padding: 12px 28px; font-weight: 800; font-size: 20px;
+  background: var(--sun); color: var(--ink); box-shadow: 0 5px 0 rgba(36, 27, 75, .25); transition: transform .12s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(36, 27, 75, .25); }
+.btn.ghost { background: #fff; box-shadow: 0 5px 0 rgba(36, 27, 75, .12); }
+.stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 18px; }
+.station {
+  background: var(--card); border: 0; border-radius: var(--radius); padding: 18px 14px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-bottom: 0;
+  transition: transform .15s;
+}
+.station:hover { transform: translateY(-3px); }
+.station .num {
+  width: 64px; height: 64px; border-radius: 50%; border: 8px solid var(--c); display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-size: 26px; background: var(--tint);
+}
+.station strong { font-family: var(--display); font-size: 22px; }
+.chip { background: var(--c); color: #fff; font-weight: 800; font-size: 14px; padding: 4px 14px; border-radius: 999px; }
+.how { text-align: center; color: var(--muted); font-weight: 700; margin: 18px 0 0; }
+
+/* ---------- quiz ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.menu-btn { background: #fff; border: 2px solid var(--violet); color: var(--violet); font-weight: 800; font-size: 15px; border-radius: 999px; padding: 5px 16px; }
+.dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 14px 0; direction: rtl; }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #C9C2E0; background: #fff; }
+.dot.done { background: var(--c); border-color: var(--c); }
+.dot.now { border-color: var(--c); transform: scale(1.25); }
+.qcard { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 18px; display: flex; flex-direction: column; gap: 18px; }
+.qcard h2 { font-size: clamp(22px, 5.2vw, 30px); font-weight: 800; }
+.stage { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; }
+@media (min-width: 640px) { .stage { grid-template-columns: 1fr 1fr; } }
+.visual { display: flex; flex-direction: column; gap: 12px; align-items: center; min-width: 0; padding-top: 8px; }
+.code {
+  direction: ltr; text-align: left; background: var(--code); color: #fff; border-radius: 16px; padding: 34px 16px 16px;
+  font-family: var(--mono); font-size: 15px; font-weight: 700; line-height: 1.7; margin: 0; width: 100%;
+  overflow-x: auto; position: relative; white-space: pre; tab-size: 4;
+}
+.code::before {
+  content: ""; position: absolute; top: 12px; left: 14px; width: 10px; height: 10px; border-radius: 50%;
+  background: #FF5A6E; box-shadow: 16px 0 0 var(--sun), 32px 0 0 #16C47F;
+}
+.k { color: #FF7AB6; } .f { color: #5EE6EE; } .s { color: var(--sun); } .n { color: #C9B8FF; }
+.blank { color: var(--sun); border-bottom: 3px dashed var(--sun); padding: 0 6px; }
+.output {
+  direction: ltr; text-align: left; background: #fff; border: 3px solid var(--teal); border-radius: 14px;
+  font-family: var(--mono); font-weight: 700; font-size: 16px; line-height: 1.5; padding: 10px 18px; margin: 0; white-space: pre;
+}
+.output.big { font-size: 22px; }
+.options { display: grid; gap: 12px; min-width: 0; }
+.options.cols { grid-template-columns: repeat(3, 1fr); }
+.opt {
+  background: #fff; border: 4px solid var(--c); border-radius: 18px; padding: 12px 14px; min-height: 58px;
+  font-weight: 800; font-size: 20px; text-align: center; box-shadow: 0 5px 0 var(--c);
+  transition: transform .12s, box-shadow .12s; min-width: 0;
+}
+.opt:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--c); }
+.opt.mono { font-family: var(--mono); direction: ltr; }
+.opt.line { background: var(--code); color: #fff; text-align: left; white-space: pre; font-size: 16px; overflow-x: auto; }
+.opt.pattern { text-align: left; white-space: pre; font-size: 14px; line-height: 1.5; padding: 12px 8px; overflow-x: auto; }
+.opt.right { --c: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.opt.line.right { background: var(--ok); }
+.opt.wrong { --c: #C9C2E0; background: #F1EEF8; color: var(--muted); box-shadow: none; animation: shake .35s; }
+.opt.line.wrong { background: #4A4468; color: #B9B3D6; }
+.opt:disabled { cursor: default; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.feedback { border-radius: 16px; padding: 12px 16px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.feedback.good { background: var(--ok-soft); color: #08714A; }
+.feedback.bad { background: var(--no-soft); color: #A8172E; }
+.feedback .btn { font-size: 18px; padding: 8px 22px; }
+
+/* ---------- end ---------- */
+.end { text-align: center; align-items: center; }
+.stars { font-size: 44px; letter-spacing: 6px; color: var(--sun); -webkit-text-stroke: 2px var(--ink); line-height: 1; }
+.score { font-family: var(--display); font-size: 56px; font-weight: 800; color: var(--violet); line-height: 1; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .opt.wrong { animation: none; }
+  .station, .btn, .opt { transition: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <!-- HOME -->
+  <section id="home">
+    <div class="hero">
+      <div class="rings" style="--size: 200px" aria-hidden="true">
+        <div class="ring r-sun" style="--inset: 0; --bw: 14px"><div class="orbit" style="--t: 18s"></div></div>
+        <div class="ring r-pink" style="--inset: 18%; --bw: 14px"><div class="orbit" style="--t: 6s"></div></div>
+        <div class="ring r-cyan" style="--inset: 36%; --bw: 14px"><div class="orbit" style="--t: 2s"></div></div>
+      </div>
+      <div class="hero-text">
+        <h1>تمارين الحلقات المتداخلة</h1>
+        <p>الوحدة الثالثة: البرمجة مع بايثون · الدرس السادس</p>
+        <button class="btn" type="button" id="start">هيا نبدأ</button>
+      </div>
+    </div>
+    <div class="stations" id="stations"></div>
+    <p class="how">اختاري محطة، ثم اضغطي على الإجابة الصحيحة</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" hidden>
+    <div class="topbar">
+      <span class="chip" id="stationChip"></span>
+      <button class="menu-btn" type="button" id="toMenu">القائمة</button>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="qcard">
+      <h2 id="qText"></h2>
+      <div class="stage">
+        <div class="visual" id="visual"></div>
+        <div class="options" id="options"></div>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="end" hidden>
+    <div class="qcard end">
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <h2>رائعة! أنهيتِ التمارين</h2>
+      <div class="score" id="score"></div>
+      <p style="margin:0;color:var(--muted);font-weight:700">إجابات صحيحة من المحاولة الأولى</p>
+      <div class="row">
+        <button class="btn" type="button" id="again">إعادة التمارين</button>
+        <button class="btn ghost" type="button" id="endMenu">القائمة</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var ST = [
+    { name: "المحطة الأولى · المفهوم", short: "المفهوم", c: "var(--pink)", tint: "#FFE3EF" },
+    { name: "المحطة الثانية · القواعد", short: "القواعد", c: "var(--teal)", tint: "#D9F6F8" },
+    { name: "المحطة الثالثة · الأنماط", short: "أنماط الطباعة", c: "var(--orange)", tint: "#FFE9D4" }
+  ];
+  var OPT_C = ["var(--pink)", "var(--teal)", "var(--orange)", "var(--violet)"];
+  var PYR = ["*", "* *", "* * *", "* * * *", "* * * * *"];
+  var R2 = [["r-violet", "الحلقة الخارجية"], ["r-pink", "الحلقة الداخلية"]];
+
+  var QS = [
+    { st: 0, q: "ما المقصود بالحلقة المتداخلة؟", rings: R2,
+      opts: ["حلقة تتكرر مرة واحدة فقط", "حلقة داخل حلقة أخرى", "حلقة لا تنتهي أبداً"], ok: 1,
+      why: "حلقة داخل حلقة أخرى", hint: "انظري إلى الرسم: كم حلقة ترين؟" },
+    { st: 0, q: "اضغطي على سطر الحلقة الداخلية", rings: [["r-violet", "الحلقة الخارجية"], ["r-pink", "أين أنا؟"]], kind: "line",
+      opts: ["for i in range(3):", "    for j in range(2):", "        print(i, j)"], ok: 1,
+      why: "for j هي الحلقة الداخلية", hint: "الحلقة الداخلية مكتوبة داخل حلقة أخرى" },
+    { st: 0, q: "كم مرة يُنفَّذ أمر print؟", code: ["for i in range(3):", "    for j in range(2):", "        print(i, j)"], kind: "mono",
+      opts: ["2", "3", "5", "6"], ok: 3, why: "3 × 2 = 6 مرات", hint: "اضربي تكرارات الخارجية في تكرارات الداخلية" },
+    { st: 0, q: "كم سطراً يطبع هذا البرنامج؟", code: ["a=4", "while a<=12:", "    for i in range(3):", "        print(a, i)", "    a=a+3"], kind: "mono",
+      opts: ["3", "9", "6", "12"], ok: 1, why: "قيم a ثلاث (4، 7، 10) وكل مرة 3 أسطر = 9", hint: "كم قيمة تأخذها a؟ وكم مرة تتكرر for؟" },
+
+    { st: 1, q: "صح أم خطأ: يمكن استخدام العدّاد نفسه للحلقتين", code: ["for i in range(3):", "    for i in range(2):", "        print(i)"],
+      opts: ["صح", "خطأ"], ok: 1, why: "لكل حلقة عدّاد مختلف، مثل i و j", hint: "تأملي: i في الخارجية و i في الداخلية!" },
+    { st: 1, q: "أي الحلقتين تكتمل أولاً؟", rings: R2,
+      opts: ["الحلقة الخارجية", "الحلقة الداخلية", "تكتملان معاً"], ok: 1,
+      why: "الداخلية تُنهي كل تكراراتها أولاً", hint: "راقبي الرسم: أي نقطة تُكمل دورتها أولاً؟" },
+    { st: 1, q: "في الساعة الرقمية، ماذا تتبع الحلقة الأعمق؟",
+      rings: [["r-violet", "؟"], ["r-teal", "؟"], ["r-pink", "؟"]], reveal: ["الساعات", "الدقائق", "الثواني"],
+      opts: ["الساعات", "الدقائق", "الثواني"], ok: 2, why: "ساعات ← دقائق ← ثوانٍ", hint: "ما أسرع رقم يتغير في الساعة؟" },
+    { st: 1, q: "كم مرة تتكرر حلقة الثواني في كل دقيقة واحدة؟", kind: "mono",
+      code: ["for hour in range(24):", "  for min in range(60):", "    for sec in range(60):", "      print(hour,min,sec)"],
+      opts: ["24", "60", "1", "3"], ok: 1, why: "range(60) تعني 60 مرة", hint: "انظري إلى نطاق حلقة sec" },
+
+    { st: 2, q: "عند طباعة نمط، الحلقة الخارجية تحدد عدد...", out: PYR, bigOut: true,
+      opts: ["الأعمدة", "السطور", "المتغيرات"], ok: 1, why: "الخارجية للسطور، والداخلية للأعمدة", hint: "عدّي سطور النمط: هذه مهمة أي حلقة؟" },
+    { st: 2, q: "أي ناتج يطبعه هذا المقطع؟", kind: "pattern",
+      code: ["for num in range(1,6):", "  for j in range(num):", "    print(num,end=\" \")", "  print()"],
+      opts: [["1", "1 2", "1 2 3", "1 2 3 4", "1 2 3 4 5"], ["5 5 5 5 5", "4 4 4 4", "3 3 3", "2 2", "1"], ["1", "2 2", "3 3 3", "4 4 4 4", "5 5 5 5 5"]], ok: 2,
+      why: "يُطبع الرقم num بعدد مرات يساوي قيمته", hint: "ماذا يطبع print: قيمة num أم j؟" },
+    { st: 2, q: "كم نجمة تُطبع في السطر الأول؟", kind: "mono",
+      code: ["for i in range(6,0,-1):", "  for j in range(0,i-1):", "    print(\"*\",end=\" \")", "  print()"],
+      opts: ["6", "0", "5", "1"], ok: 2, why: "i = 6 والنطاق range(0,5) أي 5 نجمات", hint: "احسبي i-1 عندما i = 6" },
+    { st: 2, q: "أكملي الفراغ ليظهر هرم النجوم", kind: "mono",
+      code: ["for i in range(0,5):", "  for j in range(0, ____ ):", "    print(\"*\",end=\" \")", "  print()"], out: PYR,
+      opts: ["i-1", "5", "i+1", "j"], ok: 2, why: "عدد النجوم يزيد واحداً عن قيمة i", hint: "السطر الأول (i = 0) فيه نجمة واحدة" }
+  ];
+
+  var N = QS.length, cur = 0, tried = false, firstTry = {};
+  var AD = "٠١٢٣٤٥٦٧٨٩";
+  function ad(n) { return String(n).replace(/\d/g, function (d) { return AD[d]; }); }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // python colouring: builds spans with textContent only
+  function colour(target, lines) {
+    lines.forEach(function (ln, i) {
+      var parts = ln.match(/("[^"]*"|____|[A-Za-z_]+|\s+|[^\sA-Za-z_"]+)/g) || [""];
+      parts.forEach(function (p) {
+        var cls = "";
+        if (/^(for|in|while)$/.test(p)) cls = "k";
+        else if (/^(range|print)$/.test(p)) cls = "f";
+        else if (p[0] === '"') cls = "s";
+        else if (p === "____") cls = "blank";
+        else if (/[0-9]/.test(p)) cls = "n";
+        if (cls) target.appendChild(el("span", cls, p === "____" ? "؟" : p));
+        else target.appendChild(document.createTextNode(p));
+      });
+      if (i < lines.length - 1) target.appendChild(document.createTextNode("\n"));
+    });
+  }
+
+  function ringsEl(defs) {
+    var n = defs.length, box = el("div", "rings"), step = n === 3 ? 17 : 25, base = n === 3 ? 16 : 12;
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", "حلقات متداخلة: كل حلقة داخلية تدور أسرع من التي تحيط بها");
+    defs.forEach(function (d, i) {
+      var r = el("div", "ring " + d[0]);
+      r.style.setProperty("--inset", (i * step) + "%");
+      var o = el("div", "orbit");
+      o.style.setProperty("--t", (base / Math.pow(3, i)) + "s");
+      r.appendChild(o); box.appendChild(r);
+    });
+    defs.forEach(function (d, i) {
+      var l = el("span", "ring-label " + d[0], d[1]);
+      l.style.setProperty("--top", (i * step + 2.5) + "%");
+      box.appendChild(l);
+    });
+    return box;
+  }
+
+  function show(id) {
+    ["home", "quiz", "end"].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+
+  function renderDots() {
+    var d = $("dots"); d.textContent = "";
+    QS.forEach(function (q, i) {
+      var s = el("span", "dot" + (i < cur ? " done" : i === cur ? " now" : ""));
+      s.style.setProperty("--c", ST[q.st].c);
+      d.appendChild(s);
+    });
+  }
+
+  function render(k) {
+    cur = k; tried = false;
+    var q = QS[k], st = ST[q.st];
+    show("quiz");
+    var chip = $("stationChip"); chip.textContent = st.name + " · " + ad(k + 1) + " / " + ad(N); chip.style.setProperty("--c", st.c);
+    renderDots();
+    $("qText").textContent = q.q;
+
+    var v = $("visual"); v.textContent = "";
+    if (q.rings) v.appendChild(ringsEl(q.rings));
+    if (q.code) { var pre = el("pre", "code"); colour(pre, q.code); v.appendChild(pre); }
+    if (q.out) v.appendChild(el("pre", "output" + (q.bigOut ? " big" : ""), q.out.join("\n")));
+
+    var o = $("options"); o.textContent = ""; o.className = "options" + (q.kind === "pattern" ? " cols" : "");
+    q.opts.forEach(function (t, i) {
+      var b = el("button", "opt"); b.type = "button"; b.style.setProperty("--c", OPT_C[i]);
+      if (q.kind === "line") { b.classList.add("mono", "line"); colour(b, [t]); }
+      else if (q.kind === "pattern") { b.classList.add("mono", "pattern"); b.textContent = t.join("\n"); }
+      else { if (q.kind === "mono") b.classList.add("mono"); b.textContent = t; }
+      b.addEventListener("click", function () { answer(b, i); });
+      o.appendChild(b);
+    });
+    var f = $("feedback"); f.hidden = true; f.textContent = "";
+  }
+
+  function answer(btn, i) {
+    var q = QS[cur], f = $("feedback");
+    f.textContent = ""; f.hidden = false;
+    if (i === q.ok) {
+      if (!tried) firstTry[cur] = true;
+      btn.classList.add("right");
+      Array.prototype.forEach.call($("options").children, function (b) { b.disabled = true; });
+      if (q.reveal) Array.prototype.forEach.call($("visual").querySelectorAll(".ring-label"), function (l, j) { l.textContent = q.reveal[j]; });
+      f.className = "feedback good";
+      f.appendChild(el("span", "", "أحسنتِ! " + q.why));
+      var nx = el("button", "btn", cur === N - 1 ? "النتيجة" : "السؤال التالي"); nx.type = "button";
+      nx.addEventListener("click", function () { if (cur === N - 1) finish(); else render(cur + 1); });
+      f.appendChild(nx); nx.focus();
+    } else {
+      tried = true; delete firstTry[cur];
+      btn.classList.add("wrong"); btn.disabled = true;
+      f.className = "feedback bad";
+      f.appendChild(el("span", "", "حاولي مرة أخرى. تلميح: " + q.hint));
+    }
+  }
+
+  function finish() {
+    var s = Object.keys(firstTry).length;
+    $("score").textContent = ad(s) + " / " + ad(N);
+    var stars = s >= 11 ? 3 : s >= 8 ? 2 : 1;
+    $("stars").textContent = "★★★".slice(0, stars) + "☆☆☆".slice(0, 3 - stars);
+    show("end");
+  }
+  function restart() { firstTry = {}; render(0); }
+
+  // station cards
+  ST.forEach(function (st, i) {
+    var b = el("button", "station"); b.type = "button"; b.style.setProperty("--c", st.c); b.style.setProperty("--tint", st.tint);
+    b.appendChild(el("span", "num", ad(i + 1)));
+    b.appendChild(el("strong", "", st.short));
+    b.appendChild(el("span", "chip", "٤ تمارين"));
+    b.addEventListener("click", function () { render(i * 4); });
+    $("stations").appendChild(b);
+  });
+  $("start").addEventListener("click", restart);
+  $("again").addEventListener("click", restart);
+  $("toMenu").addEventListener("click", function () { show("home"); });
+  $("endMenu").addEventListener("click", function () { show("home"); });
+})();
+</script>
+</body>
+</html>

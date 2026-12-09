@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الحلقات المتداخلة وأنماط الطباعة — ثاني متوسط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efed; --card:#fff; --ink:#1d2b33; --muted:#5b6b73;
+  --blue:#1f5f8b; --blue2:#2b7bb5; --teal:#2a9d8f; --pink:#c2185b; --amber:#e9a23b;
+  --line:#d9e1e4; --code-bg:#f6f4f0; --code-br:#ddd6cc; --ok:#2e8b57; --bad:#c0392b;
+  --kw:#d9822b; --fn:#8e3a8e; --str:#c2185b; --num:#1f5f8b; --cm:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;font-size:17px;line-height:1.7}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--blue);color:#fff}
+header .t{font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
+.progress{height:4px;background:#cfdcd8}
+.progress i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+main{flex:1;overflow:auto;padding:22px 16px 30px}
+.slide{display:none;max-width:1050px;margin:0 auto;background:var(--card);border-radius:20px;padding:28px 30px;box-shadow:0 2px 10px rgba(0,0,0,.05);animation:fade .35s}
+.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:34px;margin:0 0 6px;color:var(--blue)}
+h2{font-size:26px;margin:0 0 4px;color:var(--ink)}
+h2 .tag{display:inline-block;background:var(--blue);color:#fff;font-size:14px;padding:2px 12px;border-radius:999px;vertical-align:middle;margin-inline-start:8px}
+h2 .tag.pink{background:var(--pink)}
+h2 .tag.teal{background:var(--teal)}
+.lead{color:var(--blue2);font-weight:700;font-size:19px;margin:4px 0 16px}
+.lead::before{content:"‹";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue2);color:#fff;margin-inline-end:8px;font-size:16px;line-height:1}
+p{margin:6px 0 12px}
+.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}.slide{padding:20px 16px}h1{font-size:26px}h2{font-size:22px}}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fbfcfc}
+.box.blue{background:#eaf3fa;border-color:#c5dcee}
+.box.teal{background:#e8f6f4;border-color:#bfe4df}
+.box.pink{border:2px solid var(--pink);background:#fff}
+.box.amber{background:#fdf5e8;border-color:#f1d9ae}
+ul.clean{padding-inline-start:20px;margin:6px 0}
+ul.clean li{margin:4px 0}
+.cover{text-align:center;padding:40px 20px}
+.cover .big{font-size:58px;font-family:"JetBrains Mono",monospace;color:var(--blue);line-height:1.15;direction:ltr;margin:18px 0;white-space:pre}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.chip{background:#eef5f9;color:var(--blue);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:500}
+/* code */
+pre.code,textarea.code{font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.75;direction:ltr;text-align:left;background:var(--code-bg);border:3px solid var(--code-br);border-radius:6px;padding:12px 16px;margin:0;white-space:pre;overflow:auto;tab-size:4}
+textarea.code{width:100%;min-height:150px;resize:vertical;color:var(--ink);outline:none}
+textarea.code:focus{border-color:var(--blue2)}
+.kw{color:var(--kw)}.fn{color:var(--fn)}.str{color:var(--str)}.cm{color:var(--cm)}.nm{color:var(--num)}
+pre.code .ln{display:block;padding:0 6px;margin:0 -6px;border-radius:4px;transition:background .2s}
+pre.code .ln.hl{background:#ffe9a8}
+.runner{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:15px;font-weight:500;border:0;border-radius:10px;padding:7px 16px;cursor:pointer;background:#e7edf0;color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.btn.run{background:var(--teal);color:#fff}
+.btn.check{background:var(--blue);color:#fff}
+.btn.pink{background:var(--pink);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.out{font-family:"JetBrains Mono",monospace;font-size:15px;direction:ltr;text-align:left;background:#cfe6f0;border-radius:4px;padding:12px 16px;min-height:52px;max-height:320px;overflow:auto;white-space:pre;margin:0;color:#14323f}
+.out .err{color:var(--bad)}
+.out .sys{color:var(--muted);font-family:"IBM Plex Sans Arabic";direction:rtl;display:block;text-align:right;white-space:normal;font-size:14.5px;margin-top:6px;line-height:1.7}
+.verdict{font-weight:700;padding:6px 12px;border-radius:8px;display:none}
+.verdict.ok{display:block;background:#e3f4ea;color:var(--ok)}
+.verdict.no{display:block;background:#fbe9e7;color:var(--bad)}
+.hint{font-size:14px;color:var(--muted)}
+details.sol{border:1px dashed #b9c6cc;border-radius:12px;padding:8px 14px;margin-top:10px;background:#fcfdfd}
+details.sol summary{cursor:pointer;font-weight:700;color:var(--blue)}
+details.sol[open] summary{margin-bottom:8px}
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#fff;border-top:1px solid var(--line)}
+nav .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1}
+nav .dots button{width:11px;height:11px;border-radius:50%;border:0;background:#cbd6da;padding:0;cursor:pointer}
+nav .dots button.on{background:var(--blue);transform:scale(1.3)}
+nav .navbtn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 18px;background:var(--blue);color:#fff;cursor:pointer;min-width:96px}
+nav .navbtn:disabled{opacity:.35}
+/* visualizer */
+.viz{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.viz{grid-template-columns:1fr}}
+.stage{background:#cfe6f0;border-radius:6px;padding:16px;min-height:220px;direction:ltr;font-family:"JetBrains Mono",monospace;font-size:20px}
+.stage .row{display:flex;gap:12px;min-height:34px;align-items:center}
+.stage .cell{width:26px;text-align:center;animation:pop .3s}
+@keyframes pop{from{transform:scale(1.8);color:var(--pink)}to{transform:none}}
+.vars{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.var{background:#fff;border:2px solid var(--line);border-radius:10px;padding:2px 12px;font-family:"JetBrains Mono",monospace;direction:ltr}
+.var b{color:var(--pink)}
+.seg{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.seg button{font:inherit;font-size:14px;border:0;background:#fff;padding:5px 12px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+/* trace table */
+table.trace{border-collapse:collapse;width:100%;font-size:15px;text-align:center}
+table.trace caption{background:#6b1b30;color:#fff;padding:6px;font-weight:700;border-radius:6px 6px 0 0}
+table.trace th{background:#fdf1d8;color:#6b1b30;padding:6px;border:1px solid #c9a3ad}
+table.trace td{border:1px solid #c9a3ad;padding:5px;font-family:"JetBrains Mono",monospace;color:#7a3f8f;height:32px}
+table.trace tr.sep td{border-top:3px solid #6b1b30}
+table.trace tr.new td{animation:rowin .4s}
+@keyframes rowin{from{background:#ffe9a8}to{background:transparent}}
+.note{min-height:30px;font-weight:700;color:var(--pink)}
+/* quiz */
+.opts{display:grid;gap:10px;max-width:420px}
+.opt{display:flex;align-items:stretch;border-radius:8px;overflow:hidden;cursor:pointer;border:0;padding:0;font:inherit;background:none;text-align:right}
+.opt .l{flex:1;background:var(--blue);color:#fff;font-weight:700;padding:10px 16px;direction:ltr;text-align:center}
+.opt .r{width:54px;background:#f3e6d0;display:grid;place-items:center}
+.opt .r::after{content:"";width:22px;height:22px;border-radius:50%;background:#fff}
+.opt.ok .l{background:var(--ok)}.opt.ok .r::after{background:var(--ok);box-shadow:0 0 0 4px #fff inset}
+.opt.no .l{background:var(--bad)}
+.mcq{margin-bottom:18px}
+.mcq .q{font-weight:700;margin-bottom:8px}
+.mcq .choices{display:flex;flex-wrap:wrap;gap:8px}
+.mcq .choices button{font:inherit;font-size:15px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;cursor:pointer}
+.mcq .choices button.ok{border-color:var(--ok);background:#e3f4ea}
+.mcq .choices button.no{border-color:var(--bad);background:#fbe9e7}
+.mono{font-family:"JetBrains Mono",monospace;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+textarea.pred{width:100%;min-height:150px;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;border:2px solid var(--pink);border-radius:6px;padding:10px;font-size:15px;resize:vertical}
+.status{font-size:13px;color:var(--muted);padding:0 4px}
+.status.ready{color:var(--ok)}
+select{font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.diagram{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.loopbox{border:3px solid var(--blue);border-radius:14px;padding:12px 16px 14px;position:relative;background:#f3f8fc}
+.loopbox .lbl{font-weight:700;color:var(--blue);font-size:15px}
+.loopbox.inner{border-color:var(--teal);background:#eef9f7;margin-top:8px}
+.loopbox.inner .lbl{color:var(--teal)}
+.score{font-weight:700;font-size:18px;color:var(--blue)}
+.teacher{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.teacher div{background:#f3f8fc;border:1px solid #c5dcee;border-radius:14px;padding:8px 22px;display:flex;flex-direction:column}
+.teacher span{font-size:13px;color:var(--muted)}.teacher b{color:var(--blue);font-size:18px}
+/* anatomy */
+.anat{display:flex;gap:6px;direction:ltr;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.anat .p{display:flex;flex-direction:column;align-items:center;gap:6px}
+.anat .p code{font-family:"JetBrains Mono",monospace;font-size:24px;padding:4px 10px;border-radius:8px;background:var(--code-bg);border-bottom:4px solid var(--c)}
+.anat .p span{font-size:13px;color:#fff;background:var(--c);border-radius:8px;padding:2px 8px;direction:rtl;max-width:130px;text-align:center;line-height:1.5}
+.rx{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:8px 0}
+.rx span{font-family:"JetBrains Mono",monospace;background:#fff;border:2px solid var(--teal);border-radius:8px;min-width:36px;text-align:center;padding:2px 8px;animation:pop .3s}
+.rin{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.rin label{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}
+.rin input{width:80px;font:inherit;font-family:"JetBrains Mono",monospace;padding:4px 8px;border:2px solid var(--line);border-radius:8px;direction:ltr}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{font-family:"JetBrains Mono",monospace;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;direction:ltr}
+/* line-by-line explainer */
+.explain{margin-top:6px}
+.xrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:12px;margin-bottom:6px;background:#fafbfb;border:1px solid var(--line);cursor:pointer;transition:background .2s}
+.xrow:hover{background:#f1f6f8}
+.xrow.cur{outline:3px solid #ffd666;background:#fffbea}
+.xcode{direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;white-space:pre;font-size:17px;background:var(--code-bg);padding:6px 10px;border-radius:6px;border-left:6px solid var(--c);overflow:auto}
+.xtxt{font-size:17px;line-height:1.7}.xtxt .rchip{margin-bottom:4px}
+.presets button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.xrow:not(.shown) .xtxt .t{filter:blur(6px);user-select:none;opacity:.6}
+.rchip{display:inline-block;font-size:12px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--c);color:#fff;margin-inline-end:6px;vertical-align:middle}
+.r-outer{--c:#1f5f8b}.r-inner{--c:#2a9d8f}.r-print{--c:#8e3a8e}.r-nl{--c:#d48a1c}.r-cmt{--c:#8a9599}.r-cond{--c:#c2185b}.r-brk{--c:#c0392b}.r-set{--c:#5b6b73}
+.xbottom{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.purp{border-radius:12px;padding:10px 14px;margin-bottom:10px;border-inline-start:6px solid var(--c);background:#f6f9fa}
+.purp b{color:var(--c)}
+table.trace.t2 caption{background:var(--blue)}
+table.trace.t2 th{background:#eaf3fa;color:var(--blue);border-color:#b9d3e6}
+table.trace.t2 td{border-color:#b9d3e6;color:var(--ink);font-size:14px}
+@media (max-width:820px){.xrow{grid-template-columns:1fr}.xbottom{grid-template-columns:1fr}.anat .p code{font-size:18px}}
+.big-text{font-size:19px}.big-text p{margin:8px 0}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.wcard{background:#f6f9fa;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.wcard .ic{font-size:36px;line-height:1.2}.wcard b{color:var(--blue);font-size:17px}.wcard p{font-size:15px;margin:6px 0 0;color:var(--ink)}
+@media (max-width:820px){.why{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">المهارات الرقمية · الحلقات المتداخلة وأنماط الطباعة · أ. أمل الشهري</div>
+  <span class="status" id="pyStatus" style="color:#9fe3c4">بايثون: جاهز ✓</span>
+  <button id="fsBtn" title="ملء الشاشة">⛶</button>
+</header>
+<div class="progress"><i id="prog"></i></div>
+<main id="main">
+
+<section class="slide cover" data-title="الغلاف">
+  <div class="chip" style="display:inline-block">المهارات الرقمية · ثاني متوسط · الدرس الإلكتروني</div>
+  <div class="big">1
+2 2
+3 3 3
+4 4 4 4</div>
+  <h1>الحلقات المتداخلة وأنماط الطباعة</h1>
+  <p class="muted">حلقة داخل حلقة… نرسم بها أنماطًا من الأرقام</p>
+  <div class="teacher"><div><span>المعلمة</span><b>أمل الشهري</b></div><div><span>المدرسة</span><b>متوسطة خيبر الجنوب</b></div></div>
+</section>
+
+<section class="slide" data-title="الأهداف">
+  <h2>ماذا سنتعلم اليوم؟</h2>
+  <div class="grid2" style="margin-top:12px">
+    <div class="box blue big-text">
+      <ul class="clean">
+        <li>✅ ما هي <b>الحلقة المتداخلة</b>؟</li>
+        <li>✅ كيف نطبع في <b>نفس السطر</b> أو <b>سطر جديد</b>؟</li>
+        <li>✅ كيف نكتب كودًا يرسم <b>نمطًا</b>؟</li>
+        <li>✅ لماذا نتعلم <b>الأنماط</b>؟</li>
+      </ul>
+    </div>
+    <div class="box amber big-text">
+      <b>🤔 فكّري</b>
+      <p>في الفصل <b>4 صفوف</b>، وفي كل صف <b>6 مقاعد</b>. كم ورقة توزّع المعلمة لو أعطت كل مقعد ورقة؟</p>
+      <details class="sol"><summary>الإجابة</summary>
+        <p><b>4 × 6 = 24</b> ورقة. تمر على الصفوف، وداخل كل صف تمر على المقاعد. هذه هي <b>الحلقة المتداخلة</b>!</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="لماذا الأنماط؟">
+  <h2>لماذا نتعلم الأنماط؟ 🤔</h2>
+  <p class="lead">الأنماط ليست رسمًا فقط… هي تمرين للعقل وأساس لأشياء حقيقية</p>
+  <div class="why">
+    <div class="wcard"><div class="ic">🧠</div><b>التفكير المنطقي</b><p>نلاحظ القاعدة أولًا: كم صفًا؟ وكم رقمًا في كل صف؟ ثم نحوّلها إلى كود.</p></div>
+    <div class="wcard"><div class="ic">👀</div><b>نرى الحلقات بأعيننا</b><p>النمط يُظهر عمل الحلقتين: الخارجية تصنع الصفوف، والداخلية تملأ كل صف.</p></div>
+    <div class="wcard"><div class="ic">🔍</div><b>نكتشف الخطأ بسرعة</b><p>إذا خرج النمط مختلفًا نعرف مباشرة أي حلقة تحتاج تعديلًا.</p></div>
+    <div class="wcard"><div class="ic">🌍</div><b>نستخدمها في الواقع</b><p>جدول الضرب، ومقاعد الفصل، ولوحة الشطرنج، وشاشة الجوال (بكسلات في صفوف وأعمدة)، والألعاب.</p></div>
+  </div>
+  <div class="box teal big-text" style="margin-top:14px;text-align:center">🎯 <b>الهدف:</b> أن نتعلم كيف نحلل المشكلة إلى <b>صفوف وأعمدة</b> ونكتب لها <b>حلقتين متداخلتين</b>.</div>
+</section>
+
+<section class="slide" data-title="الفكرة">
+  <h2>الحلقة المتداخلة = حلقة داخل حلقة</h2>
+  <div class="grid2" style="margin-top:12px">
+    <div>
+      <div class="loopbox"><div class="lbl">🟦 الحلقة الخارجية ← الصفوف</div>
+        <div class="mono" style="font-size:15px">for num in range(1,6):</div>
+        <div class="loopbox inner"><div class="lbl">🟩 الحلقة الداخلية ← الأرقام في الصف</div>
+          <div class="mono" style="font-size:15px">for j in range(num):<br>&nbsp;&nbsp;&nbsp;&nbsp;print(num, end=" ")</div>
+        </div>
+        <div class="mono" style="font-size:15px;margin-top:8px">print("")</div>
+      </div>
+    </div>
+    <div class="big-text">
+      <div class="box teal">
+        <b>🔑 تذكّري أمرين فقط:</b>
+        <p>1️⃣ <span class="mono">end=" "</span> ← نبقى في <b>نفس السطر</b></p>
+        <p>2️⃣ <span class="mono">print()</span> ← ننتقل إلى <b>سطر جديد</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="كيف نكتب for">
+  <h2>كيف نكتب سطر الحلقة؟</h2>
+  <div class="anat">
+    <div class="p" style="--c:#d9822b"><code>for</code><span>كرّري</span></div>
+    <div class="p" style="--c:#1f5f8b"><code>num</code><span>اسم العدّاد</span></div>
+    <div class="p" style="--c:#d9822b"><code>in</code><span>في</span></div>
+    <div class="p" style="--c:#8e3a8e"><code>range(1,6)</code><span>الأرقام</span></div>
+    <div class="p" style="--c:#c2185b"><code>:</code><span>لا تنسيها!</span></div>
+  </div>
+  <div class="anat">
+    <div class="p" style="--c:#2a9d8f"><code style="white-space:pre">····print(num)</code><span style="max-width:none">4 مسافات = داخل الحلقة</span></div>
+  </div>
+  <div class="box blue" style="margin-top:14px">
+    <b>🔍 ماذا تعطينا range؟</b> <span class="hint">اضغطي على أي مثال</span>
+    <div class="presets" id="rgPre" style="margin-top:8px"></div>
+    <div class="mono" style="font-size:20px;color:var(--fn);margin-top:10px" id="rgExpr"></div>
+    <div class="rx" id="rgVals"></div>
+    <div id="rgMsg" style="font-weight:700;color:var(--blue)"></div>
+    <p class="hint" style="margin:6px 0 0">⭐ القاعدة: الرقم الأخير في range <b>لا يدخل</b>.</p>
+  </div>
+</section>
+
+<section class="slide" data-title="شاهدي الحلقة">
+  <h2>شاهدي الحلقة وهي تعمل 👀</h2>
+  <p class="lead">اضغطي «خطوة» وتابعي</p>
+  <div class="bar" style="margin-bottom:10px">
+    <div class="seg" id="vzSeg"><button data-p="A" class="on">المثال الأول</button><button data-p="B">المثال الثاني</button></div>
+  </div>
+  <div class="viz">
+    <div>
+      <pre class="code" id="vzCode"></pre>
+      <div class="vars"><span class="var">num = <b id="vzNum">–</b></span><span class="var">j = <b id="vzJ">–</b></span></div>
+      <div class="bar">
+        <button class="btn run" id="vzStep">خطوة ◀</button>
+        <button class="btn" id="vzPlay">▶ تلقائي</button>
+        <button class="btn" id="vzReset">↺</button>
+      </div>
+      <p class="hint" id="vzMsg"></p>
+    </div>
+    <div class="stage" id="vzStage"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="المثال الأول">
+  <h2>المثال الأول <span class="tag teal">📖 سطرًا سطرًا</span></h2>
+  <p class="lead">اضغطي «السطر التالي» ثم «تشغيل»</p>
+  <div class="explain" data-ex="ex1"></div>
+</section>
+
+<section class="slide" data-title="المثال الثاني">
+  <h2>المثال الثاني <span class="tag teal">📖 سطرًا سطرًا</span></h2>
+  <p class="lead">ما الذي تغيّر عن المثال الأول؟</p>
+  <div class="explain" data-ex="ex2"></div>
+</section>
+
+<section class="slide" data-title="جرّبي بنفسك">
+  <h2>جرّبي بنفسك <span class="tag pink">توقّعي ثم شغّلي</span></h2>
+  <div class="grid2">
+    <div class="runner">
+      <textarea class="code" spellcheck="false" style="min-height:130px">for num in range(8,-1,-1):
+    for j in range(0, num):
+        print(num, end=" ")
+    print()</textarea>
+    </div>
+    <div>
+      <b>✍️ توقّعي الناتج:</b>
+      <textarea class="pred" placeholder="اكتبي توقعك هنا…"></textarea>
+    </div>
+  </div>
+  <details class="sol"><summary>📖 الشرح</summary><div class="explain" data-ex="exTry" data-norun="1"></div></details>
+</section>
+
+<section class="slide" data-title="تدريب 1">
+  <h2>تدريب 1 <span class="tag">جدول القيم</span></h2>
+  <p class="lead">اضغطي «التالي» وتوقّعي القيمة قبل ظهورها</p>
+  <div class="grid2">
+    <div>
+      <pre class="code" id="trCode"></pre>
+      <div class="note" id="trNote" style="margin-top:8px"></div>
+      <div class="bar">
+        <button class="btn" id="trPrev">▶ السابق</button>
+        <button class="btn run" id="trNext">التالي ◀</button>
+        <button class="btn" id="trAll">الكل</button>
+        <button class="btn" id="trReset">↺</button>
+      </div>
+      <b style="display:block;margin-top:10px">الشاشة:</b>
+      <pre class="out" id="trScreen"></pre>
+    </div>
+    <div>
+      <table class="trace">
+        <caption>جدول القيم</caption>
+        <thead><tr><th>x</th><th>c</th><th>i</th><th>الشاشة</th></tr></thead>
+        <tbody id="trBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="تدريب 2">
+  <h2>تدريب 2 <span class="tag">كم سطرًا؟</span></h2>
+  <p class="lead">كم سطرًا سيُطبع؟</p>
+  <div class="grid2">
+    <div class="runner">
+      <textarea class="code" spellcheck="false" style="min-height:100px">for i in range(4):
+    for j in range(8):
+        print(i, j)</textarea>
+    </div>
+    <div>
+      <div class="opts" id="q2">
+        <button class="opt" data-v="4"><span class="l">A. 4</span><span class="r"></span></button>
+        <button class="opt" data-v="5"><span class="l">B. 5</span><span class="r"></span></button>
+        <button class="opt" data-v="12"><span class="l">C. 12</span><span class="r"></span></button>
+        <button class="opt" data-v="24"><span class="l">D. 24</span><span class="r"></span></button>
+        <button class="opt" data-v="32"><span class="l">E. 32</span><span class="r"></span></button>
+      </div>
+      <p id="q2msg" style="font-weight:700;margin-top:10px"></p>
+    </div>
+  </div>
+  <details class="sol"><summary>📖 الشرح</summary><div class="explain" data-ex="exQ2" data-norun="1"></div></details>
+</section>
+
+<section class="slide" data-title="تدريب 3">
+  <h2>تدريب 3 <span class="tag">جدول الضرب</span></h2>
+  <p class="lead">اكتبي كودًا يعرض جدول الضرب من 1 إلى 10</p>
+  <div class="grid2">
+    <div class="runner">
+      <textarea class="code" spellcheck="false" style="min-height:150px">for i in range(1, 11):
+    for j in range(1, 11):
+        # أكملي هنا
+
+</textarea>
+    </div>
+    <div class="box blue big-text">
+      <b>💡 فكّري:</b>
+      <p>🟦 الخارجية: العدد <span class="mono">i</span> من 1 إلى 10</p>
+      <p>🟩 الداخلية: نضربه في <span class="mono">j</span> من 1 إلى 10</p>
+      <p>🖨️ نطبع: <span class="mono">i * j</span></p>
+    </div>
+  </div>
+  <details class="sol"><summary>✅ الحل والشرح</summary><div class="explain" data-ex="exMul"></div></details>
+</section>
+
+<section class="slide" data-title="تدريب 4">
+  <h2>تدريب 4 <span class="tag">break</span></h2>
+  <p class="lead">ما مخرجات الكود؟</p>
+  <div class="grid2">
+    <div class="runner">
+      <textarea class="code" spellcheck="false" style="min-height:130px">for i in range(3):
+    for j in range(3):
+        if j == i:
+            break
+        print(i, j)</textarea>
+    </div>
+    <div>
+      <b>✍️ توقّعي الناتج:</b>
+      <textarea class="pred" style="min-height:100px" placeholder="اكتبي توقعك…"></textarea>
+      <div class="box amber" style="margin-top:8px"><b>break</b> = أوقفي <b>الحلقة الداخلية</b> فورًا.</div>
+    </div>
+  </div>
+  <details class="sol"><summary>📖 الشرح والإجابة</summary><div class="explain" data-ex="exBrk" data-norun="1"></div></details>
+</section>
+
+<section class="slide" data-title="تدريب 5">
+  <h2>تدريب 5 <span class="tag">اكتبي الكود</span></h2>
+  <p class="lead">اكتبي كودًا يطبع هذا النمط</p>
+  <div class="grid2">
+    <div class="runner" data-expected="5 4 3 2 1|4 3 2 1|3 2 1|2 1|1">
+      <textarea class="code" spellcheck="false" style="min-height:150px">for num in range(5, 0, -1):
+    for j in range(    ):
+        print(j, end=" ")
+    print()</textarea>
+      <p class="hint">💡 أكملي الفراغ داخل <span class="mono">range(    )</span> ثم اضغطي «تحقّق».</p>
+    </div>
+    <div>
+      <pre class="code" style="font-size:22px;line-height:1.6">5 4 3 2 1
+4 3 2 1
+3 2 1
+2 1
+1</pre>
+    </div>
+  </div>
+  <details class="sol"><summary>✅ الحل والشرح</summary><div class="explain" data-ex="ex5"></div></details>
+</section>
+
+<section class="slide" data-title="مختبر بايثون">
+  <h2>🧪 مختبر بايثون</h2>
+  <p class="lead">اختاري تحديًا، اكتبي الكود، ثم «تحقّق»</p>
+  <div class="bar" style="margin-bottom:10px">
+    <select id="labSel"></select>
+    <span class="score" id="labScore"></span>
+  </div>
+  <div class="grid2">
+    <div class="runner" id="labRunner" data-expected="">
+      <textarea class="code" spellcheck="false" style="min-height:200px"></textarea>
+    </div>
+    <div>
+      <div class="box teal" id="labTask"></div>
+      <b style="display:block;margin-top:10px">المطلوب:</b>
+      <pre class="code" id="labExp" style="font-size:18px"></pre>
+      <details class="sol" id="labSolBox"><summary>إظهار الحل</summary><pre class="code" id="labSol"></pre></details>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="الخلاصة">
+  <h2>الخلاصة 🎯</h2>
+  <div class="grid2" style="margin-top:12px">
+    <div class="box blue big-text">
+      <p>🟦 الخارجية ← <b>الصفوف</b></p>
+      <p>🟩 الداخلية ← <b>الأرقام في الصف</b></p>
+      <p>➡️ <span class="mono">end=" "</span> ← نفس السطر</p>
+      <p>⤵️ <span class="mono">print()</span> ← سطر جديد</p>
+    </div>
+    <div id="exit">
+      <div class="mcq" data-a="1"><div class="q">1) كم مرة تُنفَّذ الحلقة الداخلية إذا كانت الخارجية 3 مرات والداخلية 5 مرات؟</div>
+        <div class="choices"><button>8</button><button>15</button><button>5</button></div></div>
+      <div class="mcq" data-a="2"><div class="q">2) <span class="mono">end=" "</span> تجعل الطباعة…</div>
+        <div class="choices"><button>تتوقف</button><button>في سطر جديد</button><button>في نفس السطر</button></div></div>
+      <div class="mcq" data-a="0"><div class="q">3) <span class="mono">range(1,4)</span> تعطي…</div>
+        <div class="choices"><button class="mono">1 2 3</button><button class="mono">1 2 3 4</button><button class="mono">0 1 2 3</button></div></div>
+      <div class="score" id="exitScore"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<nav>
+  <button class="navbtn" id="prevBtn">→ السابق</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn" id="nextBtn">التالي ←</button>
+</nav>
+
+<script>
+/* ========== Syntax highlight ========== */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function hl(line){
+  let out="",i=0;
+  const kw=/^(for|in|if|else|elif|while|break|continue|def|return|and|or|not|True|False|None)\b/;
+  const fn=/^(print|range|len|input|int|str)\b/;
+  while(i<line.length){
+    const rest=line.slice(i);
+    if(rest[0]==="#"){out+='<span class="cm">'+esc(rest)+'</span>';break}
+    let m;
+    if(m=rest.match(/^("[^"]*"|'[^']*')/)){out+='<span class="str">'+esc(m[0])+'</span>';i+=m[0].length;continue}
+    if(/[A-Za-z_]/.test(rest[0])&&(i===0||!/[A-Za-z0-9_]/.test(line[i-1]))){
+      if(m=rest.match(kw)){out+='<span class="kw">'+m[0]+'</span>';i+=m[0].length;continue}
+      if(m=rest.match(fn)){out+='<span class="fn">'+m[0]+'</span>';i+=m[0].length;continue}
+      m=rest.match(/^[A-Za-z_]\w*/);out+=esc(m[0]);i+=m[0].length;continue}
+    out+=esc(rest[0]);i++;
+  }
+  return out;
+}
+function renderCode(pre,src){
+  pre.innerHTML=src.split("\n").map((l,k)=>'<span class="ln" data-k="'+k+'">'+(hl(l)||" ")+'</span>').join("");
+}
+document.querySelectorAll("details.sol pre.code").forEach(p=>renderCode(p,p.textContent));
+
+/* MiniPy: a small, safe Python interpreter (subset) written in plain JS — no eval, no network */
+const MiniPy=(function(){
+class PyError extends Error{constructor(type,msg,line){super(msg);this.type=type;this.pyLine=line}}
+class Float{constructor(v){this.v=v}}
+class Tuple{constructor(a){this.a=a}}
+class Range{constructor(a,b,c){this.start=a;this.stop=b;this.step=c}}
+class Func{constructor(name,params,defs,body){this.name=name;this.params=params;this.defs=defs;this.body=body}}
+class Builtin{constructor(name,fn){this.name=name;this.fn=fn}}
+class Bound{constructor(self,name,fn){this.self=self;this.name=name;this.fn=fn}}
+class TypeObj{constructor(n){this.n=n}}
+const KW=new Set(["for","in","if","elif","else","while","break","continue","pass","def","return","and","or","not","True","False","None","is","import","from","class","global","lambda","try","except","with","as"]);
+const BRK={},CONT={};
+
+/* ---------- tokenizer ---------- */
+function tokenize(src,lineBase){
+  const lines=src.replace(/\r/g,"").split("\n");
+  const toks=[],indents=[0],open=[];
+  const push=(t,v,L)=>toks.push({t,v,line:L});
+  let L=lineBase||1;
+  for(let ln=0;ln<lines.length;ln++){
+    const line=lines[ln];L=(lineBase||1)+ln;let i=0;
+    if(open.length===0){
+      let col=0;while(i<line.length&&(line[i]===" "||line[i]==="\t")){col+=line[i]==="\t"?4:1;i++}
+      if(i>=line.length||line[i]==="#")continue;
+      const top=indents[indents.length-1];
+      if(col>top){indents.push(col);push("INDENT",null,L)}
+      else if(col<top){
+        while(indents[indents.length-1]>col){indents.pop();push("DEDENT",null,L)}
+        if(indents[indents.length-1]!==col)throw new PyError("IndentationError","unindent does not match any outer indentation level",L);
+      }
+    }
+    while(i<line.length){
+      const c=line[i];
+      if(c===" "||c==="\t"){i++;continue}
+      if(c==="#")break;
+      let m;
+      if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(line[i+1]||""))){
+        m=line.slice(i).match(/^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/);const s=m[0];
+        push("NUM",/[.eE]/.test(s)?new Float(parseFloat(s)):parseInt(s,10),L);i+=s.length;
+        if(/[A-Za-z_\u0600-\u06FF]/.test(line[i]||""))throw new PyError("SyntaxError","invalid decimal literal",L);
+        continue;
+      }
+      if(/[A-Za-z_\u0600-\u06FF]/.test(c)){
+        m=line.slice(i).match(/^[A-Za-z_\u0600-\u06FF][A-Za-z0-9_\u0600-\u06FF]*/);const w=m[0];
+        if(/^[fFrR]{1,2}$/.test(w)&&(line[i+w.length]==='"'||line[i+w.length]==="'")){
+          const raw=/[rR]/.test(w),f=/[fF]/.test(w);const r=readStr(line,i+w.length,L,raw);
+          push(f?"FSTR":"STR",r.s,L);i=r.end;continue;
+        }
+        push(KW.has(w)?"KW":"NAME",w,L);i+=w.length;continue;
+      }
+      if(c==='"'||c==="'"){const r=readStr(line,i,L,false);push("STR",r.s,L);i=r.end;continue}
+      const three=line.substr(i,3),two=line.substr(i,2);
+      if(three==="**="||three==="//="){push("OP",three,L);i+=3;continue}
+      if(["**","//","==","!=","<=",">=","+=","-=","*=","/=","%=","->"].includes(two)){push("OP",two,L);i+=2;continue}
+      if("([{".includes(c)){open.push({c,L});push("OP",c,L);i++;continue}
+      if(")]}".includes(c)){
+        const o=open.pop();const want={")":"(","]":"[","}":"{"}[c];
+        if(!o)throw new PyError("SyntaxError","unmatched '"+c+"'",L);
+        if(o.c!==want)throw new PyError("SyntaxError","closing parenthesis '"+c+"' does not match opening parenthesis '"+o.c+"'",L);
+        push("OP",c,L);i++;continue;
+      }
+      if(",:.+-*/%<>=;".includes(c)){push("OP",c,L);i++;continue}
+      if("،؛".includes(c))throw new PyError("SyntaxError","invalid character '"+c+"' (Arabic punctuation)",L);
+      throw new PyError("SyntaxError","invalid character '"+c+"'",L);
+    }
+    if(open.length===0&&toks.length&&!["NEWLINE","INDENT","DEDENT"].includes(toks[toks.length-1].t))push("NEWLINE",null,L);
+  }
+  if(open.length){const o=open[open.length-1];throw new PyError("SyntaxError","'"+o.c+"' was never closed",o.L)}
+  if(toks.length&&toks[toks.length-1].t!=="NEWLINE"&&toks[toks.length-1].t!=="DEDENT")push("NEWLINE",null,L);
+  while(indents.length>1){indents.pop();push("DEDENT",null,L)}
+  push("EOF",null,L);
+  return toks;
+}
+function readStr(line,i,L,raw){
+  const q=line[i];
+  if(line.substr(i,3)===q+q+q){
+    const end=line.indexOf(q+q+q,i+3);
+    if(end<0)throw new PyError("SyntaxError","unterminated triple-quoted string literal",L);
+    return {s:line.slice(i+3,end),end:end+3};
+  }
+  let s="",j=i+1;
+  while(j<line.length&&line[j]!==q){
+    if(line[j]==="\\"&&!raw&&j+1<line.length){
+      const e=line[j+1];s+=({n:"\n",t:"\t","\\":"\\","'":"'",'"':'"',r:"\r","0":"\0"})[e]??("\\"+e);j+=2;continue;
+    }
+    s+=line[j++];
+  }
+  if(j>=line.length)throw new PyError("SyntaxError","unterminated string literal (detected at line "+L+")",L);
+  return {s,end:j+1};
+}
+
+/* ---------- parser ---------- */
+function Parser(toks){
+  let p=0;
+  const peek=(o=0)=>toks[Math.min(p+o,toks.length-1)],next=()=>toks[p++];
+  const isOp=v=>peek().t==="OP"&&peek().v===v,isKw=v=>peek().t==="KW"&&peek().v===v;
+  const syn=(msg,t)=>new PyError("SyntaxError",msg,(t||peek()).line);
+  function expectOp(v){if(!isOp(v))throw syn(v===")"?"'(' was never closed":"invalid syntax");return next()}
+  function program(){const b=[];while(peek().t!=="EOF"){if(peek().t==="NEWLINE"){next();continue}b.push(...statement())}return b}
+  function colon(){
+    if(isOp(":")){next();return}
+    if(isOp("="))throw syn("invalid syntax. Maybe you meant '==' or ':=' instead of '='?");
+    throw syn("expected ':'");
+  }
+  function block(kw,line){
+    if(peek().t==="NEWLINE"){
+      next();
+      if(peek().t!=="INDENT")throw new PyError("IndentationError","expected an indented block after '"+kw+"' statement on line "+line,peek().line);
+      next();const b=[];
+      while(peek().t!=="DEDENT"&&peek().t!=="EOF"){if(peek().t==="NEWLINE"){next();continue}b.push(...statement())}
+      if(peek().t==="DEDENT")next();
+      return b;
+    }
+    const s=simple();endLine();return [s];
+  }
+  function endLine(){
+    if(peek().t==="NEWLINE"){next();return}
+    if(peek().t==="EOF"||peek().t==="DEDENT")return;
+    if(isOp(";")){next();return}
+    throw syn("invalid syntax");
+  }
+  function statement(){
+    const t=peek();
+    if(t.t==="INDENT")throw new PyError("IndentationError","unexpected indent",t.line);
+    if(t.t==="KW"){
+      switch(t.v){
+        case "for":{next();const target=targetList();if(!isKw("in"))throw syn("invalid syntax");next();const it=exprList();colon();return [{k:"for",target,it,body:block("for",t.line),line:t.line}]}
+        case "while":{next();const cond=expr();colon();return [{k:"while",cond,body:block("while",t.line),line:t.line}]}
+        case "if":{
+          next();const cond=expr();colon();const node={k:"if",tests:[[cond,block("if",t.line)]],orelse:null,line:t.line};
+          while(isKw("elif")){const e=next();const c=expr();colon();node.tests.push([c,block("elif",e.line)])}
+          if(isKw("else")){const e=next();colon();node.orelse=block("else",e.line)}
+          return [node];
+        }
+        case "elif":case "else":throw syn("invalid syntax");
+        case "def":{
+          next();if(peek().t!=="NAME")throw syn("invalid syntax");const name=next().v;expectOp("(");
+          const params=[],defs=[];
+          while(!isOp(")")){if(peek().t!=="NAME")throw syn("invalid syntax");params.push(next().v);
+            if(isOp("=")){next();defs.push(expr())}else defs.push(null);
+            if(isOp(","))next();else break}
+          expectOp(")");colon();return [{k:"def",name,params,defs,body:block("def",t.line),line:t.line}];
+        }
+        case "import":case "from":case "class":case "try":case "with":case "lambda":case "global":
+          throw new PyError("NotSupported","'"+t.v+"' is not supported in this lab",t.line);
+      }
+    }
+    const s=simple();endLine();return [s];
+  }
+  function simple(){
+    const t=peek();
+    if(t.t==="KW"){
+      if(t.v==="break"){next();return {k:"break",line:t.line}}
+      if(t.v==="continue"){next();return {k:"continue",line:t.line}}
+      if(t.v==="pass"){next();return {k:"pass",line:t.line}}
+      if(t.v==="return"){next();let v=null;if(peek().t!=="NEWLINE"&&peek().t!=="EOF"&&!isOp(";"))v=exprList();return {k:"return",v,line:t.line}}
+    }
+    if(t.t==="NAME"&&t.v==="print"&&["STR","NUM","NAME","FSTR"].includes(peek(1).t))
+      throw syn("Missing parentheses in call to 'print'. Did you mean print(...)?");
+    const e=exprList();
+    if(isOp("=")){
+      const targets=[e];let v;
+      while(isOp("=")){next();v=exprList();targets.push(v)}
+      v=targets.pop();targets.forEach(checkTarget);
+      return {k:"assign",targets,v,line:t.line};
+    }
+    if(peek().t==="OP"&&["+=","-=","*=","/=","%=","//=","**="].includes(peek().v)){
+      const op=next().v.slice(0,-1);checkTarget(e);if(e.k==="tuple")throw syn("'tuple' is an illegal expression for augmented assignment");
+      return {k:"aug",target:e,op,v:exprList(),line:t.line};
+    }
+    return {k:"expr",e,line:t.line};
+  }
+  function checkTarget(e){
+    if(e.k==="name"||e.k==="sub")return;
+    if(e.k==="tuple"||e.k==="list"){e.items.forEach(checkTarget);return}
+    if(e.k==="call")throw new PyError("SyntaxError","cannot assign to function call here. Maybe you meant '==' instead of '='?",e.line);
+    throw new PyError("SyntaxError","cannot assign to "+({num:"literal",str:"literal",bin:"expression",cmp:"comparison"}[e.k]||"expression")+" here. Maybe you meant '==' instead of '='?",e.line);
+  }
+  function targetList(){
+    const first=primary();if(!isOp(","))return first;
+    const items=[first];while(isOp(",")){next();if(isKw("in"))break;items.push(primary())}
+    return {k:"tuple",items,line:first.line};
+  }
+  function exprList(){
+    const first=expr();if(!isOp(","))return first;
+    const items=[first];
+    while(isOp(",")){next();if(peek().t==="NEWLINE"||peek().t==="EOF"||isOp("=")||isOp(")")||isOp(":"))break;items.push(expr())}
+    return {k:"tuple",items,line:first.line};
+  }
+  function expr(){
+    const e=orT();
+    if(isKw("if")){const t=next();const c=orT();if(!isKw("else"))throw syn("expected 'else' after 'if' expression");next();return {k:"ifexp",c,a:e,b:expr(),line:t.line}}
+    return e;
+  }
+  function orT(){let l=andT();while(isKw("or")){const t=next();l={k:"bool",op:"or",l,r:andT(),line:t.line}}return l}
+  function andT(){let l=notT();while(isKw("and")){const t=next();l={k:"bool",op:"and",l,r:notT(),line:t.line}}return l}
+  function notT(){if(isKw("not")){const t=next();return {k:"not",e:notT(),line:t.line}}return cmp()}
+  function cmp(){
+    const l=arith();const ops=[],rs=[];
+    for(;;){
+      const t=peek();let op=null;
+      if(t.t==="OP"&&["<",">","==","!=","<=",">="].includes(t.v)){next();op=t.v}
+      else if(isKw("in")){next();op="in"}
+      else if(isKw("not")&&peek(1).t==="KW"&&peek(1).v==="in"){next();next();op="not in"}
+      else if(isKw("is")){next();if(isKw("not")){next();op="is not"}else op="is"}
+      else break;
+      ops.push(op);rs.push(arith());
+    }
+    return ops.length?{k:"cmp",l,ops,rs,line:l.line}:l;
+  }
+  function arith(){let l=term();while(isOp("+")||isOp("-")){const t=next();l={k:"bin",op:t.v,l,r:term(),line:t.line}}return l}
+  function term(){let l=factor();while(isOp("*")||isOp("/")||isOp("//")||isOp("%")){const t=next();l={k:"bin",op:t.v,l,r:factor(),line:t.line}}return l}
+  function factor(){if(isOp("-")||isOp("+")){const t=next();return {k:"unary",op:t.v,e:factor(),line:t.line}}return power()}
+  function power(){const b=primary();if(isOp("**")){const t=next();return {k:"bin",op:"**",l:b,r:factor(),line:t.line}}return b}
+  function primary(){
+    let e=atom();
+    for(;;){
+      if(isOp("(")){const t=next();const args=[],kw=[];
+        while(!isOp(")")){
+          if(peek().t==="NAME"&&peek(1).t==="OP"&&peek(1).v==="="){const n=next().v;next();kw.push([n,expr()])}
+          else {if(kw.length)throw syn("positional argument follows keyword argument");args.push(expr())}
+          if(isOp(","))next();else break;
+        }
+        expectOp(")");e={k:"call",f:e,args,kw,line:t.line};
+      }else if(isOp("[")){const t=next();
+        let a=null,b=null,c=null,sl=false;
+        if(!isOp(":"))a=expr();
+        if(isOp(":")){sl=true;next();if(!isOp("]")&&!isOp(":"))b=expr();if(isOp(":")){next();if(!isOp("]"))c=expr()}}
+        expectOp("]");e=sl?{k:"slice",o:e,a,b,c,line:t.line}:{k:"sub",o:e,i:a,line:t.line};
+      }else if(isOp(".")){const t=next();if(peek().t!=="NAME")throw syn("invalid syntax");e={k:"attr",o:e,n:next().v,line:t.line}}
+      else break;
+    }
+    return e;
+  }
+  function atom(){
+    const t=peek();
+    if(t.t==="NUM"){next();return {k:"num",v:t.v,line:t.line}}
+    if(t.t==="STR"||t.t==="FSTR"){
+      const parts=[];
+      while(peek().t==="STR"||peek().t==="FSTR"){const s=next();parts.push(s.t==="STR"?{k:"str",v:s.v,line:s.line}:fstr(s))}
+      if(parts.length===1)return parts[0];
+      return {k:"join",parts,line:t.line};
+    }
+    if(t.t==="NAME"){next();return {k:"name",n:t.v,line:t.line}}
+    if(t.t==="KW"){
+      if(t.v==="True"){next();return {k:"const",v:true,line:t.line}}
+      if(t.v==="False"){next();return {k:"const",v:false,line:t.line}}
+      if(t.v==="None"){next();return {k:"const",v:null,line:t.line}}
+    }
+    if(isOp("(")){next();
+      if(isOp(")")){next();return {k:"tuple",items:[],line:t.line}}
+      const first=expr();
+      if(isOp(",")){const items=[first];while(isOp(",")){next();if(isOp(")"))break;items.push(expr())}expectOp(")");return {k:"tuple",items,line:t.line}}
+      expectOp(")");return first;
+    }
+    if(isOp("[")){next();const items=[];
+      while(!isOp("]")){items.push(expr());if(isOp(","))next();else break}
+      if(!isOp("]"))throw syn("invalid syntax. Perhaps you forgot a comma?");next();return {k:"list",items,line:t.line}}
+    if(t.t==="NEWLINE"||t.t==="EOF")throw syn("invalid syntax");
+    if(t.t==="INDENT")throw new PyError("IndentationError","unexpected indent",t.line);
+    throw syn("invalid syntax");
+  }
+  function fstr(tok){
+    const s=tok.v,parts=[];let i=0,lit="";
+    while(i<s.length){
+      if(s[i]==="{"&&s[i+1]==="{"){lit+="{";i+=2;continue}
+      if(s[i]==="}"&&s[i+1]==="}"){lit+="}";i+=2;continue}
+      if(s[i]==="{"){
+        if(lit){parts.push({k:"str",v:lit,line:tok.line});lit=""}
+        let j=i+1,depth=0,colonAt=-1,q=null;
+        for(;j<s.length;j++){const c=s[j];
+          if(q){if(c===q)q=null;continue}
+          if(c==="'"||c==='"'){q=c;continue}
+          if("([{".includes(c))depth++;else if(")]".includes(c))depth--;
+          else if(c==="}"){if(depth===0)break;depth--}
+          else if(c===":"&&depth===0&&colonAt<0)colonAt=j;
+        }
+        if(j>=s.length)throw new PyError("SyntaxError","f-string: expecting '}'",tok.line);
+        const body=s.slice(i+1,colonAt>=0?colonAt:j),spec=colonAt>=0?s.slice(colonAt+1,j):"";
+        if(!body.trim())throw new PyError("SyntaxError","f-string: valid expression required before '}'",tok.line);
+        const sub=Parser(tokenize(body.trim(),tok.line));
+        parts.push({k:"fmt",e:sub.exprOnly(),spec,line:tok.line});i=j+1;continue;
+      }
+      if(s[i]==="}")throw new PyError("SyntaxError","f-string: single '}' is not allowed",tok.line);
+      lit+=s[i++];
+    }
+    if(lit)parts.push({k:"str",v:lit,line:tok.line});
+    return {k:"join",parts,line:tok.line};
+  }
+  return {program,exprOnly(){const e=expr();if(peek().t!=="NEWLINE"&&peek().t!=="EOF")throw syn("f-string: invalid syntax");return e}};
+}
+
+/* ---------- values ---------- */
+const isNum=v=>typeof v==="number"||typeof v==="boolean"||v instanceof Float;
+const nv=v=>v instanceof Float?v.v:+v;
+function tname(v){
+  if(v===null)return "NoneType";if(typeof v==="boolean")return "bool";if(typeof v==="number")return "int";
+  if(v instanceof Float)return "float";if(typeof v==="string")return "str";if(Array.isArray(v))return "list";
+  if(v instanceof Tuple)return "tuple";if(v instanceof Range)return "range";
+  if(v instanceof Func||v instanceof Builtin||v instanceof Bound)return v instanceof Func?"function":"builtin_function_or_method";
+  if(v instanceof TypeObj)return "type";return "object";
+}
+function fmtFloat(x){
+  if(Number.isNaN(x))return "nan";if(x===Infinity)return "inf";if(x===-Infinity)return "-inf";
+  if(Number.isInteger(x)&&Math.abs(x)<1e16)return x.toFixed(1);
+  let s=String(x);
+  if(/e/.test(s)){s=s.replace(/e([+-])(\d)$/,"e$10$2")}
+  return s;
+}
+function str(v){
+  if(typeof v==="string")return v;
+  return repr(v);
+}
+function repr(v){
+  if(v===null)return "None";if(v===true)return "True";if(v===false)return "False";
+  if(typeof v==="number")return String(v);
+  if(v instanceof Float)return fmtFloat(v.v);
+  if(typeof v==="string"){const q=v.includes("'")&&!v.includes('"')?'"':"'";
+    return q+v.replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/\t/g,"\\t").replace(new RegExp(q,"g"),"\\"+q)+q}
+  if(Array.isArray(v))return "["+v.map(repr).join(", ")+"]";
+  if(v instanceof Tuple)return v.a.length===1?"("+repr(v.a[0])+",)":"("+v.a.map(repr).join(", ")+")";
+  if(v instanceof Range)return "range("+v.start+", "+v.stop+(v.step!==1?", "+v.step:"")+")";
+  if(v instanceof Func)return "<function "+v.name+">";
+  if(v instanceof Builtin)return "<built-in function "+v.name+">";
+  if(v instanceof Bound)return "<built-in method "+v.name+">";
+  if(v instanceof TypeObj)return "<class '"+v.n+"'>";
+  return String(v);
+}
+function truthy(v){
+  if(v===null||v===false)return false;if(v===true)return true;
+  if(typeof v==="number")return v!==0;if(v instanceof Float)return v.v!==0;
+  if(typeof v==="string"||Array.isArray(v))return v.length>0;
+  if(v instanceof Tuple)return v.a.length>0;if(v instanceof Range)return rangeLen(v)>0;
+  return true;
+}
+function rangeLen(r){const n=r.step>0?Math.ceil((r.stop-r.start)/r.step):Math.ceil((r.start-r.stop)/-r.step);return Math.max(0,n)}
+function* iter(v){
+  if(v instanceof Range){if(v.step>0)for(let x=v.start;x<v.stop;x+=v.step)yield x;else for(let x=v.start;x>v.stop;x+=v.step)yield x;return}
+  if(typeof v==="string"){for(const ch of v)yield ch;return}
+  if(Array.isArray(v)){for(let i=0;i<v.length;i++)yield v[i];return}
+  if(v instanceof Tuple){yield* v.a;return}
+  throw new PyError("TypeError","'"+tname(v)+"' object is not iterable");
+}
+const mk=(x,f)=>f?new Float(x):x;
+function asInt(v,what){
+  if(typeof v==="number")return v;if(typeof v==="boolean")return +v;
+  throw new PyError("TypeError","'"+tname(v)+"' object cannot be interpreted as an integer");
+}
+function binop(op,a,b){
+  if(isNum(a)&&isNum(b)){
+    const F=a instanceof Float||b instanceof Float,x=nv(a),y=nv(b);
+    switch(op){
+      case "+":return mk(x+y,F);case "-":return mk(x-y,F);case "*":return mk(x*y,F);
+      case "/":if(y===0)throw new PyError("ZeroDivisionError","division by zero");return new Float(x/y);
+      case "//":if(y===0)throw new PyError("ZeroDivisionError",F?"float floor division by zero":"integer division or modulo by zero");return mk(Math.floor(x/y),F);
+      case "%":if(y===0)throw new PyError("ZeroDivisionError",F?"float modulo":"integer modulo by zero");{let r=x%y;if(r!==0&&(r<0)!==(y<0))r+=y;return mk(r,F)}
+      case "**":if(!F&&y<0)return new Float(Math.pow(x,y));return mk(Math.pow(x,y),F);
+    }
+  }
+  if(op==="+"){
+    if(typeof a==="string"&&typeof b==="string")return a+b;
+    if(Array.isArray(a)&&Array.isArray(b))return a.concat(b);
+    if(a instanceof Tuple&&b instanceof Tuple)return new Tuple(a.a.concat(b.a));
+    if(typeof a==="string")throw new PyError("TypeError",'can only concatenate str (not "'+tname(b)+'") to str');
+  }
+  if(op==="*"){
+    const rep=(s,n)=>{n=asInt(n);if(n<=0)return typeof s==="string"?"":[];if(typeof s==="string")return s.repeat(n);let r=[];for(let i=0;i<n;i++)r=r.concat(s);return r};
+    if(typeof a==="string"&&(typeof b==="number"||typeof b==="boolean"))return rep(a,b);
+    if(typeof b==="string"&&(typeof a==="number"||typeof a==="boolean"))return rep(b,a);
+    if(Array.isArray(a)&&typeof b==="number")return rep(a,b);
+    if(Array.isArray(b)&&typeof a==="number")return rep(b,a);
+    if(typeof a==="string"||typeof b==="string")throw new PyError("TypeError","can't multiply sequence by non-int of type '"+tname(typeof a==="string"?b:a)+"'");
+  }
+  throw new PyError("TypeError","unsupported operand type(s) for "+op+": '"+tname(a)+"' and '"+tname(b)+"'");
+}
+function eq(a,b){
+  if(isNum(a)&&isNum(b))return nv(a)===nv(b);
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));
+  if(a instanceof Tuple&&b instanceof Tuple)return eq(a.a,b.a);
+  if(a instanceof Range&&b instanceof Range)return a.start===b.start&&a.stop===b.stop&&a.step===b.step;
+  return a===b;
+}
+function lt(a,b,op){
+  if(isNum(a)&&isNum(b))return nv(a)<nv(b);
+  if(typeof a==="string"&&typeof b==="string")return a<b;
+  if(Array.isArray(a)&&Array.isArray(b)){for(let i=0;i<Math.min(a.length,b.length);i++){if(!eq(a[i],b[i]))return lt(a[i],b[i],op)}return a.length<b.length}
+  throw new PyError("TypeError","'"+op+"' not supported between instances of '"+tname(a)+"' and '"+tname(b)+"'");
+}
+function contains(c,x){
+  if(typeof c==="string"){if(typeof x!=="string")throw new PyError("TypeError","'in <string>' requires string as left operand, not "+tname(x));return c.includes(x)}
+  if(Array.isArray(c))return c.some(y=>eq(x,y));
+  if(c instanceof Tuple)return c.a.some(y=>eq(x,y));
+  if(c instanceof Range){if(!isNum(x))return false;const v=nv(x);if(!Number.isInteger(v))return false;
+    return c.step>0?(v>=c.start&&v<c.stop&&(v-c.start)%c.step===0):(v<=c.start&&v>c.stop&&(c.start-v)%(-c.step)===0)}
+  throw new PyError("TypeError","argument of type '"+tname(c)+"' is not iterable");
+}
+function compare(op,a,b){
+  switch(op){
+    case "==":return eq(a,b);case "!=":return !eq(a,b);
+    case "<":return lt(a,b,op);case ">":return lt(b,a,op);
+    case "<=":return lt(a,b,op)||eq(a,b);case ">=":return lt(b,a,op)||eq(a,b);
+    case "in":return contains(b,a);case "not in":return !contains(b,a);
+    case "is":return a===b||(a===null&&b===null);case "is not":return !(a===b);
+  }
+}
+function index(o,i){
+  if(typeof o==="string"||Array.isArray(o)||o instanceof Tuple||o instanceof Range){
+    const arr=o instanceof Tuple?o.a:o;
+    if(!(typeof i==="number"||typeof i==="boolean"))throw new PyError("TypeError",tname(o)+" indices must be integers or slices, not "+tname(i));
+    const n=o instanceof Range?rangeLen(o):arr.length;let k=+i;if(k<0)k+=n;
+    if(k<0||k>=n)throw new PyError("IndexError",tname(o)+" index out of range");
+    if(o instanceof Range)return o.start+k*o.step;
+    return typeof o==="string"?[...o][k]??o[k]:arr[k];
+  }
+  throw new PyError("TypeError","'"+tname(o)+"' object is not subscriptable");
+}
+function sliceOf(o,a,b,c){
+  const arr=typeof o==="string"?[...o]:Array.isArray(o)?o:o instanceof Tuple?o.a:null;
+  if(!arr)throw new PyError("TypeError","'"+tname(o)+"' object is not subscriptable");
+  const n=arr.length,step=c===null?1:asInt(c);if(step===0)throw new PyError("ValueError","slice step cannot be zero");
+  const norm=(v,def,lo,hi)=>{if(v===null)return def;v=asInt(v);if(v<0)v+=n;return Math.min(Math.max(v,lo),hi)};
+  let res=[];
+  if(step>0){const s=norm(a,0,0,n),e=norm(b,n,0,n);for(let i=s;i<e;i+=step)res.push(arr[i])}
+  else{const s=norm(a,n-1,-1,n-1),e=norm(b,-1,-1,n-1);for(let i=s;i>e;i+=step)res.push(arr[i])}
+  if(typeof o==="string")return res.join("");if(o instanceof Tuple)return new Tuple(res);return res;
+}
+function applySpec(v,spec){
+  if(!spec)return str(v);
+  const m=spec.match(/^([<>^]?)(\d*)(?:\.(\d+))?([fdsx%]?)$/);
+  if(!m)throw new PyError("ValueError","Invalid format specifier '"+spec+"'");
+  let [,al,w,pr,ty]=m;let s;
+  if(ty==="f"||(pr!==undefined&&isNum(v)&&ty!=="s")){if(!isNum(v))throw new PyError("ValueError","Unknown format code 'f' for object of type '"+tname(v)+"'");s=nv(v).toFixed(pr===undefined?6:+pr)}
+  else if(ty==="%"){s=(nv(v)*100).toFixed(pr===undefined?6:+pr)+"%"}
+  else s=str(v);
+  w=+w||0;if(!al)al=isNum(v)?">":"<";
+  if(s.length<w){const pad=w-s.length;s=al===">"?" ".repeat(pad)+s:al==="^"?" ".repeat(pad>>1)+s+" ".repeat(pad-(pad>>1)):s+" ".repeat(pad)}
+  return s;
+}
+
+/* ---------- interpreter ---------- */
+function run(src,opts){
+  opts=opts||{};
+  const LIMIT=opts.maxSteps||3000000,MAXOUT=opts.maxOut||100000;
+  let out="",steps=0,line=1,depth=0,trunc=false;
+  const lines=src.replace(/\r/g,"").split("\n");
+  const write=s=>{if(out.length+s.length>MAXOUT){out+=s.slice(0,Math.max(0,MAXOUT-out.length));trunc=true;throw new PyError("__OUT","")}out+=s};
+  const tick=()=>{if(++steps>LIMIT)throw new PyError("__TIME","")};
+  const G=new Map();
+  const B={
+    print:(a,k)=>{let sep=" ",end="\n";
+      if("sep" in k){if(k.sep!==null&&typeof k.sep!=="string")throw new PyError("TypeError","sep must be None or a string, not "+tname(k.sep));if(k.sep!==null)sep=k.sep}
+      if("end" in k){if(k.end!==null&&typeof k.end!=="string")throw new PyError("TypeError","end must be None or a string, not "+tname(k.end));if(k.end!==null)end=k.end}
+      for(const n in k)if(n!=="sep"&&n!=="end"&&n!=="flush")throw new PyError("TypeError","'"+n+"' is an invalid keyword argument for print()");
+      write(a.map(str).join(sep)+end);return null},
+    range:(a)=>{
+      if(a.length<1||a.length>3)throw new PyError("TypeError",a.length?"range expected at most 3 arguments, got "+a.length:"range expected at least 1 argument, got 0");
+      const v=a.map(x=>asInt(x));
+      const r=v.length===1?new Range(0,v[0],1):new Range(v[0],v[1],v[2]===undefined?1:v[2]);
+      if(r.step===0)throw new PyError("ValueError","range() arg 3 must not be zero");return r},
+    len:(a)=>{const o=a[0];if(typeof o==="string")return [...o].length;if(Array.isArray(o))return o.length;if(o instanceof Tuple)return o.a.length;if(o instanceof Range)return rangeLen(o);
+      throw new PyError("TypeError","object of type '"+tname(o)+"' has no len()")},
+    int:(a)=>{const o=a[0];if(a.length===0)return 0;
+      if(typeof o==="number")return o;if(typeof o==="boolean")return +o;if(o instanceof Float)return Math.trunc(o.v);
+      if(typeof o==="string"){const s=o.trim().replace(/_/g,"");if(/^[+-]?\d+$/.test(s))return parseInt(s,10);throw new PyError("ValueError","invalid literal for int() with base 10: "+repr(o))}
+      throw new PyError("TypeError","int() argument must be a string or a number, not '"+tname(o)+"'")},
+    float:(a)=>{const o=a[0];if(a.length===0)return new Float(0);if(isNum(o))return new Float(nv(o));
+      if(typeof o==="string"){const s=o.trim();if(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s))return new Float(parseFloat(s));if(/^[+-]?inf(inity)?$/i.test(s))return new Float(s[0]==="-"?-Infinity:Infinity);
+        throw new PyError("ValueError","could not convert string to float: "+repr(o))}
+      throw new PyError("TypeError","float() argument must be a string or a real number, not '"+tname(o)+"'")},
+    str:(a)=>a.length?str(a[0]):"",
+    bool:(a)=>a.length?truthy(a[0]):false,
+    abs:(a)=>{const o=a[0];if(!isNum(o))throw new PyError("TypeError","bad operand type for abs(): '"+tname(o)+"'");return o instanceof Float?new Float(Math.abs(o.v)):Math.abs(+o)},
+    max:(a)=>{const xs=a.length===1?[...iter(a[0])]:a;if(!xs.length)throw new PyError("ValueError","max() arg is an empty sequence");return xs.reduce((m,x)=>lt(m,x,">")?x:m)},
+    min:(a)=>{const xs=a.length===1?[...iter(a[0])]:a;if(!xs.length)throw new PyError("ValueError","min() arg is an empty sequence");return xs.reduce((m,x)=>lt(x,m,"<")?x:m)},
+    sum:(a)=>{let s=a.length>1?a[1]:0;for(const x of iter(a[0]))s=binop("+",s,x);return s},
+    round:(a)=>{const o=a[0];if(!isNum(o))throw new PyError("TypeError","type "+tname(o)+" doesn't define __round__ method");
+      const v=nv(o);if(a.length<2||a[1]===null){let r=Math.round(v);if(Math.abs(v%1)===0.5)r=2*Math.round(v/2);return r}
+      const n=asInt(a[1]);const f=Math.pow(10,n);let r=Math.round(v*f)/f;return o instanceof Float?new Float(r):r},
+    list:(a)=>a.length?[...iter(a[0])]:[],
+    tuple:(a)=>new Tuple(a.length?[...iter(a[0])]:[]),
+    type:(a)=>new TypeObj(tname(a[0])),
+    sorted:(a,k)=>{const r=[...iter(a[0])];r.sort((x,y)=>lt(x,y,"<")?-1:eq(x,y)?0:1);if(k.reverse&&truthy(k.reverse))r.reverse();return r},
+    reversed:(a)=>[...iter(a[0])].reverse(),
+    chr:(a)=>String.fromCodePoint(asInt(a[0])),ord:(a)=>{if(typeof a[0]!=="string"||[...a[0]].length!==1)throw new PyError("TypeError","ord() expected a character");return a[0].codePointAt(0)},
+    input:()=>{throw new PyError("InputError","input() is not available in this lab")}
+  };
+  const BI=new Map(Object.entries(B).map(([n,f])=>[n,new Builtin(n,f)]));
+  const SM={
+    upper:s=>()=>s.toUpperCase(),lower:s=>()=>s.toLowerCase(),
+    strip:s=>()=>s.trim(),lstrip:s=>()=>s.replace(/^\s+/,""),rstrip:s=>()=>s.replace(/\s+$/,""),
+    split:s=>(a)=>a.length&&a[0]!==null?s.split(a[0]):s.trim().split(/\s+/).filter(Boolean),
+    replace:s=>(a)=>s.split(a[0]).join(a[1]),
+    join:s=>(a)=>[...iter(a[0])].map(x=>{if(typeof x!=="string")throw new PyError("TypeError","sequence item: expected str instance, "+tname(x)+" found");return x}).join(s),
+    count:s=>(a)=>a[0]===""?s.length+1:s.split(a[0]).length-1,
+    find:s=>(a)=>s.indexOf(a[0]),startswith:s=>(a)=>s.startsWith(a[0]),endswith:s=>(a)=>s.endsWith(a[0]),
+    isdigit:s=>()=>s.length>0&&/^\d+$/.test(s),isalpha:s=>()=>s.length>0&&/^[^\W\d_]+$/u.test(s),
+    title:s=>()=>s.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()),
+    center:s=>(a)=>applySpec(s,"^"+asInt(a[0])),ljust:s=>(a)=>applySpec(s,"<"+asInt(a[0])),rjust:s=>(a)=>applySpec(s,">"+asInt(a[0]))
+  };
+  const LM={
+    append:l=>(a)=>{l.push(a[0]);return null},
+    pop:l=>(a)=>{if(!l.length)throw new PyError("IndexError","pop from empty list");if(!a.length)return l.pop();let k=asInt(a[0]);if(k<0)k+=l.length;if(k<0||k>=l.length)throw new PyError("IndexError","pop index out of range");return l.splice(k,1)[0]},
+    insert:l=>(a)=>{let k=asInt(a[0]);if(k<0)k=Math.max(0,k+l.length);l.splice(k,0,a[1]);return null},
+    remove:l=>(a)=>{const k=l.findIndex(x=>eq(x,a[0]));if(k<0)throw new PyError("ValueError","list.remove(x): x not in list");l.splice(k,1);return null},
+    index:l=>(a)=>{const k=l.findIndex(x=>eq(x,a[0]));if(k<0)throw new PyError("ValueError",repr(a[0])+" is not in list");return k},
+    count:l=>(a)=>l.filter(x=>eq(x,a[0])).length,
+    reverse:l=>()=>{l.reverse();return null},
+    sort:l=>(a,k)=>{l.sort((x,y)=>lt(x,y,"<")?-1:eq(x,y)?0:1);if(k&&k.reverse&&truthy(k.reverse))l.reverse();return null},
+    extend:l=>(a)=>{for(const x of iter(a[0]))l.push(x);return null},
+    clear:l=>()=>{l.length=0;return null}
+  };
+  function lookup(n,sc){
+    if(sc&&sc.has(n))return sc.get(n);
+    if(G.has(n))return G.get(n);
+    if(BI.has(n))return BI.get(n);
+    if(sc&&sc.__unbound&&sc.__unbound.has(n))throw new PyError("UnboundLocalError","cannot access local variable '"+n+"' where it is not associated with a value");
+    throw new PyError("NameError","name '"+n+"' is not defined");
+  }
+  function ev(e,sc){
+    switch(e.k){
+      case "num":return e.v;case "str":return e.v;case "const":return e.v;
+      case "name":return lookup(e.n,sc);
+      case "join":return e.parts.map(p=>p.k==="str"?p.v:applySpec(ev(p.e,sc),p.spec)).join("");
+      case "list":return e.items.map(x=>ev(x,sc));
+      case "tuple":return new Tuple(e.items.map(x=>ev(x,sc)));
+      case "bin":return binop(e.op,ev(e.l,sc),ev(e.r,sc));
+      case "unary":{const v=ev(e.e,sc);if(!isNum(v))throw new PyError("TypeError","bad operand type for unary "+e.op+": '"+tname(v)+"'");return e.op==="-"?(v instanceof Float?new Float(-v.v):-v):(v instanceof Float?v:+v)}
+      case "not":return !truthy(ev(e.e,sc));
+      case "bool":{const l=ev(e.l,sc);if(e.op==="and")return truthy(l)?ev(e.r,sc):l;return truthy(l)?l:ev(e.r,sc)}
+      case "cmp":{let l=ev(e.l,sc);for(let i=0;i<e.ops.length;i++){const r=ev(e.rs[i],sc);if(!compare(e.ops[i],l,r))return false;l=r}return true}
+      case "ifexp":return truthy(ev(e.c,sc))?ev(e.a,sc):ev(e.b,sc);
+      case "sub":return index(ev(e.o,sc),ev(e.i,sc));
+      case "slice":return sliceOf(ev(e.o,sc),e.a&&ev(e.a,sc),e.b&&ev(e.b,sc),e.c&&ev(e.c,sc));
+      case "attr":{const o=ev(e.o,sc);
+        if(typeof o==="string"&&SM[e.n])return new Bound(o,e.n,SM[e.n](o));
+        if(Array.isArray(o)&&LM[e.n])return new Bound(o,e.n,LM[e.n](o));
+        throw new PyError("AttributeError","'"+tname(o)+"' object has no attribute '"+e.n+"'")}
+      case "call":{
+        const f=ev(e.f,sc);const args=e.args.map(a=>ev(a,sc));const kw={};for(const [n,v] of e.kw)kw[n]=ev(v,sc);
+        if(f instanceof Builtin){
+          if(Object.keys(kw).length&&!["print","sorted"].includes(f.name))throw new PyError("TypeError",f.name+"() takes no keyword arguments");
+          return f.fn(args,kw);
+        }
+        if(f instanceof Bound)return f.fn(args,kw);
+        if(f instanceof TypeObj)return BI.has(f.n)?BI.get(f.n).fn(args,kw):null;
+        if(f instanceof Func)return callFunc(f,args,kw);
+        throw new PyError("TypeError","'"+tname(f)+"' object is not callable");
+      }
+    }
+    throw new PyError("SystemError","unknown expression");
+  }
+  function callFunc(f,args,kw){
+    if(++depth>200)throw new PyError("RecursionError","maximum recursion depth exceeded");
+    const sc=new Map();
+    if(args.length>f.params.length)throw new PyError("TypeError",f.name+"() takes "+f.params.length+" positional arguments but "+args.length+" were given");
+    f.params.forEach((p,i)=>{
+      if(i<args.length)sc.set(p,args[i]);else if(p in kw)sc.set(p,kw[p]);else if(f.defs[i]!==null)sc.set(p,f.defs[i]);
+      else throw new PyError("TypeError",f.name+"() missing required positional argument: '"+p+"'");
+    });
+    sc.__unbound=new Set();collectAssigned(f.body,sc.__unbound);f.params.forEach(p=>sc.__unbound.delete(p));
+    const saved=line;
+    try{execBlock(f.body,sc)}catch(x){if(x&&x.__ret)return x.v;throw x}finally{depth--;line=saved}
+    return null;
+  }
+  function collectAssigned(body,set){
+    const tg=t=>{if(t.k==="name")set.add(t.n);else if(t.k==="tuple"||t.k==="list")t.items.forEach(tg)};
+    for(const s of body){
+      if(s.k==="assign")s.targets.forEach(tg);else if(s.k==="aug")tg(s.target);
+      else if(s.k==="for"){tg(s.target);collectAssigned(s.body,set)}
+      else if(s.k==="while")collectAssigned(s.body,set);
+      else if(s.k==="if"){s.tests.forEach(t=>collectAssigned(t[1],set));if(s.orelse)collectAssigned(s.orelse,set)}
+    }
+  }
+  function setVar(n,v,sc){if(sc){sc.set(n,v);if(sc.__unbound)sc.__unbound.delete(n)}else G.set(n,v)}
+  function assign(t,v,sc){
+    if(t.k==="name")return setVar(t.n,v,sc);
+    if(t.k==="tuple"||t.k==="list"){
+      const vals=[...iter(v)];
+      if(vals.length!==t.items.length)throw new PyError("ValueError",vals.length>t.items.length?"too many values to unpack (expected "+t.items.length+")":"not enough values to unpack (expected "+t.items.length+", got "+vals.length+")");
+      t.items.forEach((x,i)=>assign(x,vals[i],sc));return;
+    }
+    if(t.k==="sub"){
+      const o=ev(t.o,sc),i=ev(t.i,sc);
+      if(!Array.isArray(o)){if(typeof o==="string"||o instanceof Tuple)throw new PyError("TypeError","'"+tname(o)+"' object does not support item assignment");throw new PyError("TypeError","'"+tname(o)+"' object is not subscriptable")}
+      if(!(typeof i==="number"||typeof i==="boolean"))throw new PyError("TypeError","list indices must be integers or slices, not "+tname(i));
+      let k=+i;if(k<0)k+=o.length;if(k<0||k>=o.length)throw new PyError("IndexError","list assignment index out of range");o[k]=v;return;
+    }
+  }
+  function execBlock(body,sc){for(const s of body)exec(s,sc)}
+  function exec(s,sc){
+    tick();line=s.line;
+    switch(s.k){
+      case "expr":ev(s.e,sc);return;
+      case "assign":{const v=ev(s.v,sc);line=s.line;for(const t of s.targets)assign(t,v,sc);return}
+      case "aug":{const cur=s.target.k==="name"?lookup(s.target.n,sc):ev(s.target,sc);const v=binop(s.op,cur,ev(s.v,sc));
+        if(Array.isArray(cur)&&s.op==="+"){cur.push(...v.slice(cur.length));return}assign(s.target,v,sc);return}
+      case "pass":return;
+      case "break":throw BRK;case "continue":throw CONT;
+      case "return":throw {__ret:true,v:s.v?ev(s.v,sc):null};
+      case "if":{for(const [c,b] of s.tests){if(truthy(ev(c,sc))){execBlock(b,sc);return}line=s.line}if(s.orelse)execBlock(s.orelse,sc);return}
+      case "while":{
+        while(truthy(ev(s.cond,sc))){
+          try{execBlock(s.body,sc)}catch(x){if(x===BRK)break;if(x!==CONT)throw x}
+          tick();line=s.line;
+        }return;
+      }
+      case "for":{
+        const it=ev(s.it,sc);
+        const src=Array.isArray(it)?it.slice():it;
+        for(const v of iter(src)){
+          line=s.line;assign(s.target,v,sc);
+          try{execBlock(s.body,sc)}catch(x){if(x===BRK)break;if(x!==CONT)throw x}
+          tick();
+        }return;
+      }
+      case "def":setVar(s.name,new Func(s.name,s.params,s.defs.map(d=>d?ev(d,sc):null),s.body),sc);return;
+    }
+  }
+  let ast;
+  try{ast=Parser(tokenize(src)).program()}
+  catch(e){if(e instanceof PyError)return {out:"",error:pack(e,lines,true)};throw e}
+  try{execBlock(ast,null);return {out}}
+  catch(e){
+    if(e===BRK||e===CONT)return {out,error:pack(new PyError("SyntaxError","'"+(e===BRK?"break":"continue")+"' outside loop",line),lines,true)};
+    if(e&&e.__ret)return {out,error:pack(new PyError("SyntaxError","'return' outside function",line),lines,true)};
+    if(e instanceof PyError){
+      if(e.type==="__TIME")return {out,timeout:true};
+      if(e.type==="__OUT")return {out,trunc:true};
+      if(e.pyLine==null)e.pyLine=line;
+      return {out,error:pack(e,lines,false)};
+    }
+    if(e instanceof RangeError)return {out,error:pack(new PyError("RecursionError","maximum recursion depth exceeded",line),lines,false)};
+    throw e;
+  }
+}
+function pack(e,lines,compile){
+  const L=e.pyLine||1,code=(lines[L-1]||"").trim();
+  const tech=(compile?"":"Traceback (most recent call last):\n")+'  File "main.py", line '+L+(compile?"":", in <module>")+"\n    "+code+"\n"+(e.type==="InputError"||e.type==="NotSupported"?"Error":e.type)+": "+e.message;
+  return {type:e.type,msg:e.message,line:L,tech,ar:arabicHint(e,L)};
+}
+function arabicHint(e,L){
+  const m=e.message,at=" (السطر "+L+")";
+  switch(e.type){
+    case "IndentationError":
+      if(/unexpected indent/.test(m))return "مسافة بادئة زائدة"+at+": هذا السطر مُزاح بدون سبب، احذفي المسافات من بدايته أو اجعليه بنفس مستوى السطر الذي قبله.";
+      if(/expected an indented block/.test(m))return "بعد أي سطر ينتهي بنقطتين : يجب أن يكون السطر التالي مُزاحًا 4 مسافات"+at+".";
+      return "المسافات البادئة غير متناسقة"+at+": استخدمي 4 مسافات لكل مستوى.";
+    case "SyntaxError":
+      if(/expected ':'/.test(m))return "نسيتِ النقطتين : في نهاية السطر"+at+". كل سطر for أو while أو if أو else ينتهي بـ :";
+      if(/'=='/.test(m)&&/'='/.test(m))return "للمقارنة نستخدم == (علامتين) وليس = "+at+".";
+      if(/never closed/.test(m))return "قوس مفتوح ولم يُغلق"+at+". تأكدي أن لكل ( قوسًا ) يقابله.";
+      if(/unmatched|does not match/.test(m))return "قوس إغلاق زائد أو غير مطابق"+at+".";
+      if(/Missing parentheses/.test(m))return "الدالة print تحتاج أقواسًا: print(...)"+at+".";
+      if(/unterminated/.test(m))return "علامة تنصيص \" لم تُغلق"+at+".";
+      if(/Arabic punctuation/.test(m))return "استخدمتِ فاصلة أو رمزًا عربيًا (، ؛)"+at+". استخدمي الفاصلة الإنجليزية , فقط داخل الكود.";
+      if(/invalid character/.test(m))return "رمز غير مسموح في الكود"+at+". تأكدي من استخدام لوحة المفاتيح الإنجليزية للرموز.";
+      if(/outside loop/.test(m))return "الأمر break أو continue يجب أن يكون داخل حلقة for أو while.";
+      if(/cannot assign/.test(m))return "لا يمكن الإسناد هنا"+at+". للمقارنة استخدمي == ، وللإسناد يكون اسم المتغير على اليسار.";
+      if(/decimal literal/.test(m))return "اسم المتغير لا يبدأ برقم"+at+".";
+      return "خطأ في كتابة الأمر"+at+": راجعي الأقواس والنقطتين : والفواصل وعلامات التنصيص.";
+    case "NameError":{const n=(m.match(/'(.+?)'/)||[])[1]||"";
+      if(/^(Print|PRINT|prnt|pritn|pirnt)$/.test(n))return "الاسم الصحيح هو print بحروف صغيرة"+at+".";
+      if(/^(Range|rang|rnage)$/.test(n))return "الاسم الصحيح هو range بحروف صغيرة"+at+".";
+      if(/^(For|While|If)$/.test(n))return "الكلمات المحجوزة تُكتب بحروف صغيرة: for, while, if"+at+".";
+      return "الاسم '"+n+"' غير معروف"+at+": تأكدي من كتابته بنفس الحروف (بايثون يفرّق بين الحروف الكبيرة والصغيرة)، وأنكِ أعطيتِه قيمة قبل استخدامه. وإذا كان نصًا ضعيه بين علامتي تنصيص \" \".";}
+    case "TypeError":
+      if(/concatenate str/.test(m)||/'int' and 'str'|'str' and 'int'/.test(m))return "لا يمكن جمع نص مع رقم"+at+". افصلي بينهما بفاصلة داخل print، أو حوّلي الرقم بـ str().";
+      if(/cannot be interpreted as an integer/.test(m))return "الدالة range تقبل أعدادًا صحيحة فقط"+at+".";
+      if(/not iterable/.test(m))return "الحلقة for تحتاج شيئًا يمكن المرور عليه مثل range(...)"+at+". مثال: for i in range(5):";
+      if(/not callable/.test(m))return "تحاولين استدعاء شيء ليس دالة"+at+". ربما نسيتِ عملية مثل * بين الرقم والقوس.";
+      if(/missing required|positional argument/.test(m))return "عدد القيم المرسلة للدالة غير صحيح"+at+".";
+      return "خطأ في نوع البيانات"+at+": "+m;
+    case "ZeroDivisionError":return "قسمة على صفر"+at+"! لا يمكن القسمة على 0.";
+    case "IndexError":return "الرقم (الفهرس) خارج حدود القائمة أو النص"+at+". تذكّري أن العدّ يبدأ من 0.";
+    case "ValueError":
+      if(/range\(\) arg 3/.test(m))return "الخطوة في range لا يمكن أن تكون صفرًا"+at+".";
+      if(/invalid literal for int/.test(m))return "لا يمكن تحويل هذا النص إلى عدد صحيح"+at+".";
+      return "قيمة غير مناسبة"+at+": "+m;
+    case "AttributeError":return "هذه الدالة غير موجودة لهذا النوع من البيانات"+at+".";
+    case "RecursionError":return "الدالة تستدعي نفسها بلا توقف.";
+    case "UnboundLocalError":return "استخدمتِ متغيرًا داخل الدالة قبل إعطائه قيمة"+at+".";
+    case "InputError":return "الدالة input() غير متاحة في هذا المختبر. اكتبي القيمة مباشرة في الكود، مثل: n = 5";
+    case "NotSupported":return "هذا الأمر غير مدعوم في مختبر الدرس"+at+". ركّزي على for و while و if و print.";
+  }
+  return m;
+}
+return {run};
+})();
+
+
+const statusEl=document.getElementById("pyStatus");
+statusEl.textContent="بايثون: جاهز ✓";statusEl.style.color="#9fe3c4";
+const Py={ready:true,init(){return Promise.resolve()},
+  async run(code,onOut){
+    await new Promise(r=>setTimeout(r,15));
+    let r;try{r=MiniPy.run(code)}catch(e){return {error:{tech:"InternalError: "+e.message,ar:"حدث خطأ غير متوقع في المختبر."}}}
+    if(r.out)onOut(r.out,false);
+    return r;
+  }};
+function normalize(s){return s.replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+/g," ").trim()).join("\n").replace(/\n+$/,"").replace(/^\n+/,"")}
+
+/* ========== Runner component ========== */
+function enhanceTextarea(ta){
+  ta.addEventListener("keydown",e=>{
+    const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+    if(e.key==="Tab"){e.preventDefault();ta.setRangeText("    ",s,en,"end")}
+    else if(e.key==="Enter"){
+      const ls=v.lastIndexOf("\n",s-1)+1,line=v.slice(ls,s);
+      let ind=(line.match(/^ */)||[""])[0];if(/:\s*$/.test(line))ind+="    ";
+      e.preventDefault();ta.setRangeText("\n"+ind,s,en,"end");
+    }else if(e.key==="Backspace"&&s===en){
+      const ls=v.lastIndexOf("\n",s-1)+1,line=v.slice(ls,s);
+      if(line.length&&/^ +$/.test(line)&&line.length%4===0){e.preventDefault();ta.setRangeText("",s-4,s,"end")}
+    }
+  });
+}
+function makeRunner(el){
+  const ta=el.querySelector("textarea.code");enhanceTextarea(ta);
+  let original=ta.value;
+  const bar=document.createElement("div");bar.className="bar";
+  const run=document.createElement("button");run.className="btn run";run.textContent="▶ تشغيل";
+  const reset=document.createElement("button");reset.className="btn";reset.textContent="↺ إعادة الكود";
+  bar.append(run,reset);
+  let check=null;
+  if(el.dataset.expected!==undefined){check=document.createElement("button");check.className="btn check";check.textContent="✓ تحقّق";bar.append(check)}
+  const out=document.createElement("pre");out.className="out";
+  out.innerHTML='<span class="sys">اضغطي «تشغيل» لرؤية الناتج هنا</span>';
+  const verdict=document.createElement("div");verdict.className="verdict";
+  ta.after(bar,out,verdict);
+  let buf="";
+  async function exec(){
+    run.disabled=true;if(check)check.disabled=true;verdict.className="verdict";
+    buf="";out.innerHTML='<span class="sys">'+"جارٍ التشغيل…"+'</span>';
+    let first=true;
+    let r;
+    try{
+      r=await Py.run(ta.value,(s,isErr)=>{if(first){out.textContent="";first=false}buf+=s;
+        if(isErr){const sp=document.createElement("span");sp.className="err";sp.textContent=s;out.append(sp)}else out.append(s)});
+    }catch(e){out.innerHTML='<span class="sys" style="color:var(--bad)">تعذّر تحميل بايثون. تحققي من اتصال الإنترنت ثم حاولي مجددًا.</span>';run.disabled=false;if(check)check.disabled=false;return null}
+    if(first){out.textContent=""}
+    if(r.timeout){out.insertAdjacentHTML("beforeend",'<span class="sys" style="color:var(--bad)">⏱ أُوقف البرنامج: استغرق وقتًا طويلًا. هل توجد حلقة لا نهائية؟</span>')}
+    else if(r.error){const f=r.error;const sp=document.createElement("span");sp.className="err";sp.textContent=(buf&&!buf.endsWith("\n")?"\n":"")+f.tech;out.append(sp);
+      if(f.ar)out.insertAdjacentHTML("beforeend",'<span class="sys" style="color:var(--bad)">💡 '+f.ar+'</span>')}
+    else if(!buf){out.innerHTML='<span class="sys">انتهى التشغيل بدون أي مخرجات.</span>'}
+    if(r.trunc)out.insertAdjacentHTML("beforeend",'<span class="sys">… (تم اختصار المخرجات الطويلة)</span>');
+    run.disabled=false;if(check)check.disabled=false;
+    return r;
+  }
+  run.onclick=exec;
+  reset.onclick=()=>{ta.value=original;out.innerHTML='<span class="sys">اضغطي «تشغيل» لرؤية الناتج هنا</span>';verdict.className="verdict"};
+  if(check)check.onclick=async()=>{
+    const r=await exec();if(!r)return;
+    const ok=!r.error&&!r.timeout&&normalize(buf)===normalize(el.dataset.expected.split("|").join("\n"));
+    verdict.className="verdict "+(ok?"ok":"no");
+    verdict.textContent=ok?"🎉 ممتاز! الناتج مطابق للنمط المطلوب.":"ليس بعد… قارني ناتجك بالنمط المطلوب سطرًا سطرًا وحاولي مرة أخرى.";
+    el.dispatchEvent(new CustomEvent("checked",{detail:ok}));
+  };
+  return {setCode(c,exp){ta.value=c;original=c;if(exp!==undefined)el.dataset.expected=exp;out.innerHTML='<span class="sys">اضغطي «تشغيل» لرؤية الناتج هنا</span>';verdict.className="verdict"}};
+}
+const runners=new Map();
+document.querySelectorAll(".runner").forEach(el=>runners.set(el,makeRunner(el)));
+
+/* ========== Visualizer ========== */
+(function(){
+  const P={
+    A:{code:'for num in range(1,6):\n    for j in range(num):\n        print(num,end=" ")\n    print("")',inner:n=>[...Array(n).keys()],val:(n,j)=>n},
+    B:{code:'for num in range(1,6):\n    for j in range(1,num+1):\n        print(j,end=" ")\n    print("")',inner:n=>Array.from({length:n},(_,k)=>k+1),val:(n,j)=>j}
+  };
+  let cur="A",ev=[],k=0,timer=null;
+  const pre=document.getElementById("vzCode"),stage=document.getElementById("vzStage"),
+    nEl=document.getElementById("vzNum"),jEl=document.getElementById("vzJ"),msg=document.getElementById("vzMsg");
+  function build(){
+    ev=[];const p=P[cur];
+    for(let n=1;n<=5;n++){ev.push({t:"row",n,line:0});for(const j of p.inner(n)){ev.push({t:"j",n,j,line:1});ev.push({t:"cell",n,j,v:p.val(n,j),line:2})}ev.push({t:"nl",n,line:3})}
+    k=0;renderCode(pre,p.code);stage.innerHTML="";nEl.textContent="–";jEl.textContent="–";msg.textContent="اضغطي «خطوة» للبدء";hlLine(-1);
+  }
+  function hlLine(l){pre.querySelectorAll(".ln").forEach(x=>x.classList.toggle("hl",+x.dataset.k===l))}
+  function step(){
+    if(k>=ev.length){stop();msg.textContent="✅ اكتمل النمط!";return}
+    const e=ev[k++];hlLine(e.line);nEl.textContent=e.n;
+    if(e.t==="row"){jEl.textContent="–";const r=document.createElement("div");r.className="row";stage.append(r);msg.textContent="🟦 صف جديد: num = "+e.n}
+    else if(e.t==="j"){jEl.textContent=e.j;msg.textContent="🟩 j = "+e.j}
+    else if(e.t==="cell"){const c=document.createElement("span");c.className="cell";c.textContent=e.v;stage.lastChild.append(c);msg.textContent='🖨️ نطبع '+e.v+' في نفس السطر'}
+    else {msg.textContent='⤵️ سطر جديد'}
+  }
+  function stop(){clearInterval(timer);timer=null;document.getElementById("vzPlay").textContent="▶ تشغيل تلقائي"}
+  document.getElementById("vzStep").onclick=()=>{stop();step()};
+  document.getElementById("vzPlay").onclick=e=>{if(timer){stop();return}if(k>=ev.length)build();e.target.textContent="⏸ إيقاف";timer=setInterval(step,550)};
+  document.getElementById("vzReset").onclick=()=>{stop();build()};
+  document.querySelectorAll("#vzSeg button").forEach(b=>b.onclick=()=>{stop();cur=b.dataset.p;document.querySelectorAll("#vzSeg button").forEach(x=>x.classList.toggle("on",x===b));build()});
+  build();
+})();
+
+/* ========== Trace table (تدريب 1) ========== */
+(function(){
+  const code="x=2\nc=5\nwhile c>0:\n    for i in range (7,12,2):\n        x=x+3\n        print(i,x)\n    c=c-3\n    print(x,c)";
+  const pre=document.getElementById("trCode");renderCode(pre,code);
+  // build steps by simulation
+  const S=[];let x=2,c=5;
+  S.push({l:0,add:{x:2},note:"x = 2"});S.push({l:1,set:{c:5},note:"c = 5"});
+  let first=true;
+  while(true){
+    const cond=c>0;S.push({l:2,note:"الشرط: "+c+" > 0 ← "+(cond?"صحيح ✓ ندخل الحلقة":"خطأ ✗ ينتهي البرنامج")});
+    if(!cond)break;
+    for(let i=7;i<12;i+=2){S.push({l:3,add:{i},note:"i = "+i});x+=3;S.push({l:4,set:{x},note:"x = x + 3 = "+x});S.push({l:5,set:{s:i+" "+x},out:i+" "+x,note:"طباعة i و x"})}
+    c-=3;S.push({l:6,add:{c},sep:true,note:"c = c − 3 = "+c});S.push({l:7,set:{s:x+" "+c},out:x+" "+c,note:"طباعة x و c"});
+  }
+  let k=0;const body=document.getElementById("trBody"),note=document.getElementById("trNote"),scr=document.getElementById("trScreen");
+  function render(){
+    const rows=[],outs=[];
+    for(let q=0;q<k;q++){const s=S[q];
+      if(s.add)rows.push(Object.assign({sep:!!s.sep},s.add));
+      if(s.set)Object.assign(rows[rows.length-1],s.set);
+      if(s.out)outs.push(s.out)}
+    body.innerHTML=rows.map((r,q)=>'<tr class="'+(r.sep?"sep ":"")+(q===rows.length-1?"new":"")+'"><td>'+(r.x??"")+'</td><td>'+(r.c??"")+'</td><td>'+(r.i??"")+'</td><td>'+(r.s??"")+'</td></tr>').join("")||'<tr><td colspan="4" style="color:var(--muted);font-family:inherit">اضغطي «التالي» للبدء</td></tr>';
+    scr.textContent=outs.join("\n");
+    const s=S[k-1];note.textContent=s?s.note:"";
+    pre.querySelectorAll(".ln").forEach(x=>x.classList.toggle("hl",s&&+x.dataset.k===s.l));
+    document.getElementById("trPrev").disabled=k===0;document.getElementById("trNext").disabled=k>=S.length;
+  }
+  document.getElementById("trNext").onclick=()=>{if(k<S.length)k++;render()};
+  document.getElementById("trPrev").onclick=()=>{if(k>0)k--;render()};
+  document.getElementById("trAll").onclick=()=>{k=S.length;render()};
+  document.getElementById("trReset").onclick=()=>{k=0;render()};
+  render();
+})();
+
+/* ========== Quiz تدريب 2 ========== */
+document.querySelectorAll("#q2 .opt").forEach(b=>b.onclick=()=>{
+  const ok=b.dataset.v==="32";
+  document.querySelectorAll("#q2 .opt").forEach(x=>x.classList.remove("ok","no"));
+  b.classList.add(ok?"ok":"no");
+  const m=document.getElementById("q2msg");
+  m.style.color=ok?"var(--ok)":"var(--bad)";
+  m.textContent=ok?"✓ صحيح! 4 × 8 = 32 سطرًا":"✗ حاولي مرة أخرى… 4 × 8 = ؟";
+});
+
+/* ========== Exit ticket ========== */
+(function(){
+  const done=new Map();
+  document.querySelectorAll("#exit .mcq").forEach((q,qi)=>{
+    const a=+q.dataset.a;
+    q.querySelectorAll(".choices button").forEach((b,bi)=>b.onclick=()=>{
+      if(done.has(qi))return;
+      done.set(qi,bi===a);b.classList.add(bi===a?"ok":"no");
+      if(bi!==a)q.querySelectorAll(".choices button")[a].classList.add("ok");
+      const sc=[...done.values()].filter(Boolean).length;
+      document.getElementById("exitScore").textContent=done.size===3?("نتيجتك: "+sc+" / 3 "+(sc===3?"🌟 ممتاز!":sc===2?"👍 جيد جدًا":"راجعي الخلاصة وحاولي مجددًا")):"";
+    });
+  });
+})();
+
+/* ========== Lab ========== */
+(function(){
+  const C=[
+    {t:"المستطيل",task:"اطبعي مستطيلًا من <span class='mono'>#</span>: ثلاثة صفوف، وفي كل صف خمسة.",exp:"# # # # #\n# # # # #\n# # # # #",
+     start:'for row in range(3):\n    for col in range(  ):\n        print("#", end=" ")\n    print()',
+     sol:'for row in range(3):\n    for col in range(5):\n        print("#", end=" ")\n    print()'},
+    {t:"مثلث النجوم",task:"اطبعي مثلثًا من النجوم <span class='mono'>*</span>: كل صف يزيد نجمة.",exp:"*\n* *\n* * *\n* * * *",
+     start:'for row in range(1, 5):\n    for col in range(   ):\n        print("*", end=" ")\n    print()',
+     sol:'for row in range(1, 5):\n    for col in range(row):\n        print("*", end=" ")\n    print()'},
+    {t:"المثلث المقلوب",task:"اطبعي هذا النمط: يبدأ كل صف من 1 ويقصر كلما نزلنا.",exp:"1 2 3 4 5\n1 2 3 4\n1 2 3\n1 2\n1",
+     start:'for num in range(5, 0, -1):\n    for j in range(1, num + 1):\n        print(   , end=" ")\n    print()',
+     sol:'for num in range(5, 0, -1):\n    for j in range(1, num + 1):\n        print(j, end=" ")\n    print()'},
+    {t:"مساحة حرّة ✏️",task:"اصنعي نمطك الخاص وشاركيه مع زميلاتك!",exp:null,sol:null,
+     start:'for i in range(1, 4):\n    for j in range(1, 4):\n        print(i * j, end=" ")\n    print()'}
+  ];
+  const solved=new Set(),total=C.filter(c=>c.exp).length;
+  const sel=document.getElementById("labSel"),el=document.getElementById("labRunner"),R=runners.get(el);
+  C.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(c.exp?"تحدٍّ "+(i+1)+": ":"")+c.t;sel.append(o)});
+  const drafts={};let cur=0;
+  el.addEventListener("checked",e=>{if(e.detail){solved.add(cur);document.getElementById("labScore").textContent="⭐ "+solved.size+" / "+total}});
+  sel.onchange=()=>load(+sel.value);
+  function load(i){
+    drafts[cur]=el.querySelector("textarea").value;cur=i;const c=C[i];
+    if(c.exp)el.dataset.expected=c.exp.split("\n").join("|");
+    R.setCode(drafts[i]??c.start);
+    el.querySelector(".btn.check").style.display=c.exp?"":"none";
+    document.getElementById("labTask").innerHTML="<b>"+c.t+"</b><p>"+c.task+(c.exp?"<br><span class='hint'>💡 أكملي الفراغ في الكود.</span>":"")+"</p>";
+    document.getElementById("labExp").textContent=c.exp||"(حرّ)";
+    const sb=document.getElementById("labSolBox");sb.style.display=c.sol?"":"none";sb.open=false;
+    if(c.sol)renderCode(document.getElementById("labSol"),c.sol);
+  }
+  cur=0;load(0);
+})();
+
+/* ========== Line-by-line explainers (simple) ========== */
+const ROLE={outer:"🟦 الحلقة الخارجية",inner:"🟩 الحلقة الداخلية",print:"🖨️ طباعة",nl:"⤵️ سطر جديد",cmt:"💬 تعليق",cond:"❓ شرط",brk:"⛔ إيقاف"};
+const M=t=>"<span class='mono'>"+t+"</span>";
+const EX={
+ ex1:{code:'for num in range(1,6):\n    for j in range(num):\n        print(num, end=" ")\n    print("")',
+  lines:[["outer","تتكرر 5 مرات: "+M("num = 1, 2, 3, 4, 5")+" ← <b>5 صفوف</b>."],
+         ["inner","تتكرر <b>num مرة</b> ← عدد الأرقام في الصف."],
+         ["print","تطبع <b>num</b> وتبقى في <b>نفس السطر</b>."],
+         ["nl","بعد انتهاء الصف ← <b>سطر جديد</b>."]]},
+ ex2:{code:'for num in range(1,6):\n    for j in range(1,num+1):\n        print(j, end=" ")\n    print("")',
+  lines:[["outer","مثل المثال الأول ← <b>5 صفوف</b>."],
+         ["inner",M("j")+" تعدّ من <b>1 إلى num</b>. (أضفنا "+M("+1")+" لأن الرقم الأخير لا يدخل)"],
+         ["print","تطبع <b>j</b> ← فيظهر "+M("1 2 3")+"."],
+         ["nl","<b>سطر جديد</b> بعد كل صف."]],
+  note:"🔁 الفرق الوحيد: نطبع "+M("j")+" بدل "+M("num")+"."},
+ exTry:{code:'for num in range(8,-1,-1):\n    for j in range(0, num):\n        print(num, end=" ")\n    print()',
+  lines:[["outer","تعدّ <b>تنازليًا</b>: "+M("8, 7, 6 … 0")+"."],
+         ["inner","تتكرر <b>num مرة</b>."],
+         ["print","تطبع <b>num</b> في نفس السطر."],
+         ["nl","<b>سطر جديد</b>."]],
+  note:"⚠️ آخر صف فارغ: لأن "+M("num = 0")+" فلا يُطبع شيء.",
+  out:"8 8 8 8 8 8 8 8\n7 7 7 7 7 7 7\n6 6 6 6 6 6\n5 5 5 5 5\n4 4 4 4\n3 3 3\n2 2\n1\n"},
+ exQ2:{code:'for i in range(4):\n    for j in range(8):\n        print(i, j)',
+  lines:[["outer","تتكرر <b>4 مرات</b>."],["inner","تتكرر <b>8 مرات</b> في كل مرة."],["print","بدون "+M("end")+" ← كل طباعة في <b>سطر جديد</b>."]],
+  note:"✅ 4 × 8 = <b>32</b> سطرًا ← الإجابة <b>E</b>."},
+ exMul:{code:'for i in range(1, 11):\n    for j in range(1, 11):\n        print(i * j, end="  ")\n    print()',
+  lines:[["outer","العدد "+M("i")+" من 1 إلى 10 ← <b>10 صفوف</b>."],["inner","نضربه في "+M("j")+" من 1 إلى 10."],["print","نطبع حاصل الضرب في نفس السطر."],["nl","<b>سطر جديد</b> بعد كل جدول."]]},
+ exBrk:{code:'for i in range(3):\n    for j in range(3):\n        if j == i:\n            break\n        print(i, j)',
+  lines:[["outer",M("i = 0, 1, 2")],["inner",M("j = 0, 1, 2")],["cond","هل "+M("j")+" تساوي "+M("i")+"؟"],["brk","نعم ← أوقفي <b>الحلقة الداخلية</b>."],["print","لا ← اطبعي "+M("i, j")+"."]],
+  note:"✅ الناتج: "+M("1 0")+" ثم "+M("2 0")+" ثم "+M("2 1")+"<br>يطبع الأزواج التي فيها "+M("j")+" <b>أصغر</b> من "+M("i")+".",
+  out:"1 0\n2 0\n2 1"},
+ ex5:{code:'for num in range(5, 0, -1):\n    for j in range(num, 0, -1):\n        print(j, end=" ")\n    print()',
+  lines:[["outer",M("num = 5, 4, 3, 2, 1")+" ← <b>5 صفوف</b>."],["inner",M("j")+" تنزل من <b>num</b> إلى 1."],["print","تطبع "+M("j")+" في نفس السطر."],["nl","<b>سطر جديد</b>."]]}
+};
+document.querySelectorAll(".explain").forEach(el=>{
+  const d=EX[el.dataset.ex];if(!d)return;
+  const code=d.code.split("\n");
+  let h="";
+  code.forEach((l,k)=>{const [r,t]=d.lines[k];
+    h+='<div class="xrow r-'+r+'"><div class="xcode">'+(hl(l)||" ")+'</div><div class="xtxt"><span class="rchip">'+ROLE[r]+'</span><div class="t">'+t+'</div></div></div>'});
+  h+='<div class="bar"><button class="btn run xn">السطر التالي ◀</button><button class="btn xa">كل الشرح</button>'+(el.dataset.norun?'':'<button class="btn check xr">▶ تشغيل</button>')+'</div>';
+  h+=(d.note?'<div class="box amber" style="margin-top:10px;font-size:16px">'+d.note+'</div>':'');
+  h+='<pre class="out" style="margin-top:10px;display:none"></pre>';
+  el.innerHTML=h;
+  const outEl=el.querySelector("pre.out");
+  if(el.dataset.norun&&d.out){outEl.textContent=d.out;outEl.style.display=""}
+  const rows=[...el.querySelectorAll(".xrow")];let n=0;
+  function show(k){rows.forEach((r,q)=>r.classList.toggle("cur",q===k));rows[k].classList.add("shown")}
+  rows.forEach((r,k)=>r.onclick=()=>{show(k);n=k+1});
+  el.querySelector(".xn").onclick=()=>{if(n>=rows.length)n=0;show(n++)};
+  el.querySelector(".xa").onclick=()=>{rows.forEach(r=>r.classList.add("shown"));rows.forEach(r=>r.classList.remove("cur"));n=rows.length};
+  const xr=el.querySelector(".xr");
+  if(xr)xr.onclick=()=>{const r=MiniPy.run(d.code);outEl.style.display="";outEl.textContent=r.out};
+});
+
+/* ========== range explorer ========== */
+(function(){
+  const pre=[["range(5)",0,5,1],["range(1,6)",1,6,1],["range(7,12,2)",7,12,2],["range(5,0,-1)",5,0,-1],["range(8,-1,-1)",8,-1,-1]];
+  const box=document.getElementById("rgPre");if(!box)return;
+  function show(p){
+    const [lbl,a,b,c]=p;const vals=[];for(let x=a;c>0?x<b:x>b;x+=c)vals.push(x);
+    document.getElementById("rgExpr").textContent=lbl;
+    const v=document.getElementById("rgVals");v.innerHTML="";
+    vals.forEach(x=>{const s=document.createElement("span");s.textContent=x;v.append(s)});
+    document.getElementById("rgMsg").textContent="تتكرر "+vals.length+" مرات";
+    [...box.children].forEach(x=>x.classList.toggle("on",x.textContent===lbl));
+  }
+  pre.forEach(p=>{const b=document.createElement("button");b.textContent=p[0];b.onclick=()=>show(p);box.append(b)});
+  show(pre[1]);
+})();
+
+/* ========== Slides navigation ========== */
+const slides=[...document.querySelectorAll(".slide")];
+const dots=document.getElementById("dots");let idx=0;
+slides.forEach((s,i)=>{const b=document.createElement("button");b.title=s.dataset.title;b.onclick=()=>go(i);dots.append(b)});
+function go(i,noHash){
+  idx=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle("on",k===idx));
+  [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===idx));
+  document.getElementById("prog").style.width=((idx+1)/slides.length*100)+"%";
+  document.getElementById("prevBtn").disabled=idx===0;
+  document.getElementById("nextBtn").disabled=idx===slides.length-1;
+  document.getElementById("main").scrollTop=0;
+  if(!noHash){try{history.replaceState(null,"","#slide-"+(idx+1))}catch(e){}}
+  // start loading Python quietly once the student reaches the examples
+}
+document.getElementById("prevBtn").onclick=()=>go(idx-1);
+document.getElementById("nextBtn").onclick=()=>go(idx+1);
+document.addEventListener("keydown",e=>{
+  if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==="ArrowLeft"||e.key==="PageDown")go(idx+1);
+  if(e.key==="ArrowRight"||e.key==="PageUp")go(idx-1);
+});
+document.getElementById("fsBtn").onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+function fromHash(){const m=location.hash.match(/^#slide-(\d+)$/);go(m?+m[1]-1:0,true)}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>

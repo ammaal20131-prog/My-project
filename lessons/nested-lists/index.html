@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القوائم المتداخلة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*
+VOICE: a calm, confident classroom presenter for 9th-grade girls in a Teams lesson.
+IDEA: the lesson deck behaves like a teacher's whiteboard projected on a screen: slides you can write on.
+PICTURE: each slide's own example (code, its output, the window it opens) is the picture.
+COLOUR and TYPE: navy ink #14213D, white paper, magenta #B42A55 for the point that matters, blue #2B6CA3 support; Cairo headings, Tajawal text, JetBrains Mono code.
+LAYOUT: one 1600x900 stage scaled to fit, toolbar docked at the bottom, pen layer over the stage.
+*/
+:root{color-scheme:light;--navy:#14213D;--paper:#F6F7FA;--card:#fff;--pink:#B42A55;--pinkS:#FBE7EE;--blue:#2B6CA3;--blueS:#E3EEF8;--ink:#3D4659;--muted:#5A6275;--line:#DCE1EA;--green:#2E7D4F;--greenS:#E2F2E7;--red:#C0392B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#E9EDF3;overflow:hidden;font-family:'Tajawal',Tahoma,Arial,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0 0 64px 0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;box-shadow:0 6px 30px #14213d1f;padding:64px 80px 56px;display:none;flex-direction:column;gap:26px;overflow:hidden;border-radius:6px}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.slide.dark{background:linear-gradient(135deg,#fff 55%,#FBE7EE);color:var(--ink);justify-content:center}
+.eb{font:700 22px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink);margin:0}
+.dark .eb{color:var(--pink)}
+h1{font:800 96px/1.1 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+h2{font:800 50px/1.2 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0;text-wrap:balance}
+h3{font:700 30px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+p{margin:0;font-size:27px;line-height:1.55}
+.lead{font-size:29px}
+.dark .lead{color:var(--ink);max-width:1200px}
+.small{font-size:22px;color:var(--muted)}
+ul,ol{margin:0;padding-inline-start:36px;font-size:26px;line-height:1.7}
+.m{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate}
+.row{display:flex;gap:28px}
+.col{flex:1;display:flex;flex-direction:column;gap:16px}
+.card{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:28px 32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px #14213d0d}
+.card.p{border-top:7px solid var(--pink)}.card.b{border-top:7px solid var(--blue)}
+.tag{font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink)}.card.b .tag{color:var(--blue)}
+.num{flex:none;width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.code{position:relative;font:22px/1.6 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#F3F5FA;border:2px solid #DCE1EA;color:var(--navy);border-radius:16px;padding:22px 28px;white-space:pre;margin:0}
+.code .k{color:#B42A55;font-weight:600}.code .s{color:#2E7D4F}
+.run{position:absolute;top:12px;right:12px;font:700 18px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;background:#2E7D4F;color:#fff;border:0;border-radius:10px;padding:6px 16px;cursor:pointer;direction:rtl}
+.run:hover{background:#38945e}
+.out{font:22px/1.55 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#DCEBF4;color:var(--navy);border-radius:16px;padding:16px 28px;white-space:pre;margin:0}
+.lbl{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--blue)}
+.note{background:var(--pinkS);border-radius:14px;padding:18px 26px;font-size:25px;color:#3D2230}
+.tip{background:var(--blueS);border-radius:14px;padding:18px 26px;font-size:25px}
+table{border-collapse:collapse;width:100%;font-size:24px;background:#fff;border-radius:14px;overflow:hidden}
+th{background:var(--pink);color:#fff;font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:12px 20px;text-align:right}
+td{padding:11px 20px;border-bottom:1px solid var(--line);text-align:right}
+td.m{text-align:left;color:var(--navy);font-size:21px}
+tr:nth-child(even) td{background:#F4F6FA}
+.f{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.f.v{opacity:1;transform:none;pointer-events:auto}
+.win{direction:ltr;border:2px solid #9AA3B2;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #0003}
+.win .bar{background:#EDEFF3;border-bottom:1px solid #9AA3B2;font:15px Tahoma,sans-serif;padding:5px 10px;display:flex;justify-content:space-between;color:var(--navy)}
+.pill{border-radius:24px;color:#fff;display:grid;place-items:center;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:26px}
+.arrow{font:800 52px 'Cairo';color:var(--pink);align-self:center}
+/* mind map */
+.mm{display:flex;align-items:center;gap:0;flex:1}
+.mm .core{flex:none;width:330px;background:var(--navy);color:#fff;border-radius:30px;padding:34px;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.mm svg{flex:none;width:90px;height:520px}
+.mm .br{flex:1;display:flex;flex-direction:column;gap:18px}
+.mm .b{background:var(--blueS);border:2px solid var(--blue);border-radius:16px;padding:14px 24px;font-size:25px}
+.mm .b b{color:var(--navy);font-family:'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+a{color:var(--blue);font-weight:700}
+.dark a{color:var(--pink)}
+/* quiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{display:flex;align-items:center;gap:20px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 26px;font-size:28px;color:var(--navy);cursor:pointer;text-align:right;font-family:inherit;transition:background .25s,border-color .25s}
+.opt:hover{border-color:var(--blue)}
+.opt .l{flex:none;width:54px;height:54px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.opt.ok{background:var(--greenS);border-color:var(--green)}.opt.ok .l{background:var(--green)}
+.opt.no{background:#FBEAEA;border-color:var(--red)}.opt.no .l{background:var(--red)}
+.opt.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.why{background:var(--greenS);border-radius:14px;padding:18px 26px;font-size:26px;color:#16351F}
+.qbar{display:flex;align-items:center;gap:20px;font-size:22px;color:var(--muted)}
+.qbtn{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:8px 20px;cursor:pointer}
+.qbtn:hover{background:var(--navy);color:#fff}
+.timer{font:800 30px 'Cairo';color:var(--pink);min-width:70px}
+/* pen layer */
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:5;touch-action:none}
+body.pen #ink{pointer-events:auto;cursor:crosshair}
+body.eraser #ink{cursor:cell}
+/* toolbar */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid #DCE1EA;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;direction:rtl;z-index:10;flex-wrap:nowrap;overflow-x:auto}
+#bar button,#bar select{height:44px;min-width:44px;border:0;border-radius:10px;background:#EEF1F6;color:var(--navy);font:700 17px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;cursor:pointer;padding:0 12px;flex:none}
+#bar button:hover{background:#DDE3EC}
+#bar button.nav{min-width:110px;font-size:19px}#bar button.nx{background:var(--navy);color:#fff}#bar button.nx:hover{background:#24345c}
+#bar button.act{background:var(--pink);color:#fff}
+#bar button:focus-visible,.opt:focus-visible,.qbtn:focus-visible,.run:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#bar .sep{width:1px;height:32px;background:#DCE1EA;flex:none}
+#bar .dot{width:30px;height:30px;min-width:30px;border-radius:50%;padding:0;border:3px solid transparent}
+#bar .dot.act{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset;background-clip:padding-box}
+#count{color:var(--navy);font:700 18px 'Cairo';min-width:84px;text-align:center;flex:none}
+#bar select{max-width:230px}
+
+:root{--yel:#F4B400;--teal:#14A38B;--vio:#7B61FF}
+.slide.bg0{background:radial-gradient(circle at 100% 0,#FFE3EC 0 170px,transparent 171px),radial-gradient(circle at 0 100%,#E2F7F1 0 210px,transparent 211px),#fff}
+.slide.bg1{background:radial-gradient(circle at 0 0,#FFF3C9 0 160px,transparent 161px),radial-gradient(circle at 100% 100%,#EAE6FF 0 220px,transparent 221px),#fff}
+.slide.bg2{background:radial-gradient(circle at 100% 100%,#DDF0FF 0 200px,transparent 201px),radial-gradient(circle at 0 0,#FFE3EC 0 150px,transparent 151px),#fff}
+.slide.dark{background:radial-gradient(circle at 8% 85%,#E2F7F1 0 260px,transparent 261px),radial-gradient(circle at 95% 8%,#FFF3C9 0 190px,transparent 191px),linear-gradient(135deg,#fff 50%,#FBE7EE)}
+h2{color:var(--navy)}
+.eb{display:inline-block;align-self:flex-start;background:#FFE3EC;border-radius:999px;padding:2px 18px}
+.dark .eb{background:#fff}
+.card:nth-child(4n+2).p,.card:nth-child(4n+2).b{border-top-color:var(--teal)}
+.card:nth-child(4n+3).p,.card:nth-child(4n+3).b{border-top-color:var(--vio)}
+.card:nth-child(4n+4).p,.card:nth-child(4n+4).b{border-top-color:var(--yel)}
+.card:nth-child(4n+2) .num{background:var(--teal)}.card:nth-child(4n+3) .num{background:var(--vio)}.card:nth-child(4n+4) .num{background:var(--yel);color:var(--navy)}
+.card{border-radius:24px}
+.f.v{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.92)}}
+#prog{position:absolute;top:0;right:0;height:8px;background:linear-gradient(90deg,var(--yel),var(--pink),var(--vio));border-radius:0 6px 0 6px;z-index:6;transition:width .4s}
+.buddy{position:absolute;left:16px;bottom:10px;z-index:4;display:flex;align-items:flex-end;gap:6px;direction:ltr;cursor:pointer}
+.buddy svg.ch{width:118px;height:130px;flex:none;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px #14213d33)}
+.buddy.jump svg.ch{animation:jump .6s ease 2}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes jump{40%{transform:translateY(-38px) rotate(-6deg)}}
+.bub{direction:rtl;max-width:470px;background:#fff;border:3px solid var(--vio);border-radius:22px 22px 22px 4px;padding:12px 20px;font:600 23px/1.45 'Tajawal',Tahoma,sans-serif;color:var(--navy);margin-bottom:84px;box-shadow:0 6px 18px #14213d22;transition:opacity .4s,transform .4s;transform-origin:0 100%}
+.bub b{color:var(--pink)}
+.bub.s{border-color:var(--teal)}
+.bub.off{opacity:0;transform:scale(.6);pointer-events:none}
+body.nobuddy .buddy{display:none}
+.cover-crew{position:absolute;left:60px;bottom:70px;display:flex;gap:10px;align-items:flex-end;direction:ltr}
+.cover-crew svg{width:210px;height:230px;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 12px #14213d33)}
+.cover-crew svg+svg{animation-delay:-1.3s;width:190px;height:215px}
+.conf{position:absolute;top:-20px;width:14px;height:20px;border-radius:3px;z-index:7;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(960px) rotate(540deg);opacity:.6}}
+.blink{animation:blink 4s infinite;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.buddy svg.ch,.cover-crew svg,.f.v,.blink,.buddy.jump svg.ch{animation:none}.conf{display:none}}
+
+.stp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;min-height:0}
+.lines{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:18px;padding:16px 10px;direction:ltr;text-align:left;font:21px/1.35 'JetBrains Mono',monospace;color:var(--navy);align-self:start}
+.ln{display:flex;gap:14px;padding:5px 12px;border-radius:10px;white-space:pre;opacity:.4;transition:opacity .3s,background .3s}
+.ln i{font-style:normal;color:#9AA3B2;min-width:24px;text-align:right}
+.ln.done{opacity:.85}.ln.on{opacity:1;background:#FFF3C9;box-shadow:inset 4px 0 0 var(--yel)}
+.lines.all .ln{opacity:1}
+.ln .k{color:#B42A55;font-weight:600}.ln .s{color:#2E7D4F}
+.sx{display:flex;flex-direction:column;gap:18px}
+.sx .cnt{font:700 21px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--vio)}
+.sx .say{background:#fff;border:3px solid var(--vio);border-radius:22px;padding:20px 26px;font-size:27px;line-height:1.55;min-height:150px;box-shadow:0 6px 18px #14213d14}
+.sx .say b{color:var(--pink)}
+.boards{display:flex;gap:22px;direction:rtl}
+.board{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center}
+.board p{font:700 19px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--muted)}
+.board.scr p{color:var(--blue)}
+.mini{position:relative;width:100%;aspect-ratio:4/3;border:3px dashed #C9CED8;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#9AA3B2;font-size:19px;background:#fff;transition:background .35s}
+.mini.w{border-style:solid;border-color:#9AA3B2}
+.mini .rq{position:absolute;left:7.5%;top:10%;width:15%;height:20%;background:#D0403A;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mini.r .rq{transform:none}
+.mini.st{background-color:#0B1026;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#cfe 1px,transparent 1.4px);background-size:38px 34px,57px 49px;background-position:0 0,19px 21px}
+.hint{font-size:20px;color:var(--muted)}
+
+.mini3{display:flex;flex-direction:column;gap:6px;align-items:center}
+.mini3 .win{width:100%;max-width:400px}
+.mini3.none{border:3px dashed #C9CED8;border-radius:12px;height:260px;display:grid;place-items:center;color:#9AA3B2;font-size:20px;width:100%}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips span{border-radius:12px;padding:10px 12px;color:#fff;font:600 18px 'JetBrains Mono',monospace;direction:ltr;text-align:center}
+.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.shapes .card{align-items:center;text-align:center;padding:22px 16px}
+.shapes svg{width:120px;height:80px}
+.shapes .m{font-size:17px;color:var(--navy)}
+.clickpad{cursor:crosshair}
+.pdot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FFC93C;box-shadow:0 0 0 3px #14213D55;color:#fff;font:700 16px 'JetBrains Mono',monospace;white-space:nowrap;text-indent:18px;line-height:14px;text-shadow:0 1px 2px #000}
+
+.tree{display:flex;flex-direction:column;align-items:center;gap:18px}
+.trow{display:flex;gap:30px;width:100%}
+.tcol{flex:1;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.tnode{background:var(--navy);color:#fff;border-radius:14px;padding:12px 20px;text-align:center;font:700 25px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.tnode.top{padding:14px 40px;font-size:28px}
+.tnode.sm{background:#5A6275;font-size:22px;padding:8px 14px}
+.leaves{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.leaves span{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-size:21px}
+.leaves .hot{border-color:var(--blue);background:var(--blueS)}
+.leaves .star{border:3px solid var(--pink);background:var(--pinkS);font-weight:700;color:var(--pink)}
+.syntax{direction:ltr;text-align:center;background:#FFF6D9;border-radius:16px;padding:22px;font:600 30px 'JetBrains Mono',monospace;color:var(--navy)}
+.syntax .kk{color:var(--pink)}.syntax .vv{color:var(--blue)}
+.dv{direction:ltr;background:#fff;border:3px solid var(--vio);border-radius:20px;padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative;margin-top:8px}
+.dname{position:absolute;top:-16px;left:18px;background:var(--vio);color:#fff;border-radius:10px;padding:1px 14px;font:700 18px 'JetBrains Mono',monospace}
+.kv{display:flex;align-items:center;gap:10px;font:500 20px 'JetBrains Mono',monospace;transition:background .3s}
+.kv .k{background:#FBE7EE;color:#8A1E40;border-radius:9px;padding:4px 12px}
+.kv .v{background:#E3EEF8;color:#14213D;border-radius:9px;padding:4px 12px}
+.kv .ar{color:#9AA3B2}
+.kv em{font:700 16px 'Tajawal',sans-serif;font-style:normal;border-radius:8px;padding:2px 10px;margin-inline-start:auto}
+.kv.new .k,.kv.new .v{background:#D9F2E2;box-shadow:0 0 0 2px var(--green)}.kv.new em{background:var(--green);color:#fff}
+.kv.chg .v{background:#FFF0B8;box-shadow:0 0 0 2px var(--yel)}.kv.chg em{background:var(--yel);color:var(--navy)}
+.kv.hl{background:#FFF6D9;border-radius:10px}
+.dv .empty{color:#9AA3B2;font:600 22px 'JetBrains Mono',monospace;padding:6px}
+.vars{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.vars span{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:10px;padding:4px 12px;font:18px 'JetBrains Mono',monospace;color:var(--navy)}
+.vars b{color:var(--vio)}
+.stp .sx{gap:14px}
+.stp .sx .say{min-height:110px;font-size:25px}
+.stepper[data-k=bank] .lines{font-size:16.5px}
+
+.labmenu{display:flex;flex-wrap:wrap;gap:14px;max-width:1300px}
+.labmenu span{background:#fff;border:3px solid var(--vio);border-radius:16px;padding:12px 22px;font:700 26px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:var(--navy)}
+.lab .opts{gap:16px}.lab .opt{padding:14px 22px;font-size:26px}
+.lab h2{font-size:42px}
+.vault{display:flex;gap:12px;direction:ltr;justify-content:center}
+.vault span{width:64px;height:72px;border:4px dashed #B9A3D0;border-radius:14px;display:grid;place-items:center;font:800 36px 'JetBrains Mono',monospace;color:#B9A3D0}
+.vault span.on{border:4px solid var(--navy);background:#F4D97A;color:var(--navy)}
+.stamp{font:900 44px 'Baloo Bhaijaan 2',sans-serif;color:#C0392B;border:5px solid #C0392B;border-radius:12px;padding:0 24px;transform:rotate(-6deg);direction:ltr}
+.trapintro{display:flex;gap:20px;align-items:center;background:#F1EAF8;border:3px dashed #6A4C9C;border-radius:20px;padding:10px 24px}
+.trapch{width:96px;height:120px;flex:none}
+.trapintro p{font-size:25px}
+.tfgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tf{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,background .3s}
+.tfq{font:700 25px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:var(--navy);display:flex;gap:12px;align-items:flex-start}
+.tfn{flex:none;width:40px;height:40px;border-radius:50%;background:#6A4C9C;color:#fff;display:grid;place-items:center;font-size:20px}
+.tfb{display:flex;gap:12px}
+.tfo{flex:1;border:0;border-radius:999px;padding:10px;font:800 22px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:#fff;background:#4E9A63;cursor:pointer;box-shadow:0 4px 0 #2E6B40}
+.tfo.trapb{background:#C9504A;box-shadow:0 4px 0 #8E2F2A}
+.tfx{display:none;font-size:21px;background:var(--greenS);border-radius:10px;padding:8px 14px}
+.tf.good{border-color:var(--green);background:#F3FBF5}.tf.good .tfx{display:block}
+.tf.good .tfo:not(.picked){opacity:.35}
+.tf.bad{border-color:var(--red);animation:shake .35s}
+.tfgrid.c3{grid-template-columns:1fr 1fr 1fr;gap:14px}
+.tfgrid.c3 .tf{padding:12px 14px}.tfgrid.c3 .tfq{font-size:22px}.tfgrid.c3 .tfo{font-size:18px;padding:8px 4px}.tfgrid.c3 .tfx{font-size:18px}
+.tfo.cg{background:#4E9A63;box-shadow:0 4px 0 #2E6B40}.tfo.cy{background:#D9A520;box-shadow:0 4px 0 #9C7410}.tfo.cr{background:#C9504A;box-shadow:0 4px 0 #8E2F2A}
+.legend{font-size:22px;background:#FFF6D6;border-radius:14px;padding:8px 18px;margin:0}
+.opgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.op{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.opx{font-size:21px;background:#EAF2FB;border-radius:10px;padding:8px 14px;margin:0}
+.shuf,.ord{display:flex;flex-direction:column;gap:10px}
+.shuf span{border:2px dashed #B9A3D0;border-radius:12px;padding:10px 16px;font-size:22px;background:#fff}
+.ord{padding-inline-start:40px;font-size:22px}.ord li{direction:rtl}.ord .m{background:var(--greenS);border-radius:10px;padding:4px 12px;font-size:21px}
+
+.lv{direction:ltr;background:#fff;border:3px solid var(--vio);border-radius:20px;padding:22px 16px 12px;position:relative;margin-top:8px}
+.cells{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.lc{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 20px 'JetBrains Mono',monospace}
+.lc>i,.inner i{font:700 14px 'JetBrains Mono',monospace;color:#6A4C9C;font-style:normal}
+.lc>span{background:#E3EEF8;border-radius:9px;padding:4px 10px;min-width:40px;text-align:center}
+.lc.in .inner{display:flex;gap:4px;border:2px dashed #E07AA0;border-radius:12px;padding:4px;background:#FDF2F6}
+.inner span{display:flex;flex-direction:column;align-items:center;background:#FBE7EE;border-radius:8px;padding:2px 8px;color:#8A1E40}
+.lc.hl>span,.lc.hl .inner{box-shadow:0 0 0 3px var(--yel);background:#FFF0B8}
+.inner span.hl{background:#FFE07A;box-shadow:0 0 0 3px #E0A800}
+.addr{margin:8px 0 0;font:700 20px 'JetBrains Mono',monospace;color:var(--pink)}
+.ixrow{display:flex;gap:12px;direction:ltr;justify-content:center}
+.ixrow span{display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 14px;font:20px 'JetBrains Mono',monospace}
+.ixrow i{font-style:normal;font-size:16px;color:var(--blue)}.ixrow i.neg{color:var(--pink)}
+.ixrow .hot{border-color:var(--blue);background:var(--blueS)}.ixrow .hot2{border-color:var(--pink);background:var(--pinkS)}
+.ixwrap{display:flex;flex-direction:column;gap:12px;align-items:center}
+.ixouter{display:flex;gap:26px;direction:ltr;background:#EAF4F1;border:3px solid #2E7A70;border-radius:22px;padding:14px 26px}
+.ixin{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ixin .o{margin:0;width:56px;height:56px;border-radius:14px;border:3px solid #2E7A70;display:grid;place-items:center;font:800 28px 'JetBrains Mono',monospace;color:#2E7A70;background:#fff}
+.ixin.on .o{background:#2E7A70;color:#fff}
+.ixin>div{display:flex;gap:6px;border:2px dashed #2E7A70;border-radius:14px;padding:6px}
+.ix{border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #B9CFC9;width:64px;height:72px;font:800 30px 'JetBrains Mono',monospace;color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ix i{font:700 15px 'JetBrains Mono',monospace;font-style:normal;color:var(--pink)}
+.ix.on{background:#FFE07A;box-shadow:0 0 0 3px #E0A800}
+.ixres{direction:ltr;font:600 30px 'JetBrains Mono',monospace;background:#FFF6D9;border-radius:14px;padding:8px 26px;margin:0}
+.ixres b{color:var(--pink)}
+.tfgrid.c2{grid-template-columns:1fr 1fr;gap:14px}.tfgrid.c2 .tf{padding:10px 16px}.tfgrid.c2 .tfq{font-size:22px}.tfgrid.c2 .tfo{font-size:19px;padding:7px}
+@media (prefers-reduced-motion:reduce){.slide.on,.opt.no{animation:none}.f{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="snake" viewBox="0 0 120 130">
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#2FA866" stroke-width="28" stroke-linecap="round"/>
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#7BD89F" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 13"/>
+<ellipse cx="56" cy="34" rx="33" ry="28" fill="#2FA866"/>
+<ellipse cx="56" cy="40" rx="24" ry="15" fill="#7BD89F"/>
+<g class="blink"><circle cx="44" cy="28" r="10" fill="#fff"/><circle cx="68" cy="28" r="10" fill="#fff"/><circle cx="46" cy="29" r="5" fill="#14213D"/><circle cx="70" cy="29" r="5" fill="#14213D"/><circle cx="48" cy="26" r="1.8" fill="#fff"/><circle cx="72" cy="26" r="1.8" fill="#fff"/></g>
+<ellipse cx="34" cy="42" rx="6" ry="4" fill="#FF9DB8"/><ellipse cx="79" cy="42" rx="6" ry="4" fill="#FF9DB8"/>
+<path d="M49 45 Q57 52 65 45" fill="none" stroke="#14213D" stroke-width="3" stroke-linecap="round"/>
+<path d="M57 50 L57 58 M57 58 L53 62 M57 58 L61 62" stroke="#E0245E" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M28 10 L40 16 L28 24 Z M52 10 L40 16 L52 24 Z" fill="#FF5C8A"/><circle cx="40" cy="16" r="4" fill="#E0245E"/>
+</symbol>
+<symbol id="robot" viewBox="0 0 120 140">
+<line x1="60" y1="8" x2="60" y2="24" stroke="#5A4BD1" stroke-width="4"/><circle cx="60" cy="8" r="7" fill="#F4B400"/>
+<rect x="16" y="22" width="88" height="64" rx="20" fill="#7B61FF"/>
+<rect x="27" y="33" width="66" height="42" rx="12" fill="#14213D"/>
+<g class="blink"><rect x="38" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/><rect x="70" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/></g>
+<path d="M48 63 Q60 71 72 63" fill="none" stroke="#6EE7F9" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="12" cy="54" r="7" fill="#5A4BD1"/><circle cx="108" cy="54" r="7" fill="#5A4BD1"/>
+<rect x="34" y="90" width="52" height="40" rx="14" fill="#5B8DEF"/>
+<path d="M60 117 C50 108 52 100 60 105 C68 100 70 108 60 117 Z" fill="#FF5C8A"/>
+<rect x="20" y="96" width="12" height="26" rx="6" fill="#7B61FF"/><rect x="88" y="96" width="12" height="26" rx="6" fill="#7B61FF"/>
+</symbol><symbol id="trap" viewBox="0 0 120 150"><rect x="32" y="4" width="56" height="32" rx="4" fill="#2E2340"/><rect x="18" y="33" width="84" height="9" rx="4" fill="#2E2340"/><rect x="32" y="25" width="56" height="7" fill="#E0245E"/><circle cx="60" cy="74" r="32" fill="#8FD3A6"/><circle cx="47" cy="70" r="5" fill="#14213D"/><circle cx="74" cy="70" r="9" fill="#fff" stroke="#C9A227" stroke-width="3"/><circle cx="74" cy="70" r="4" fill="#14213D"/><path d="M83 72 Q90 90 84 104" stroke="#C9A227" stroke-width="2" fill="none"/><path d="M44 86 Q52 80 60 86 Q68 80 76 86" stroke="#14213D" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 94 Q60 102 72 94" stroke="#14213D" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 150 L36 110 L84 110 L92 150 Z" fill="#6A4C9C"/><path d="M52 110 L60 126 L68 110 Z" fill="#fff"/><circle cx="60" cy="122" r="3" fill="#E0245E"/></symbol></defs></svg>
+<div id="wrap"><div id="stage">
+
+<section class="slide dark" data-t="الغلاف">
+<p class="eb">المهارات الرقمية · الصف الثالث المتوسط</p>
+<h1>القوائم المتداخلة</h1>
+<p class="lead">الدرس الخامس: قائمة <b>داخل</b> قائمة في بايثون (Nested lists)</p>
+<div class="cover-crew" aria-hidden="true"><svg><use href="#snake"/></svg><svg><use href="#robot"/></svg></div>
+<p class="lead" style="color:var(--blue);font-weight:700">معنا اليوم: <b style="color:#2FA866">بايثونة</b> و<b style="color:var(--vio)">زِر</b> ليساعدانا في الشرح!</p>
+<p class="small">التنقل: زر «التالي» أو المسافة أو السهم الأيمن، و«السابق» بالسهم الأيسر · القلم: زر «قلم» أو حرف P</p>
+</section>
+
+<section class="slide" data-t="خريطة الدرس">
+<p class="eb">خريطة الدرس</p>
+<h2>ماذا سنتعلم اليوم؟</h2>
+<div class="mm">
+<div class="core">القوائم المتداخلة</div>
+<svg viewBox="0 0 90 520" aria-hidden="true"><g fill="none" stroke="#2B6CA3" stroke-width="2.5"><path d="M90 260 C45 260 45 40 0 40"/><path d="M90 260 C45 260 45 150 0 150"/><path d="M90 260 L0 260"/><path d="M90 260 C45 260 45 370 0 370"/><path d="M90 260 C45 260 45 480 0 480"/></g></svg>
+<div class="br">
+<div class="b f"><b>تذكير بالقائمة</b> · أنواع مختلفة، تتغير، والفهرس يبدأ من 0</div>
+<div class="b f"><b>ما القائمة المتداخلة؟</b> · قائمة عنصرها قائمة (2D array)</div>
+<div class="b f"><b>الطول والفهرس السالب</b> · len() و list[-1]</div>
+<div class="b f"><b>فهرسة القوائم المتداخلة</b> · رقمان: list[i][j]</div>
+<div class="b f"><b>التكرارات المتداخلة</b> · for داخل for لطباعة كل العناصر</div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-t="تذكير بالقائمة">
+<p class="eb">١ · تذكير سريع</p>
+<h2>القائمة (List)</h2>
+<p class="lead">من <b>هياكل البيانات</b> في بايثون لحفظ البيانات، وتُكتب بين أقواس مربعة <span class="m">[ ]</span>.</p>
+<div class="row">
+<div class="card b f"><span class="num">١</span><h3>أنواع مختلفة</h3><p>لا تحتاج عناصرها أن تكون من نفس النوع: أعداد ونصوص معًا.</p></div>
+<div class="card b f"><span class="num">٢</span><h3>قابلة للتغيير</h3><p>نغيّر عناصرها، ونضيف ونحذف أثناء تنفيذ البرنامج، فيتغير حجمها.</p></div>
+<div class="card p f"><span class="num">0</span><h3>الفهرس يبدأ من 0</h3><p>أول عنصر فهرسه <b>0</b> وليس 1.</p></div>
+</div>
+</section>
+
+<section class="slide" data-t="ما القائمة المتداخلة؟">
+<p class="eb">٢ · القوائم المتداخلة (Nested lists)</p>
+<h2>قائمة… داخلها قائمة!</h2>
+<p class="lead">يمكن للقائمة أن تحتوي على <b>قائمة أخرى كأحد عناصرها</b>، وهذا ما يسمى <b style="color:var(--pink)">القوائم المتداخلة</b>. مثل التكرار داخل تكرار تعلمناه سابقًا.</p>
+<div class="syntax">list = [ 3 , <b class="kk">["a", "b", "c"]</b> , 7.5 , -2 , "orange" ]</div>
+<div class="row">
+<div class="card p f"><span class="num">🎒</span><h3>مثل الحقيبة!</h3><p>حقيبة فيها كتاب وقلم و<b>مقلمة</b>، والمقلمة نفسها فيها أقلام. المقلمة = قائمة داخلية.</p></div>
+<div class="card b f"><span class="num">2D</span><h3>مصفوفة ثنائية الأبعاد</h3><p>يُنشئ بايثون مصفوفة ثنائية الأبعاد <b>(2D array)</b> باستخدام القوائم المتداخلة.</p></div>
+</div>
+</section>
+
+<section class="slide stepper" data-t="طباعة عناصر القائمة" data-k="basic">
+<p class="eb">٢ · مثال الكتاب ص١٩٥</p>
+<h2>نطبع القائمة وكل عنصر فيها</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="جدول الفهارس">
+<p class="eb">٢ · كل عنصر وفهرسه</p>
+<h2>القائمة الداخلية = عنصر واحد</h2>
+<table style="font-size:26px;max-width:1000px;margin:0 auto"><tr><th>الفهرس</th><th>عنصر القائمة</th><th>القيمة</th></tr>
+<tr><td>0</td><td class="m">list[0]</td><td class="m">3</td></tr>
+<tr style="background:#FBE7EE"><td>1</td><td class="m">list[1]</td><td class="m">['a','b','c']</td></tr>
+<tr><td>2</td><td class="m">list[2]</td><td class="m">7.5</td></tr>
+<tr><td>3</td><td class="m">list[3]</td><td class="m">-2</td></tr>
+<tr><td>4</td><td class="m">list[4]</td><td class="m">orange</td></tr></table>
+<p class="tip f">القائمة الداخلية <span class="m">['a','b','c']</span> تُعامل مثل بقية العناصر، فتأخذ <b>فهرسًا واحدًا</b> هو 1.</p>
+</section>
+
+<section class="slide" data-t="طول القائمة">
+<p class="eb">٣ · طول القائمة len()</p>
+<h2>كم عنصرًا في القائمة؟</h2>
+<pre class="code" style="font-size:24px">list=[3,[<span class="s">"a"</span>,<span class="s">"b"</span>,<span class="s">"c"</span>],7.5,-2,<span class="s">"orange"</span>]
+l=len(list)
+print(<span class="s">"the length of the list is:"</span>,l)</pre>
+<p class="lead f">🤔 هل الطول 5 أم 7؟</p>
+<pre class="out f">the length of the list is: 5</pre>
+<p class="tip f"><b>len()</b> تعطي عدد العناصر. القائمة الداخلية تُحسب <b>عنصرًا واحدًا</b>، فيبقى طول القائمة ثابتًا: <b>5</b>.</p>
+</section>
+
+<section class="slide" data-t="جرّبي بنفسك: الفهرس السالب">
+<p class="eb">٣ · جرّبي بنفسك ص١٩٦</p>
+<h2>ماذا تلاحظين؟</h2>
+<pre class="code" style="font-size:24px">thisList= [<span class="s">"a"</span>, <span class="s">"b"</span>, [<span class="s">"c"</span>, <span class="s">"d"</span>], <span class="s">"e"</span>, <span class="s">"f"</span>]
+print(thisList[3])
+print(thisList[-3])</pre>
+<div class="ixrow f"><span><i>0</i><i class="neg">-5</i><b>"a"</b></span><span><i>1</i><i class="neg">-4</i><b>"b"</b></span><span class="hot2"><i>2</i><i class="neg">-3</i><b>["c","d"]</b></span><span class="hot"><i>3</i><i class="neg">-2</i><b>"e"</b></span><span><i>4</i><i class="neg">-1</i><b>"f"</b></span></div>
+<pre class="out f">e
+['c', 'd']</pre>
+<p class="tip f"><b>الفهرس السالب</b> يعدّ من النهاية: <span class="m">-1</span> آخر عنصر، و<span class="m">-3</span> هنا هو القائمة الداخلية.</p>
+</section>
+
+<section class="slide" data-t="فهرسة القوائم المتداخلة">
+<p class="eb">٤ · فهرسة القوائم المتداخلة</p>
+<h2>للوصول لعنصر داخلي نحتاج <b style="color:var(--pink)">رقمين</b></h2>
+<div class="syntax">list [ <b class="kk">فهرس القائمة الخارجية</b> ] [ <b class="vv">فهرس القائمة الداخلية</b> ]</div>
+<div class="ixwrap">
+<p class="lbl" style="text-align:center">اضغطي أي عنصر لتعرفي <b>عنوانه</b> 👇</p>
+<div class="ixouter">
+<div class="ixin"><p class="o">0</p><div><button class="ix" data-a="list[0][0]" data-v="1">1<i>0</i></button><button class="ix" data-a="list[0][1]" data-v="2">2<i>1</i></button></div></div>
+<div class="ixin"><p class="o">1</p><div><button class="ix" data-a="list[1][0]" data-v="3">3<i>0</i></button><button class="ix" data-a="list[1][1]" data-v="4">4<i>1</i></button></div></div>
+<div class="ixin"><p class="o">2</p><div><button class="ix" data-a="list[2][0]" data-v="5">5<i>0</i></button><button class="ix" data-a="list[2][1]" data-v="6">6<i>1</i></button><button class="ix" data-a="list[2][2]" data-v="7">7<i>2</i></button></div></div>
+</div>
+<p class="ixres">list = [ [1,2] , [3,4] , [5,6,7] ]</p>
+</div>
+<p class="tip f">الرقم الأول: أي قائمة داخلية؟ · الرقم الثاني: أي عنصر داخلها؟</p>
+</section>
+
+<section class="slide stepper" data-t="مثال الفهرسة" data-k="idx">
+<p class="eb">٤ · مثال الكتاب ص١٩٧</p>
+<h2>نطبع القوائم الداخلية وعناصرها</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="التكرارات المتداخلة" data-k="loop">
+<p class="eb">٥ · التكرارات المتداخلة ص١٩٨</p>
+<h2>نفس النتيجة… بتكرار داخل تكرار</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="جرّبي بنفسك: التكرار">
+<p class="eb">٥ · جرّبي بنفسك ص١٩٨</p>
+<h2>اكتبي النتيجة التي تظهر على الشاشة</h2>
+<div class="row" style="align-items:flex-start">
+<div class="col"><pre class="code" style="font-size:24px">ThisList = [[1, 2, 3],[4, 5, 6],[7, 8, 9]]
+<span class="k">for</span> list <span class="k">in</span> ThisList:
+    <span class="k">for</span> number <span class="k">in</span> list:
+        print(number)</pre>
+<p class="tip f">التكرار الخارجي يمر على <b>القوائم الثلاث</b>، والداخلي يمر على <b>أرقام كل قائمة</b>، فتُطبع ٩ أرقام كل رقم في سطر.</p></div>
+<pre class="out f" style="flex:0 0 220px;font-size:24px">1
+2
+3
+4
+5
+6
+7
+8
+9</pre>
+</div>
+</section>
+
+<section class="slide" data-t="صحيحة أم خطأ؟">
+<p class="eb">✅ تدريب ٢ ص٢٠٠</p>
+<h2>حددي الجملة الصحيحة والجملة الخطأ</h2>
+<div class="tfgrid c2"><div class="tf" data-a="t"><p class="tfq"><span class="tfn">١</span><span>يُنشئ بايثون مصفوفة ثنائية الأبعاد (2D array) باستخدام القوائم المتداخلة.</span></p><div class="tfb"><button class="tfo" data-v="t">✓ صحيحة</button><button class="tfo trapb" data-v="f">✗ خطأ</button></div><p class="tfx">صحيحة ✔</p></div><div class="tf" data-a="t"><p class="tfq"><span class="tfn">٢</span><span>يبدأ الترقيم في القائمة من الصفر.</span></p><div class="tfb"><button class="tfo" data-v="t">✓ صحيحة</button><button class="tfo trapb" data-v="f">✗ خطأ</button></div><p class="tfx">صحيحة ✔ أول عنصر فهرسه 0.</p></div><div class="tf" data-a="f"><p class="tfq"><span class="tfn">٣</span><span>تتم فهرسة كل عنصر في القائمة المتداخلة بفهرس واحد.</span></p><div class="tfb"><button class="tfo" data-v="t">✓ صحيحة</button><button class="tfo trapb" data-v="f">✗ خطأ</button></div><p class="tfx">خطأ ✘ العنصر الداخلي يحتاج <b>فهرسين</b>: list[i][j].</p></div><div class="tf" data-a="t"><p class="tfq"><span class="tfn">٤</span><span>يمكن أن تكون عناصر القائمة المتداخلة من أنواع بيانات مختلفة، مثل الأعداد الصحيحة، والسلاسل، وحتى القوائم الأخرى.</span></p><div class="tfb"><button class="tfo" data-v="t">✓ صحيحة</button><button class="tfo trapb" data-v="f">✗ خطأ</button></div><p class="tfx">صحيحة ✔</p></div><div class="tf" data-a="t"><p class="tfq"><span class="tfn">٥</span><span>لطباعة جميع عناصر القائمة المتداخلة، تحتاج إلى استخدام التكرارات المتداخلة.</span></p><div class="tfb"><button class="tfo" data-v="t">✓ صحيحة</button><button class="tfo trapb" data-v="f">✗ خطأ</button></div><p class="tfx">صحيحة ✔ for داخل for.</p></div></div>
+</section>
+
+<section class="slide stepper" data-t="تحدي العوائل" data-k="fam">
+<p class="eb">💻 تدريب ٣ ص٢٠٠ · بيانات العوائل</p>
+<h2>اسم الأب، وعدد الذكور، وعدد الإناث</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide dark" data-t="أسئلة الدرس">
+<p class="eb">تقويم الدرس · تدريب ١</p>
+<h1>ما الذي ستتم طباعته؟</h1>
+<p class="lead">اكتبي حرف إجابتك في دردشة تيمز، ثم نضغط على الإجابات معًا لنعرف الصحيحة.</p>
+</section>
+
+<div id="qhere"></div>
+
+<div id="prog"></div>
+<div class="buddy" id="buddy" title="اضغطي لإظهار الكلام أو إخفائه"><svg class="ch" id="chsvg"><use id="chuse" href="#snake"/></svg><div class="bub" id="bub"></div></div>
+<canvas id="ink" width="1600" height="900"></canvas>
+</div></div>
+
+<nav id="bar" aria-label="أدوات العرض">
+<button id="prev" title="السابق (السهم الأيسر)" class="nav">→ السابق</button>
+<span id="count">1 / 1</span>
+<button id="next" title="التالي (السهم الأيمن أو المسافة)" class="nav nx">التالي ←</button>
+<select id="jump" aria-label="الانتقال إلى شريحة"></select>
+<span class="sep"></span>
+<button id="pen" title="القلم (P)">قلم</button>
+<button id="hl" title="قلم التظليل (H)">تظليل</button>
+<button class="dot act" data-c="#E0245E" style="background:#E0245E" aria-label="أحمر"></button>
+<button class="dot" data-c="#1F6FEB" style="background:#1F6FEB" aria-label="أزرق"></button>
+<button class="dot" data-c="#2E7D4F" style="background:#2E7D4F" aria-label="أخضر"></button>
+<button class="dot" data-c="#14213D" style="background:#14213D" aria-label="كحلي"></button>
+<button id="er" title="الممحاة (E)">ممحاة</button>
+<button id="undo" title="تراجع (Z)">تراجع</button>
+<button id="clr" title="مسح الشريحة (C)">مسح</button>
+<span class="sep"></span>
+<button id="crew" title="إظهار أو إخفاء الشخصيات">الشخصيات</button>
+<button id="fs" title="ملء الشاشة (F)">⛶</button>
+</nav>
+
+<script>
+{
+const Q=[
+['t1','<span class="m">list=[3,4,["a","b"]]</span><br><span class="m">print(list[2][1])</span>',['3','4','a','b'],3,'list[2] هي ["a","b"]، وعنصرها [1] هو b.'],
+['t2','<span class="m">list=[1,"a",[0,"b"]]</span><br><span class="m">print(list[1])</span>',['1','a','0','b'],1,'فهرس واحد فقط: العنصر الثاني هو a.'],
+['t3','<span class="m">list=[3,["c","d"],["a","b"]]</span><br><span class="m">print(list[1][1])</span>',['a','d','3','c'],1,'list[1] هي ["c","d"]، وعنصرها [1] هو d.'],
+['t4','<span class="m">list=[[7,"a"],4,["c","b"]]</span><br><span class="m">print(list[0][1])</span>',['7','a','c','b'],1,'list[0] هي [7,"a"]، وعنصرها [1] هو a.'],
+'HW',
+['h1','ما ناتج <span class="m">len([3,["a","b"],7])</span>؟',['4','3','2','5'],1,'القائمة الداخلية عنصر واحد: 3 عناصر.'],
+['h2','في <span class="m">list=[[1,2],[3,4],[5,6,7]]</span> ما ناتج <span class="m">list[2][2]</span>؟',['6','5','7','[5,6,7]'],2,'القائمة الثالثة [5,6,7]، وعنصرها الثالث 7.'],
+['h3','كيف نصل إلى العنصر 4 في <span class="m">list=[[1,2],[3,4],[5,6,7]]</span>؟',['<span class="m">list[4]</span>','<span class="m">list[1][1]</span>','<span class="m">list[2][1]</span>','<span class="m">list[1][0]</span>'],1,'4 في القائمة الثانية (1) وهو العنصر الثاني (1).'],
+['h4','ما ناتج <span class="m">print(["x","y","z"][-1])</span>؟',['x','y','z','-1'],2,'الفهرس -1 هو آخر عنصر.'],
+['h5','كم رقمًا يُطبع في تمرين <span class="m">ThisList=[[1,2,3],[4,5,6],[7,8,9]]</span> بالتكرارين؟',['3','6','9','1'],2,'3 قوائم × 3 أرقام = 9.'],
+['h6','القائمة المتداخلة هي:',['قائمة لا تتغير','قائمة تحتوي على قائمة أخرى كأحد عناصرها','قاموس داخل قائمة فقط','قائمة أرقام فقط'],1,'Nested list: قائمة داخل قائمة.']];
+const L=['أ','ب','ج','د'],ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const cls=Q.slice(0,Q.indexOf('HW')),hw=Q.slice(Q.indexOf('HW')+1);
+const qs=(arr,tag,ask)=>arr.map((q,i)=>`<section class="slide quiz" data-t="${tag} ${i+1}" data-ans="${q[3]}">
+<p class="eb">${tag==='سؤال'?'':'واجب منزلي · '}سؤال ${ar(i+1)} من ${ar(arr.length)}</p>
+<h2>${q[1]}</h2>
+<div class="opts">${q[2].map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${L[j]}</span><span>${o}</span></button>`).join('')}</div>
+<p class="why f">الإجابة الصحيحة: (${L[q[3]]}) — ${q[4]}</p>
+<div class="qbar"><button class="qbtn reveal">اكشفي الإجابة</button>${tag==='سؤال'?'<button class="qbtn tm">مؤقت ٣٠ ثانية</button><span class="timer"></span>':''}<span>${ask}</span></div>
+</section>`).join('');
+const hwIntro=`<section class="slide dark" data-t="واجب منزلي"><p class="eb">انتهت الحصة · شكرًا لكُنّ</p><h1>واجب منزلي</h1><p class="lead">٦ أسئلة للمراجعة في المنزل: اضغطي على الإجابة التي تختارينها لتعرفي إن كانت صحيحة.</p><p class="lead">وجرّبي بنفسك: أنشئي قائمة متداخلة فيها اسم كل صديقة ومادتها المفضلة، واطبعيها بالتكرارات المتداخلة.</p></section>`;
+document.getElementById('qhere').outerHTML=qs(cls,'سؤال','اكتبي حرف إجابتك في دردشة تيمز، ثم اضغطي على الإجابة.')+hwIntro+qs(hw,'واجب','اختاري إجابتك بالضغط عليها.');
+
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.slide')],cv=document.getElementById('ink'),cx=cv.getContext('2d');
+let cur=0;
+// add run buttons to code blocks whose next sibling output is a fragment
+for(const c of document.querySelectorAll('.code')){const o=c.nextElementSibling;if(o&&o.classList.contains('out')){const b=document.createElement('button');b.className='run';b.textContent='▶ تشغيل';b.onclick=()=>{showFrag(o);fill(o)};c.appendChild(b)}}
+const pad=n=>String(n).padStart(2,'0');
+function fill(o){const d=new Date(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ if(o.dataset.live==='time')o.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())} ${days[d.getDay()]} ${d.getHours()<12?'AM':'PM'}`;
+ if(o.dataset.live==='date')o.textContent=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function showFrag(el){el.classList.add('v');if(el.dataset.live)fill(el)}
+const frags=s=>[...s.querySelectorAll('.f')];
+// jump list
+const jump=document.getElementById('jump');jump.innerHTML=S.map((s,i)=>`<option value="${i}">${i+1}. ${s.dataset.t}</option>`).join('');
+// drawings per slide
+const ink=S.map(()=>[]);
+function redraw(){cx.clearRect(0,0,1600,900);for(const st of ink[cur]){cx.globalAlpha=st.h?0.35:1;cx.strokeStyle=st.c;cx.lineWidth=st.w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();st.p.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(st.p.length===1)cx.lineTo(st.p[0][0]+.1,st.p[0][1]);cx.stroke()}cx.globalAlpha=1}
+function go(i,back){i=Math.max(0,Math.min(S.length-1,i));S[cur].querySelectorAll('video').forEach(v=>v.pause());S[cur].classList.remove('on');cur=i;const s=S[cur];s.classList.add('on');
+ if(back&&!s.classList.contains('quiz'))frags(s).forEach(showFrag);if(s.classList.contains('stepper')&&typeof STEP!=='undefined'){s.dataset.step=back?STEP[s.dataset.k].steps.length:(s.dataset.step||0);renderStep(s)}
+ document.getElementById('count').textContent=`${cur+1} / ${S.length}`;jump.value=cur;redraw();
+ onSlide();try{history.replaceState(null,'','#s'+(cur+1))}catch(e){} try{localStorage.setItem('libdeck',cur)}catch(e){}}
+function next(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n<STEP[s.dataset.k].steps.length){s.dataset.step=n+1;renderStep(s);return}}if(s.classList.contains('quiz')&&!s.dataset.done){reveal(s);return}const f=frags(s).find(e=>!e.classList.contains('v'));if(f){showFrag(f);return}go(cur+1)}
+function prev(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n>0){s.dataset.step=n-1;renderStep(s);return}}go(cur-1,true)}
+// quiz
+function reveal(s){s.dataset.done=1;s.querySelector(`.opt[data-j="${s.dataset.ans}"]`).classList.add('ok');showFrag(s.querySelector('.why'));stopT(s)}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o&&!document.body.classList.contains('pen')){const s=o.closest('.slide');if(+o.dataset.j===+s.dataset.ans){if(!s.dataset.done)cheer();reveal(s)}else{o.classList.remove('no');void o.offsetWidth;o.classList.add('no');oops()}}
+ const r=e.target.closest('.reveal');if(r)reveal(r.closest('.slide'));
+ const t=e.target.closest('.tm');if(t)startT(t.closest('.slide'))});
+const timers=new Map();
+function startT(s){stopT(s);let n=30;const el=s.querySelector('.timer');el.textContent=ar(n);timers.set(s,setInterval(()=>{n--;el.textContent=n>0?ar(n):'انتهى!';if(n<=0)stopT(s)},1000))}
+function stopT(s){clearInterval(timers.get(s));timers.delete(s)}
+// pen
+let mode=null,color='#E0245E',stroke=null;
+const body=document.body,btn=id=>document.getElementById(id);
+function setMode(m){mode=mode===m?null:m;body.classList.toggle('pen',!!mode);body.classList.toggle('eraser',mode==='er');for(const k of['pen','hl','er'])btn(k).classList.toggle('act',mode===k)}
+btn('pen').onclick=()=>setMode('pen');btn('hl').onclick=()=>setMode('hl');btn('er').onclick=()=>setMode('er');
+btn('clr').onclick=()=>{ink[cur]=[];redraw()};btn('undo').onclick=()=>{ink[cur].pop();redraw()};
+for(const d of document.querySelectorAll('.dot'))d.onclick=()=>{color=d.dataset.c;document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('act',x===d));if(!mode||mode==='er')setMode('pen')};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height]};
+function eraseAt(p){const before=ink[cur].length;ink[cur]=ink[cur].filter(st=>!st.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<22));if(ink[cur].length!==before)redraw()}
+cv.addEventListener('pointerdown',e=>{if(!mode)return;cv.setPointerCapture(e.pointerId);const p=pt(e);if(mode==='er'){eraseAt(p);stroke='er';return}
+ stroke={c:color,w:mode==='hl'?26:5,h:mode==='hl',p:[p]};ink[cur].push(stroke);redraw()});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const p=pt(e);if(stroke==='er'){eraseAt(p);return}stroke.p.push(p);redraw()});
+const end=()=>{stroke=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+// nav
+btn('next').onclick=next;btn('prev').onclick=prev;jump.onchange=()=>{go(+jump.value);jump.blur()};
+btn('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+stage.addEventListener('click',e=>{if(mode||e.target.closest('button,a,select,video,.clickpad'))return;if(!S[cur].classList.contains('quiz'))next()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='VIDEO')return;const k=e.key;
+ if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='p'||k==='P'||k==='ح')setMode('pen');else if(k==='h'||k==='H'||k==='ا')setMode('hl');else if(k==='e'||k==='E'||k==='ث')setMode('er');
+ else if(k==='c'||k==='C'||k==='ؤ'){ink[cur]=[];redraw()}else if(k==='z'||k==='Z'||k==='ئ'){ink[cur].pop();redraw()}
+ else if(k==='f'||k==='F'||k==='ب')btn('fs').click();else if(k==='Escape'&&mode)setMode(mode)});
+
+const SAY={'الغلاف':['s','أهلًا يا بنات! اليوم نضع <b>قائمة داخل قائمة</b>!'],
+'خريطة الدرس':['r','خمس محطات، ومع كل محطة <b>مثال وتجربة</b>!'],
+'تذكير بالقائمة':['s','تذكّرن: العدّ في القائمة يبدأ من <b>صفر</b>!'],
+'ما القائمة المتداخلة؟':['r','مثل <b>المقلمة</b> داخل الحقيبة: قائمة داخل قائمة.'],
+'جدول الفهارس':['s','القائمة الداخلية كلها تأخذ <b>رقمًا واحدًا</b>.'],
+'طول القائمة':['r','فكّري: هل نعدّ a و b و c؟ 🤔'],
+'جرّبي بنفسك: الفهرس السالب':['s','السالب يعدّ <b>من الآخر</b>: -1 آخر عنصر!'],
+'فهرسة القوائم المتداخلة':['r','اضغطي على الأرقام، وانظري إلى <b>العنوان</b>!'],
+'جرّبي بنفسك: التكرار':['s','اكتبن الناتج في الدردشة قبل أن نكشفه!'],
+'أسئلة الدرس':['r','وقت التحدي! <b>من تجيب أولًا؟</b>'],
+'واجب منزلي':['s','أحسنتن اليوم! <b>أراكن في الواجب</b>.']};
+const QSAY=[['s','فكّري جيدًا قبل أن تختاري!'],['r','اقرئي كل الخيارات أولًا.'],['s','تذكّري ما رأيناه في الأمثلة.'],['r','أنا متأكد أنكِ تعرفين الإجابة!']];
+const bud=document.getElementById('buddy'),bub=document.getElementById('bub'),chuse=document.getElementById('chuse');let bt;
+function say(w,t,ms){chuse.setAttribute('href',w==='s'?'#snake':'#robot');bub.className='bub'+(w==='s'?' s':'');bub.innerHTML=t;clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),ms||9000)}
+bud.addEventListener('click',e=>{e.stopPropagation();bub.classList.toggle('off');if(!bub.classList.contains('off')){clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),9000)}});
+btn('crew').onclick=()=>{body.classList.toggle('nobuddy');btn('crew').classList.toggle('act',!body.classList.contains('nobuddy'))};btn('crew').classList.add('act');
+function onSlide(){const s=S[cur];bud.style.display=(s.dataset.t==='الغلاف'||s.classList.contains('stepper')||s.querySelector('video,.clickpad,.tfgrid,.opgrid,.ixwrap'))?'none':'';
+ const v=SAY[s.dataset.t]||(s.classList.contains('quiz')?QSAY[cur%QSAY.length]:null);if(v)say(v[0],v[1]);else bub.classList.add('off');
+ document.getElementById('prog').style.width=((cur+1)/S.length*100)+'%'}
+function cheer(){bud.classList.remove('jump');void bud.offsetWidth;bud.classList.add('jump');say('s','<b>أحسنتِ!</b> إجابة صحيحة، رائعة!',5000);
+ const cols=['#F4B400','#E0245E','#7B61FF','#14A38B','#1F6FEB'];for(let i=0;i<46;i++){const c=document.createElement('span');c.className='conf';c.style.left=(Math.random()*1600)+'px';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.4)+'s';stage.appendChild(c);setTimeout(()=>c.remove(),2300)}}
+function oops(){say('r','قريبة! <b>حاولي مرة ثانية</b>.',4000)}
+S.forEach((s,i)=>{if(!s.classList.contains('dark'))s.classList.add('bg'+(i%3))});
+
+// ---- line-by-line stepper ----
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const K=(t)=>esc(t).replace(/("[^"]*"|'[^']*')/g,'<span class="s">$1</span>').replace(/^(\s*)(for|print)\b/,'$1<span class="k">$2</span>').replace(/ in /,' <span class="k">in</span> ');
+const L1=['3',["'a'","'b'","'c'"],'7.5','-2',"'orange'"];
+const L2=[['1','2'],["'c'","'d'"],['15','62','79']];
+const FA=[["'Hamad'",'2','3'],["'Jassem'",'2','4'],["'Ibrahem'",'4','0']];
+const STEP={
+basic:{code:['list=[3, ["a", "b", "c"], 7.5, -2, "orange"]','print(list)','print(list[0])','print(list[1])','print(list[2])','print(list[3])','print(list[4])'],
+ steps:[[[0],'ننشئ قائمة فيها 5 عناصر، <b>العنصر الثاني</b> منها قائمة.',{n:'list',d:L1}],
+ [[1],'<b>print(list)</b> تطبع القائمة كاملة.',{n:'list',d:L1,o:["[3, ['a', 'b', 'c'], 7.5, -2, 'orange']"]}],
+ [[2],'<b>list[0]</b>: الفهرس 0 هو أول عنصر: 3.',{n:'list',d:L1,h:[0],o:['3']}],
+ [[3],'<b>list[1]</b>: العنصر الثاني قائمة كاملة، فتُطبع كما هي.',{n:'list',d:L1,h:[1],o:['3',"['a', 'b', 'c']"]}],
+ [[4],'<b>list[2]</b> يطبع 7.5',{n:'list',d:L1,h:[2],o:['3',"['a', 'b', 'c']",'7.5']}],
+ [[5],'<b>list[3]</b> يطبع -2',{n:'list',d:L1,h:[3],o:['3',"['a', 'b', 'c']",'7.5','-2']}],
+ [[6],'<b>list[4]</b> آخر عنصر: orange (بلا علامات تنصيص عند الطباعة).',{n:'list',d:L1,h:[4],o:['3',"['a', 'b', 'c']",'7.5','-2','orange']}]]},
+idx:{code:["list=[[1,2],['c','d'],[15,62,79]]",'print(list[0])','print(list[0][0])','print(list[0][1])','print(list[1])','print(list[1][0])','print(list[1][1])','print(list[2])','print(list[2][0])','print(list[2][1])','print(list[2][2])'],
+ steps:[[[0],'قائمة خارجية فيها <b>3 قوائم داخلية</b>.',{n:'list',d:L2}],
+ [[1],'<b>list[0]</b> رقم واحد، فيطبع القائمة الداخلية الأولى كاملة.',{n:'list',d:L2,h:[0],o:['[1, 2]']}],
+ [[2],'<b>list[0][0]</b>: القائمة 0، ثم عنصرها 0 ← <b>1</b>.',{n:'list',d:L2,h:[0,0],o:['[1, 2]','1']}],
+ [[3],'<b>list[0][1]</b>: القائمة 0، ثم عنصرها 1 ← <b>2</b>.',{n:'list',d:L2,h:[0,1],o:['[1, 2]','1','2']}],
+ [[4,5,6],'وبنفس الطريقة القائمة <b>1</b>: نطبعها، ثم c ثم d.',{n:'list',d:L2,h:[1],o:['[1, 2]','1','2',"['c', 'd']",'c','d']}],
+ [[7,8,9,10],'والقائمة <b>2</b> فيها 3 عناصر، فنحتاج <b>[2][0]</b> و<b>[2][1]</b> و<b>[2][2]</b>.',{n:'list',d:L2,h:[2],o:["['c', 'd']",'c','d','[15, 62, 79]','15','62','79']}]]},
+loop:{code:["list=[[1,2],['c','d'],[15,62,79]]",'for i in list:','    print(i)        #القائمة الخارجية','    for j in i:','        print(j)    #القائمة الداخلية'],
+ steps:[[[0],'نفس القائمة، لكن هذه المرة <b>بدون كتابة كل فهرس</b>!',{n:'list',d:L2}],
+ [[1,2],'التكرار الخارجي: <b>i</b> = القائمة الأولى، فنطبعها.',{n:'list',d:L2,h:[0],v:[['i','[1, 2]']],o:['[1, 2]']}],
+ [[3,4],'التكرار الداخلي: <b>j</b> يمر على عناصر i: 1 ثم 2.',{n:'list',d:L2,h:[0],v:[['i','[1, 2]'],['j','1 ← 2']],o:['[1, 2]','1','2']}],
+ [[1,2],'نعود للخارجي: <b>i</b> = القائمة الثانية.',{n:'list',d:L2,h:[1],v:[['i',"['c', 'd']"]],o:['[1, 2]','1','2',"['c', 'd']"]}],
+ [[3,4],'الداخلي يطبع c ثم d.',{n:'list',d:L2,h:[1],v:[['i',"['c', 'd']"],['j','c ← d']],o:['1','2',"['c', 'd']",'c','d']}],
+ [[1,2,3,4],'وأخيرًا القائمة الثالثة وعناصرها 15 و62 و79. <b>نفس النتيجة</b> بسطور أقل!',{n:'list',d:L2,h:[2],v:[['i','[15, 62, 79]'],['j','15 ← 62 ← 79']],o:["['c', 'd']",'c','d','[15, 62, 79]','15','62','79']}]]},
+fam:{code:['Families=[["Hamad",2,3],["Jassem",2,4],["Ibrahem",4,0]]','males=0','females=0','for family in Families:','    for item in family:','        print(item)','    males=males+family[1]','    females=females+family[2]','print("males:",males)','print("females:",females)'],
+ steps:[[[0],'كل عائلة <b>قائمة داخلية</b>: [اسم الأب، الذكور، الإناث].',{n:'Families',d:FA}],
+ [[1,2],'عدّادان يبدآن من <b>صفر</b>.',{n:'Families',d:FA,v:[['males','0'],['females','0']]}],
+ [[3,4,5],'نعرض عناصر كل عائلة بتكرار داخل تكرار: أولًا <b>Hamad</b>.',{n:'Families',d:FA,h:[0],o:['Hamad','2','3']}],
+ [[6,7],'نجمع <b>family[1]</b> للذكور و <b>family[2]</b> للإناث.',{n:'Families',d:FA,h:[0],v:[['males','0+2 = 2'],['females','0+3 = 3']],o:['Hamad','2','3']}],
+ [[3,4,5,6,7],'عائلة <b>Jassem</b>: نعرضها ونجمع.',{n:'Families',d:FA,h:[1],v:[['males','2+2 = 4'],['females','3+4 = 7']],o:['Hamad','2','3','Jassem','2','4']}],
+ [[3,4,5,6,7],'عائلة <b>Ibrahem</b>: نعرضها ونجمع.',{n:'Families',d:FA,h:[2],v:[['males','4+4 = 8'],['females','7+0 = 7']],o:['Jassem','2','4','Ibrahem','4','0']}],
+ [[8,9],'نطبع المجموع لكل العوائل.',{n:'Families',d:FA,v:[['males','8'],['females','7']],o:['Ibrahem','4','0','males: 8','females: 7']}]]}};
+function viz(st){if(!st)return '';const h=st.h||[];
+ const cell=(x,i)=>{if(Array.isArray(x)){const on=h[0]===i;return `<div class="lc in${on&&h.length==1?' hl':''}"><i>${i}</i><div class="inner">${x.map((y,j)=>`<span class="${on&&h[1]===j?'hl':''}"><i>${j}</i>${esc(y)}</span>`).join('')}</div></div>`}
+  return `<div class="lc${h[0]===i?' hl':''}"><i>${i}</i><span>${esc(x)}</span></div>`};
+ const vars=st.v?`<div class="vars">${st.v.map(([a,b])=>`<span><b>${a}</b> = ${esc(b)}</span>`).join('')}</div>`:'';
+ const out=st.o?`<pre class="out" style="font-size:18px;margin:0">${esc(st.o.join('\n'))}</pre>`:'';
+ const addr=h.length?`<p class="addr">${st.n}[${h.join('][')}]</p>`:'';
+ return `<div class="lv"><div class="dname">${st.n}</div><div class="cells">${st.d.map(cell).join('')}</div>${addr}</div>${vars}${out}`}
+function renderStep(s){const d=STEP[s.dataset.k],n=+(s.dataset.step||0),box=s.querySelector('.stp');
+ const cur=n?d.steps[n-1]:null,hl=cur?cur[0]:[],doneUpTo=cur?Math.max(...cur[0]):-1;
+ const txt=n?cur[1]:'سنقرأ الكود <b>سطرًا سطرًا</b>. اضغطي «التالي» لنعرف فائدة كل سطر، ونرى أي عنصر نصل إليه.';
+ box.innerHTML=`<div class="lines${n===d.steps.length?' all':''}">${d.code.map((l,i)=>`<div class="ln${hl.includes(i)?' on':i<=doneUpTo?' done':''}"><i>${i+1}</i><span>${K(l)}</span></div>`).join('')}</div>
+ <div class="sx"><p class="cnt">${n?`الخطوة ${ar(n)} من ${ar(d.steps.length)}`:'هيا نبدأ'}</p><div class="say">${txt}</div>
+ ${viz(cur?cur[2]:null)}
+ <p class="hint">«التالي» للخطوة التالية · «السابق» للرجوع</p></div>`}
+document.querySelectorAll('.stepper').forEach(renderStep);
+document.addEventListener('click',e=>{const b=e.target.closest('.show');if(!b||document.body.classList.contains('pen'))return;const s=b.closest('.slide'),el=s.querySelector('.timer');let n=3;el.textContent=ar(n);const t=setInterval(()=>{n--;if(n>0)el.textContent=ar(n);else{clearInterval(t);el.textContent='SHOW!';if(!s.dataset.done)cheer();reveal(s)}},800)});
+document.addEventListener('click',e=>{const b=e.target.closest('.tfo');if(!b||document.body.classList.contains('pen'))return;const it=b.closest('.tf');
+ if(b.dataset.v===it.dataset.a){it.classList.remove('bad');it.classList.add('good');b.classList.add('picked');cheer()}else{it.classList.add('bad');setTimeout(()=>it.classList.remove('bad'),600);oops()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.ix');if(!b||document.body.classList.contains('pen'))return;const w=b.closest('.ixwrap');
+ w.querySelectorAll('.ix,.ixin').forEach(x=>x.classList.remove('on'));b.classList.add('on');b.closest('.ixin').classList.add('on');
+ w.querySelector('.ixres').innerHTML=`<b>${b.dataset.a}</b> = ${b.dataset.v}`});
+// fit
+function fit(){const w=innerWidth,h=innerHeight-64,sc=Math.min(w/1600,h/900)*.98;stage.style.transform=`translate(-50%,-50%) scale(${sc})`}
+addEventListener('resize',fit);fit();
+let start=0;const m=/^#s(\d+)$/.exec(location.hash);if(m)start=+m[1]-1;else{try{start=+localStorage.getItem('libdeck')||0}catch(e){}}
+S.forEach(s=>s.classList.remove('on'));cur=0;S[0].classList.add('on');go(start);
+}
+</script>
+</body>
+</html>

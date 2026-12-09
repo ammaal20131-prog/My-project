@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بايثون وملفات إكسل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*
+VOICE: a calm, confident classroom presenter for 9th-grade girls in a Teams lesson.
+IDEA: the lesson deck behaves like a teacher's whiteboard projected on a screen: slides you can write on.
+PICTURE: each slide's own example (code, its output, the window it opens) is the picture.
+COLOUR and TYPE: navy ink #14213D, white paper, magenta #B42A55 for the point that matters, blue #2B6CA3 support; Cairo headings, Tajawal text, JetBrains Mono code.
+LAYOUT: one 1600x900 stage scaled to fit, toolbar docked at the bottom, pen layer over the stage.
+*/
+:root{color-scheme:light;--navy:#14213D;--paper:#F6F7FA;--card:#fff;--pink:#B42A55;--pinkS:#FBE7EE;--blue:#2B6CA3;--blueS:#E3EEF8;--ink:#3D4659;--muted:#5A6275;--line:#DCE1EA;--green:#2E7D4F;--greenS:#E2F2E7;--red:#C0392B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#E9EDF3;overflow:hidden;font-family:'Tajawal',Tahoma,Arial,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0 0 64px 0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;box-shadow:0 6px 30px #14213d1f;padding:64px 80px 56px;display:none;flex-direction:column;gap:26px;overflow:hidden;border-radius:6px}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.slide.dark{background:linear-gradient(135deg,#fff 55%,#FBE7EE);color:var(--ink);justify-content:center}
+.eb{font:700 22px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink);margin:0}
+.dark .eb{color:var(--pink)}
+h1{font:800 96px/1.1 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+h2{font:800 50px/1.2 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0;text-wrap:balance}
+h3{font:700 30px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--navy);margin:0}
+p{margin:0;font-size:27px;line-height:1.55}
+.lead{font-size:29px}
+.dark .lead{color:var(--ink);max-width:1200px}
+.small{font-size:22px;color:var(--muted)}
+ul,ol{margin:0;padding-inline-start:36px;font-size:26px;line-height:1.7}
+.m{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate}
+.row{display:flex;gap:28px}
+.col{flex:1;display:flex;flex-direction:column;gap:16px}
+.card{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:28px 32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px #14213d0d}
+.card.p{border-top:7px solid var(--pink)}.card.b{border-top:7px solid var(--blue)}
+.tag{font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--pink)}.card.b .tag{color:var(--blue)}
+.num{flex:none;width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.code{position:relative;font:22px/1.6 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#F3F5FA;border:2px solid #DCE1EA;color:var(--navy);border-radius:16px;padding:22px 28px;white-space:pre;margin:0}
+.code .k{color:#B42A55;font-weight:600}.code .s{color:#2E7D4F}
+.run{position:absolute;top:12px;right:12px;font:700 18px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;background:#2E7D4F;color:#fff;border:0;border-radius:10px;padding:6px 16px;cursor:pointer;direction:rtl}
+.run:hover{background:#38945e}
+.out{font:22px/1.55 'JetBrains Mono',monospace;direction:ltr;text-align:left;background:#DCEBF4;color:var(--navy);border-radius:16px;padding:16px 28px;white-space:pre;margin:0}
+.lbl{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--blue)}
+.note{background:var(--pinkS);border-radius:14px;padding:18px 26px;font-size:25px;color:#3D2230}
+.tip{background:var(--blueS);border-radius:14px;padding:18px 26px;font-size:25px}
+table{border-collapse:collapse;width:100%;font-size:24px;background:#fff;border-radius:14px;overflow:hidden}
+th{background:var(--pink);color:#fff;font:700 23px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:12px 20px;text-align:right}
+td{padding:11px 20px;border-bottom:1px solid var(--line);text-align:right}
+td.m{text-align:left;color:var(--navy);font-size:21px}
+tr:nth-child(even) td{background:#F4F6FA}
+.f{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.f.v{opacity:1;transform:none;pointer-events:auto}
+.win{direction:ltr;border:2px solid #9AA3B2;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #0003}
+.win .bar{background:#EDEFF3;border-bottom:1px solid #9AA3B2;font:15px Tahoma,sans-serif;padding:5px 10px;display:flex;justify-content:space-between;color:var(--navy)}
+.pill{border-radius:24px;color:#fff;display:grid;place-items:center;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;padding:26px}
+.arrow{font:800 52px 'Cairo';color:var(--pink);align-self:center}
+/* mind map */
+.mm{display:flex;align-items:center;gap:0;flex:1}
+.mm .core{flex:none;width:330px;background:var(--navy);color:#fff;border-radius:30px;padding:34px;text-align:center;font:800 32px/1.3 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.mm svg{flex:none;width:90px;height:520px}
+.mm .br{flex:1;display:flex;flex-direction:column;gap:18px}
+.mm .b{background:var(--blueS);border:2px solid var(--blue);border-radius:16px;padding:14px 24px;font-size:25px}
+.mm .b b{color:var(--navy);font-family:'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+a{color:var(--blue);font-weight:700}
+.dark a{color:var(--pink)}
+/* quiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{display:flex;align-items:center;gap:20px;background:#fff;border:3px solid var(--line);border-radius:20px;padding:20px 26px;font-size:28px;color:var(--navy);cursor:pointer;text-align:right;font-family:inherit;transition:background .25s,border-color .25s}
+.opt:hover{border-color:var(--blue)}
+.opt .l{flex:none;width:54px;height:54px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 26px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.opt.ok{background:var(--greenS);border-color:var(--green)}.opt.ok .l{background:var(--green)}
+.opt.no{background:#FBEAEA;border-color:var(--red)}.opt.no .l{background:var(--red)}
+.opt.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.why{background:var(--greenS);border-radius:14px;padding:18px 26px;font-size:26px;color:#16351F}
+.qbar{display:flex;align-items:center;gap:20px;font-size:22px;color:var(--muted)}
+.qbtn{font:700 20px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:8px 20px;cursor:pointer}
+.qbtn:hover{background:var(--navy);color:#fff}
+.timer{font:800 30px 'Cairo';color:var(--pink);min-width:70px}
+/* pen layer */
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:5;touch-action:none}
+body.pen #ink{pointer-events:auto;cursor:crosshair}
+body.eraser #ink{cursor:cell}
+/* toolbar */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid #DCE1EA;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;direction:rtl;z-index:10;flex-wrap:nowrap;overflow-x:auto}
+#bar button,#bar select{height:44px;min-width:44px;border:0;border-radius:10px;background:#EEF1F6;color:var(--navy);font:700 17px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;cursor:pointer;padding:0 12px;flex:none}
+#bar button:hover{background:#DDE3EC}
+#bar button.nav{min-width:110px;font-size:19px}#bar button.nx{background:var(--navy);color:#fff}#bar button.nx:hover{background:#24345c}
+#bar button.act{background:var(--pink);color:#fff}
+#bar button:focus-visible,.opt:focus-visible,.qbtn:focus-visible,.run:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#bar .sep{width:1px;height:32px;background:#DCE1EA;flex:none}
+#bar .dot{width:30px;height:30px;min-width:30px;border-radius:50%;padding:0;border:3px solid transparent}
+#bar .dot.act{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset;background-clip:padding-box}
+#count{color:var(--navy);font:700 18px 'Cairo';min-width:84px;text-align:center;flex:none}
+#bar select{max-width:230px}
+
+:root{--yel:#F4B400;--teal:#14A38B;--vio:#7B61FF}
+.slide.bg0{background:radial-gradient(circle at 100% 0,#FFE3EC 0 170px,transparent 171px),radial-gradient(circle at 0 100%,#E2F7F1 0 210px,transparent 211px),#fff}
+.slide.bg1{background:radial-gradient(circle at 0 0,#FFF3C9 0 160px,transparent 161px),radial-gradient(circle at 100% 100%,#EAE6FF 0 220px,transparent 221px),#fff}
+.slide.bg2{background:radial-gradient(circle at 100% 100%,#DDF0FF 0 200px,transparent 201px),radial-gradient(circle at 0 0,#FFE3EC 0 150px,transparent 151px),#fff}
+.slide.dark{background:radial-gradient(circle at 8% 85%,#E2F7F1 0 260px,transparent 261px),radial-gradient(circle at 95% 8%,#FFF3C9 0 190px,transparent 191px),linear-gradient(135deg,#fff 50%,#FBE7EE)}
+h2{color:var(--navy)}
+.eb{display:inline-block;align-self:flex-start;background:#FFE3EC;border-radius:999px;padding:2px 18px}
+.dark .eb{background:#fff}
+.card:nth-child(4n+2).p,.card:nth-child(4n+2).b{border-top-color:var(--teal)}
+.card:nth-child(4n+3).p,.card:nth-child(4n+3).b{border-top-color:var(--vio)}
+.card:nth-child(4n+4).p,.card:nth-child(4n+4).b{border-top-color:var(--yel)}
+.card:nth-child(4n+2) .num{background:var(--teal)}.card:nth-child(4n+3) .num{background:var(--vio)}.card:nth-child(4n+4) .num{background:var(--yel);color:var(--navy)}
+.card{border-radius:24px}
+.f.v{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.92)}}
+#prog{position:absolute;top:0;right:0;height:8px;background:linear-gradient(90deg,var(--yel),var(--pink),var(--vio));border-radius:0 6px 0 6px;z-index:6;transition:width .4s}
+.buddy{position:absolute;left:16px;bottom:10px;z-index:4;display:flex;align-items:flex-end;gap:6px;direction:ltr;cursor:pointer}
+.buddy svg.ch{width:118px;height:130px;flex:none;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px #14213d33)}
+.buddy.jump svg.ch{animation:jump .6s ease 2}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes jump{40%{transform:translateY(-38px) rotate(-6deg)}}
+.bub{direction:rtl;max-width:470px;background:#fff;border:3px solid var(--vio);border-radius:22px 22px 22px 4px;padding:12px 20px;font:600 23px/1.45 'Tajawal',Tahoma,sans-serif;color:var(--navy);margin-bottom:84px;box-shadow:0 6px 18px #14213d22;transition:opacity .4s,transform .4s;transform-origin:0 100%}
+.bub b{color:var(--pink)}
+.bub.s{border-color:var(--teal)}
+.bub.off{opacity:0;transform:scale(.6);pointer-events:none}
+body.nobuddy .buddy{display:none}
+.cover-crew{position:absolute;left:60px;bottom:70px;display:flex;gap:10px;align-items:flex-end;direction:ltr}
+.cover-crew svg{width:210px;height:230px;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 12px #14213d33)}
+.cover-crew svg+svg{animation-delay:-1.3s;width:190px;height:215px}
+.conf{position:absolute;top:-20px;width:14px;height:20px;border-radius:3px;z-index:7;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(960px) rotate(540deg);opacity:.6}}
+.blink{animation:blink 4s infinite;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.buddy svg.ch,.cover-crew svg,.f.v,.blink,.buddy.jump svg.ch{animation:none}.conf{display:none}}
+
+.stp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;min-height:0}
+.lines{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:18px;padding:16px 10px;direction:ltr;text-align:left;font:21px/1.35 'JetBrains Mono',monospace;color:var(--navy);align-self:start}
+.ln{display:flex;gap:14px;padding:5px 12px;border-radius:10px;white-space:pre;opacity:.4;transition:opacity .3s,background .3s}
+.ln i{font-style:normal;color:#9AA3B2;min-width:24px;text-align:right}
+.ln.done{opacity:.85}.ln.on{opacity:1;background:#FFF3C9;box-shadow:inset 4px 0 0 var(--yel)}
+.lines.all .ln{opacity:1}
+.ln .k{color:#B42A55;font-weight:600}.ln .s{color:#2E7D4F}
+.sx{display:flex;flex-direction:column;gap:18px}
+.sx .cnt{font:700 21px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--vio)}
+.sx .say{background:#fff;border:3px solid var(--vio);border-radius:22px;padding:20px 26px;font-size:27px;line-height:1.55;min-height:150px;box-shadow:0 6px 18px #14213d14}
+.sx .say b{color:var(--pink)}
+.boards{display:flex;gap:22px;direction:rtl}
+.board{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center}
+.board p{font:700 19px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif;color:var(--muted)}
+.board.scr p{color:var(--blue)}
+.mini{position:relative;width:100%;aspect-ratio:4/3;border:3px dashed #C9CED8;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#9AA3B2;font-size:19px;background:#fff;transition:background .35s}
+.mini.w{border-style:solid;border-color:#9AA3B2}
+.mini .rq{position:absolute;left:7.5%;top:10%;width:15%;height:20%;background:#D0403A;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mini.r .rq{transform:none}
+.mini.st{background-color:#0B1026;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#cfe 1px,transparent 1.4px);background-size:38px 34px,57px 49px;background-position:0 0,19px 21px}
+.hint{font-size:20px;color:var(--muted)}
+
+.mini3{display:flex;flex-direction:column;gap:6px;align-items:center}
+.mini3 .win{width:100%;max-width:400px}
+.mini3.none{border:3px dashed #C9CED8;border-radius:12px;height:260px;display:grid;place-items:center;color:#9AA3B2;font-size:20px;width:100%}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips span{border-radius:12px;padding:10px 12px;color:#fff;font:600 18px 'JetBrains Mono',monospace;direction:ltr;text-align:center}
+.shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.shapes .card{align-items:center;text-align:center;padding:22px 16px}
+.shapes svg{width:120px;height:80px}
+.shapes .m{font-size:17px;color:var(--navy)}
+.clickpad{cursor:crosshair}
+.pdot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FFC93C;box-shadow:0 0 0 3px #14213D55;color:#fff;font:700 16px 'JetBrains Mono',monospace;white-space:nowrap;text-indent:18px;line-height:14px;text-shadow:0 1px 2px #000}
+
+.tree{display:flex;flex-direction:column;align-items:center;gap:18px}
+.trow{display:flex;gap:30px;width:100%}
+.tcol{flex:1;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.tnode{background:var(--navy);color:#fff;border-radius:14px;padding:12px 20px;text-align:center;font:700 25px 'Baloo Bhaijaan 2','Cairo',Tahoma,sans-serif}
+.tnode.top{padding:14px 40px;font-size:28px}
+.tnode.sm{background:#5A6275;font-size:22px;padding:8px 14px}
+.leaves{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.leaves span{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-size:21px}
+.leaves .hot{border-color:var(--blue);background:var(--blueS)}
+.leaves .star{border:3px solid var(--pink);background:var(--pinkS);font-weight:700;color:var(--pink)}
+.syntax{direction:ltr;text-align:center;background:#FFF6D9;border-radius:16px;padding:22px;font:600 30px 'JetBrains Mono',monospace;color:var(--navy)}
+.syntax .kk{color:var(--pink)}.syntax .vv{color:var(--blue)}
+.dv{direction:ltr;background:#fff;border:3px solid var(--vio);border-radius:20px;padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative;margin-top:8px}
+.dname{position:absolute;top:-16px;left:18px;background:var(--vio);color:#fff;border-radius:10px;padding:1px 14px;font:700 18px 'JetBrains Mono',monospace}
+.kv{display:flex;align-items:center;gap:10px;font:500 20px 'JetBrains Mono',monospace;transition:background .3s}
+.kv .k{background:#FBE7EE;color:#8A1E40;border-radius:9px;padding:4px 12px}
+.kv .v{background:#E3EEF8;color:#14213D;border-radius:9px;padding:4px 12px}
+.kv .ar{color:#9AA3B2}
+.kv em{font:700 16px 'Tajawal',sans-serif;font-style:normal;border-radius:8px;padding:2px 10px;margin-inline-start:auto}
+.kv.new .k,.kv.new .v{background:#D9F2E2;box-shadow:0 0 0 2px var(--green)}.kv.new em{background:var(--green);color:#fff}
+.kv.chg .v{background:#FFF0B8;box-shadow:0 0 0 2px var(--yel)}.kv.chg em{background:var(--yel);color:var(--navy)}
+.kv.hl{background:#FFF6D9;border-radius:10px}
+.dv .empty{color:#9AA3B2;font:600 22px 'JetBrains Mono',monospace;padding:6px}
+.vars{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.vars span{background:#F3F5FA;border:2px solid #DCE1EA;border-radius:10px;padding:4px 12px;font:18px 'JetBrains Mono',monospace;color:var(--navy)}
+.vars b{color:var(--vio)}
+.stp .sx{gap:14px}
+.stp .sx .say{min-height:110px;font-size:25px}
+.stepper[data-k=bank] .lines{font-size:16.5px}
+
+html,body,*{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}#stage,#stage *{max-height:999999px}
+.labmenu{display:flex;flex-wrap:wrap;gap:14px;max-width:1300px}
+.labmenu span{background:#fff;border:3px solid var(--vio);border-radius:16px;padding:12px 22px;font:700 26px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:var(--navy)}
+.lab .opts{gap:16px}.lab .opt{padding:14px 22px;font-size:26px}
+.lab h2{font-size:42px}
+.vault{display:flex;gap:12px;direction:ltr;justify-content:center}
+.vault span{width:64px;height:72px;border:4px dashed #B9A3D0;border-radius:14px;display:grid;place-items:center;font:800 36px 'JetBrains Mono',monospace;color:#B9A3D0}
+.vault span.on{border:4px solid var(--navy);background:#F4D97A;color:var(--navy)}
+.stamp{font:900 44px 'Baloo Bhaijaan 2',sans-serif;color:#C0392B;border:5px solid #C0392B;border-radius:12px;padding:0 24px;transform:rotate(-6deg);direction:ltr}
+.trapintro{display:flex;gap:20px;align-items:center;background:#F1EAF8;border:3px dashed #6A4C9C;border-radius:20px;padding:10px 24px}
+.trapch{width:96px;height:120px;flex:none}
+.trapintro p{font-size:25px}
+.tfgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tf{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,background .3s}
+.tfq{font:700 25px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:var(--navy);display:flex;gap:12px;align-items:flex-start}
+.tfn{flex:none;width:40px;height:40px;border-radius:50%;background:#6A4C9C;color:#fff;display:grid;place-items:center;font-size:20px}
+.tfb{display:flex;gap:12px}
+.tfo{flex:1;border:0;border-radius:999px;padding:10px;font:800 22px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:#fff;background:#4E9A63;cursor:pointer;box-shadow:0 4px 0 #2E6B40}
+.tfo.trapb{background:#C9504A;box-shadow:0 4px 0 #8E2F2A}
+.tfx{display:none;font-size:21px;background:var(--greenS);border-radius:10px;padding:8px 14px}
+.tf.good{border-color:var(--green);background:#F3FBF5}.tf.good .tfx{display:block}
+.tf.good .tfo:not(.picked){opacity:.35}
+.tf.bad{border-color:var(--red);animation:shake .35s}
+.tfgrid.c3{grid-template-columns:1fr 1fr 1fr;gap:14px}
+.tfgrid.c3 .tf{padding:12px 14px}.tfgrid.c3 .tfq{font-size:22px}.tfgrid.c3 .tfo{font-size:18px;padding:8px 4px}.tfgrid.c3 .tfx{font-size:18px}
+.tfo.cg{background:#4E9A63;box-shadow:0 4px 0 #2E6B40}.tfo.cy{background:#D9A520;box-shadow:0 4px 0 #9C7410}.tfo.cr{background:#C9504A;box-shadow:0 4px 0 #8E2F2A}
+.legend{font-size:22px;background:#FFF6D6;border-radius:14px;padding:8px 18px;margin:0}
+.opgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.op{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.opx{font-size:21px;background:#EAF2FB;border-radius:10px;padding:8px 14px;margin:0}
+.shuf,.ord{display:flex;flex-direction:column;gap:10px}
+.shuf span{border:2px dashed #B9A3D0;border-radius:12px;padding:10px 16px;font-size:22px;background:#fff}
+.ord{padding-inline-start:40px;font-size:22px}.ord li{direction:rtl}.ord .m{background:var(--greenS);border-radius:10px;padding:4px 12px;font-size:21px}
+
+.stp{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;gap:22px!important}
+.stp .lines{font-size:15.5px}
+.lines .c,.code .c{color:#C0392B}
+.xl{direction:rtl;overflow:hidden;border-radius:12px;border:2px solid #9BBF8A;background:#fff;align-self:center}
+.xs{border-collapse:collapse;font:13px 'Tajawal','Cairo',sans-serif;width:100%}
+.xs td,.xs th{border:1px solid #CFE0C6;padding:3px 4px;text-align:center;white-space:nowrap}
+.xs .cn,.xs .rn{background:#EEF1F4;color:#5A6275;font:600 12px 'JetBrains Mono',monospace}
+.xs .t1{background:#fff;font-weight:700}
+.xs .hd{background:#70AD47;color:#fff;font-weight:700;white-space:normal;font-size:11.5px;line-height:1.15}
+.xs td.n{background:#E2EFDA;font-family:'JetBrains Mono',monospace;direction:ltr}
+.xs td.nm{background:#E2EFDA;text-align:right;font-weight:700}
+.xs tr:nth-child(odd) td.n,.xs tr:nth-child(odd) td.nm{background:#D0E4C3}
+.xs td.hl{background:#FFE07A!important;box-shadow:inset 0 0 0 2px #E0A800;color:#14213D}
+.xs td.mk{background:#F9C6D8!important;box-shadow:inset 0 0 0 2px var(--pink);font-weight:800}
+.xs td.chg{color:#1F5FA0;font-weight:700}
+#xlmain .xs{font-size:17px}#xlmain .xs .hd{font-size:14px}#xlmain td{cursor:pointer;padding:5px 6px}
+.xlwrap{display:flex;flex-direction:column;gap:12px;align-items:center}
+.xlres{font-size:24px;background:#FFF6D9;border-radius:14px;padding:8px 22px;margin:0}
+.xl.sm .xs{font-size:11.5px}.xl.sm .xs .hd{font-size:9.5px}.xl.sm .xs td,.xl.sm .xs th{padding:2px 3px}
+.tabs{display:flex;gap:4px;padding:4px 8px;background:#EEF1F4;direction:ltr}
+.tabs span{font:13px 'JetBrains Mono',monospace;padding:2px 12px;border-radius:0 0 8px 8px;background:#fff}.tabs .on{background:#70AD47;color:#fff;font-weight:700}
+@media (prefers-reduced-motion:reduce){.slide.on,.opt.no{animation:none}.f{transition:none}}
+html,body,*{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}#stage,#stage *{max-height:999999px}
+.flw{display:flex;gap:18px;flex:1;max-height:420px}
+.pl{flex:1;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 38px 'Baloo Bhaijaan 2','Cairo',sans-serif;color:var(--navy);text-align:center;padding:20px}
+.pl span{font-size:92px;line-height:1}
+.pl small{font:600 23px 'Tajawal',sans-serif;color:var(--ink)}
+.pl small.m{font:600 22px 'JetBrains Mono',monospace;color:var(--pink)}
+.pl.a{background:#FFF3C9}.pl.b{background:#E3EEF8}.pl.c{background:#E2F2E7}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="snake" viewBox="0 0 120 130">
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#2FA866" stroke-width="28" stroke-linecap="round"/>
+<path d="M18 120 C18 96 98 108 96 82 C94 60 40 70 50 46" fill="none" stroke="#7BD89F" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 13"/>
+<ellipse cx="56" cy="34" rx="33" ry="28" fill="#2FA866"/>
+<ellipse cx="56" cy="40" rx="24" ry="15" fill="#7BD89F"/>
+<g class="blink"><circle cx="44" cy="28" r="10" fill="#fff"/><circle cx="68" cy="28" r="10" fill="#fff"/><circle cx="46" cy="29" r="5" fill="#14213D"/><circle cx="70" cy="29" r="5" fill="#14213D"/><circle cx="48" cy="26" r="1.8" fill="#fff"/><circle cx="72" cy="26" r="1.8" fill="#fff"/></g>
+<ellipse cx="34" cy="42" rx="6" ry="4" fill="#FF9DB8"/><ellipse cx="79" cy="42" rx="6" ry="4" fill="#FF9DB8"/>
+<path d="M49 45 Q57 52 65 45" fill="none" stroke="#14213D" stroke-width="3" stroke-linecap="round"/>
+<path d="M57 50 L57 58 M57 58 L53 62 M57 58 L61 62" stroke="#E0245E" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M28 10 L40 16 L28 24 Z M52 10 L40 16 L52 24 Z" fill="#FF5C8A"/><circle cx="40" cy="16" r="4" fill="#E0245E"/>
+</symbol>
+<symbol id="robot" viewBox="0 0 120 140">
+<line x1="60" y1="8" x2="60" y2="24" stroke="#5A4BD1" stroke-width="4"/><circle cx="60" cy="8" r="7" fill="#F4B400"/>
+<rect x="16" y="22" width="88" height="64" rx="20" fill="#7B61FF"/>
+<rect x="27" y="33" width="66" height="42" rx="12" fill="#14213D"/>
+<g class="blink"><rect x="38" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/><rect x="70" y="42" width="12" height="15" rx="6" fill="#6EE7F9"/></g>
+<path d="M48 63 Q60 71 72 63" fill="none" stroke="#6EE7F9" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="12" cy="54" r="7" fill="#5A4BD1"/><circle cx="108" cy="54" r="7" fill="#5A4BD1"/>
+<rect x="34" y="90" width="52" height="40" rx="14" fill="#5B8DEF"/>
+<path d="M60 117 C50 108 52 100 60 105 C68 100 70 108 60 117 Z" fill="#FF5C8A"/>
+<rect x="20" y="96" width="12" height="26" rx="6" fill="#7B61FF"/><rect x="88" y="96" width="12" height="26" rx="6" fill="#7B61FF"/>
+</symbol><symbol id="trap" viewBox="0 0 120 150"><rect x="32" y="4" width="56" height="32" rx="4" fill="#2E2340"/><rect x="18" y="33" width="84" height="9" rx="4" fill="#2E2340"/><rect x="32" y="25" width="56" height="7" fill="#E0245E"/><circle cx="60" cy="74" r="32" fill="#8FD3A6"/><circle cx="47" cy="70" r="5" fill="#14213D"/><circle cx="74" cy="70" r="9" fill="#fff" stroke="#C9A227" stroke-width="3"/><circle cx="74" cy="70" r="4" fill="#14213D"/><path d="M83 72 Q90 90 84 104" stroke="#C9A227" stroke-width="2" fill="none"/><path d="M44 86 Q52 80 60 86 Q68 80 76 86" stroke="#14213D" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 94 Q60 102 72 94" stroke="#14213D" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 150 L36 110 L84 110 L92 150 Z" fill="#6A4C9C"/><path d="M52 110 L60 126 L68 110 Z" fill="#fff"/><circle cx="60" cy="122" r="3" fill="#E0245E"/></symbol></defs></svg>
+<div id="wrap"><div id="stage">
+
+<section class="slide dark" data-t="الغلاف">
+<p class="eb">المهارات الرقمية · الصف الثاني المتوسط</p>
+<h1>بايثون وملفات إكسل</h1>
+<p class="lead">نقرأ ملف إكسل ونعدّله <b>بالبرمجة</b> باستخدام مكتبة <b>أوبين بيكسل (openpyxl)</b></p>
+<div class="cover-crew" aria-hidden="true"><svg><use href="#snake"/></svg><svg><use href="#robot"/></svg></div>
+<p class="lead" style="color:var(--blue);font-weight:700">معنا اليوم: <b style="color:#2FA866">بايثونة</b> و<b style="color:var(--vio)">زِر</b> ليساعدانا في الشرح!</p>
+<p class="small">التنقل: زر «التالي» أو المسافة أو السهم الأيمن، و«السابق» بالسهم الأيسر · القلم: زر «قلم» أو حرف P</p>
+</section>
+
+<section class="slide" data-t="خريطة الدرس">
+<p class="eb">خريطة الدرس</p>
+<h2>ماذا سنتعلم اليوم؟</h2>
+<div class="mm">
+<div class="core">openpyxl</div>
+<svg viewBox="0 0 90 520" aria-hidden="true"><g fill="none" stroke="#2B6CA3" stroke-width="2.5"><path d="M90 260 C45 260 45 70 0 70"/><path d="M90 260 C45 260 45 200 0 200"/><path d="M90 260 C45 260 45 320 0 320"/><path d="M90 260 C45 260 45 450 0 450"/></g></svg>
+<div class="br">
+<div class="b f"><b>نفتح الملف</b> · import و load_workbook</div>
+<div class="b f"><b>نقرأ خلية</b> · sheet_obj["C3"].value</div>
+<div class="b f"><b>نقرأ صفًا أو عمودًا</b> · iter_rows و iter_cols</div>
+<div class="b f"><b>نكتب ونحفظ</b> · cell().value و save()</div>
+</div>
+</div>
+</section>
+
+<section class="slide" data-t="إكسل مثل الدفتر">
+<p class="eb">الفكرة</p>
+<h2>ملف إكسل مثل دفتر 📒</h2>
+<div class="flw">
+<div class="pl a f"><span>📒</span>دفتر العمل<small class="m">wb</small><small>الملف كله</small></div>
+<div class="arrow f">←</div>
+<div class="pl b f"><span>📄</span>الورقة<small class="m">wb["arabic"]</small><small>صفحة داخل الدفتر</small></div>
+<div class="arrow f">←</div>
+<div class="pl c f"><span>🔲</span>الخلية<small class="m">sheet_obj["C3"]</small><small>مربع له عنوان وقيمة</small></div>
+</div>
+<p class="tip f">نفتح <b>الدفتر</b>، ثم نختار <b>الورقة</b>، ثم نصل إلى <b>الخلية</b>: بنفس الترتيب في كل برنامج.</p>
+</section>
+
+<section class="slide" data-t="ملف التغذية">
+<p class="eb">ملف الدرس: nutrition.xlsx · ورقة arabic</p>
+<h2>القيم الغذائية لكل 100 جرام</h2>
+<div class="xlwrap"><div class="xl" id="xlmain"></div>
+<p class="xlres">اضغطي أي خلية لتعرفي <b>موقعها</b> وكيف نصل إليها 👆</p></div>
+<p class="tip f">كل خلية لها <b>موقع</b> (حرف العمود + رقم الصف مثل C3) و<b>قيمة</b> (مثل 61).</p>
+</section>
+
+<section class="slide stepper" data-t="تحميل دفتر العمل" data-k="wb">
+<p class="eb">١ · دفتر العمل ص١٧٤</p>
+<h2>نحمّل الملف ونعرف أسماء أوراقه</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="قيمة الخلية" data-k="val">
+<p class="eb">٣ · الوصول إلى قيم الخلايا ص١٧٦</p>
+<h2>كم سعرًا حراريًا في الحليب؟</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="iter_rows" data-k="rows">
+<p class="eb">٤ · دالة iter_rows ص١٧٧</p>
+<h2>كل قيم <b>صف</b> الحليب دفعة واحدة</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="iter_cols" data-k="cols">
+<p class="eb">٤ · دالة iter_cols ص١٧٨</p>
+<h2>كل قيم <b>عمود</b> الطاقة دفعة واحدة</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="iter_rows أم iter_cols؟">
+<p class="eb">٤ · قارني</p>
+<h2>iter_rows أم iter_cols؟</h2>
+<div class="row">
+<div class="card b"><p class="tag">iter_rows: صفوف ↔</p><pre class="code" style="font-size:18px">iter_rows(min_row, max_row,
+          min_col, max_col)</pre><p>عندما نريد قيم <b>صف</b> أو أكثر، مثل كل القيم الغذائية <b>للحليب</b>.</p></div>
+<div class="card p"><p class="tag">iter_cols: أعمدة ↕</p><pre class="code" style="font-size:18px">iter_cols(min_col, max_col,
+          min_row, max_row)</pre><p>عندما نريد قيم <b>عمود</b> أو أكثر، مثل <b>الطاقة</b> لكل المكونات.</p></div>
+</div>
+<p class="tip f">إذا لم نحدد الفهرس، يبدأ نطاق البحث من الخلية الأولى <b>"A1"</b>. ونستخدم حلقتي <b>for</b> متداخلتين لطباعة كل خلية.</p>
+</section>
+
+<section class="slide stepper" data-t="كتابة القيم" data-k="write">
+<p class="eb">٥ · كتابة القيم ص١٧٩</p>
+<h2>نغيّر قيمة خلية ونحفظ الملف</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="تغيير كل الخلايا" data-k="conv">
+<p class="eb">٥ · أتمتة التغيير ص١٨٠</p>
+<h2>نحوّل كل القيم من 100 جرام إلى 30 جرامًا</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide" data-t="الخلاصة">
+<p class="eb">📌 الخلاصة: احفظيها!</p>
+<h2>أهم الأوامر في الدرس</h2>
+<table style="font-size:24px"><tr><th style="width:560px">الأمر</th><th>وظيفته</th></tr>
+<tr><td class="m">import openpyxl</td><td>استيراد المكتبة</td></tr>
+<tr><td class="m">wb = openpyxl.load_workbook("nutrition.xlsx")</td><td>فتح (تحميل) ملف إكسل</td></tr>
+<tr><td class="m">sheet_obj = wb["arabic"]</td><td>اختيار ورقة العمل</td></tr>
+<tr><td class="m">sheet_obj["C3"].value</td><td>قيمة خلية واحدة</td></tr>
+<tr><td class="m">iter_rows / iter_cols</td><td>قيم صف ↔ / قيم عمود ↕</td></tr>
+<tr><td class="m">sheet_obj.cell(row=1, column=2).value = …</td><td>كتابة قيمة في خلية</td></tr>
+<tr><td class="m">wb.save("nutrition.xlsx")</td><td>حفظ التغييرات (والملف مغلق في إكسل)</td></tr></table>
+</section>
+
+<section class="slide stepper" data-t="تدريب ١" data-k="tr1">
+<p class="eb">✏️ تدريب ١ ص١٨١ · اكتبي ناتج المقطع البرمجي</p>
+<h2>توقّعي أولًا… ثم نتتبّع</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide stepper" data-t="تدريب ٢" data-k="tr2">
+<p class="eb">✏️ تدريب ٢ ص١٨٢ · ما وظيفة المقطع؟ وما مخرجاته؟</p>
+<h2>ما وظيفة هذا البرنامج؟</h2>
+<div class="stp"></div>
+</section>
+
+<section class="slide dark" data-t="أسئلة الدرس">
+<p class="eb">تقويم الدرس</p>
+<h1>أسئلة الدرس</h1>
+<p class="lead">اكتبي حرف إجابتك في دردشة تيمز، ثم نضغط على الإجابات معًا لنعرف الصحيحة.</p>
+</section>
+
+<div id="qhere"></div>
+
+<div id="prog"></div>
+<div class="buddy" id="buddy" title="اضغطي لإظهار الكلام أو إخفائه"><svg class="ch" id="chsvg"><use id="chuse" href="#snake"/></svg><div class="bub" id="bub"></div></div>
+<canvas id="ink" width="1600" height="900"></canvas>
+</div></div>
+
+<nav id="bar" aria-label="أدوات العرض">
+<button id="prev" title="السابق (السهم الأيسر)" class="nav">→ السابق</button>
+<span id="count">1 / 1</span>
+<button id="next" title="التالي (السهم الأيمن أو المسافة)" class="nav nx">التالي ←</button>
+<select id="jump" aria-label="الانتقال إلى شريحة"></select>
+<span class="sep"></span>
+<button id="pen" title="القلم (P)">قلم</button>
+<button id="hl" title="قلم التظليل (H)">تظليل</button>
+<button class="dot act" data-c="#E0245E" style="background:#E0245E" aria-label="أحمر"></button>
+<button class="dot" data-c="#1F6FEB" style="background:#1F6FEB" aria-label="أزرق"></button>
+<button class="dot" data-c="#2E7D4F" style="background:#2E7D4F" aria-label="أخضر"></button>
+<button class="dot" data-c="#14213D" style="background:#14213D" aria-label="كحلي"></button>
+<button id="er" title="الممحاة (E)">ممحاة</button>
+<button id="undo" title="تراجع (Z)">تراجع</button>
+<button id="clr" title="مسح الشريحة (C)">مسح</button>
+<span class="sep"></span>
+<button id="crew" title="إظهار أو إخفاء الشخصيات">الشخصيات</button>
+<button id="fs" title="ملء الشاشة (F)">⛶</button>
+</nav>
+
+<script>
+{
+const Q=[
+['c1','أي دالة تفتح ملف إكسل موجودًا؟',['<span class="m">save()</span>','<span class="m">load_workbook()</span>','<span class="m">iter_rows()</span>','<span class="m">import</span>'],1,'load_workbook() تحمّل دفتر العمل.'],
+['c2','ما ناتج <span class="m">print(sheet_obj["C3"].value)</span> في ملف التغذية؟',['<span class="m">C3</span>','<span class="m">88.1</span>','<span class="m">61</span>','<span class="m">الحليب</span>'],2,'C3: عمود الطاقة، صف الحليب = 61.'],
+['c3','للحصول على جميع قيم <b>عمود</b> نستخدم:',['<span class="m">iter_rows</span>','<span class="m">iter_cols</span>','<span class="m">save</span>','<span class="m">import</span>'],1,'cols = أعمدة ↕، و rows = صفوف ↔.'],
+['c4','بعد تغيير القيم، كيف نحفظ التغييرات؟',['<span class="m">wb.save("nutrition.xlsx")</span>','<span class="m">wb.load()</span>','<span class="m">print(wb)</span>','تُحفظ وحدها'],0,'save() تحفظ دفتر العمل.'],
+'HW',
+['h1','ما الأمر الذي نستورد به المكتبة؟',['<span class="m">import openpyxl</span>','<span class="m">open openpyxl</span>','<span class="m">load openpyxl</span>','<span class="m">print(openpyxl)</span>'],0,'أمر الاستيراد import.'],
+['h2','ما ناتج <span class="m">sheet_obj.cell(row=4, column=3).value</span>؟',['<span class="m">143</span>','<span class="m">12.4</span>','<span class="m">75.8</span>','<span class="m">48</span>'],0,'الصف 4 البيض، والعمود 3 هو C الطاقة = 143.'],
+['h3','لماذا نستخدم <span class="m">float()</span> قبل الحساب على قيمة الخلية؟',['لتلوين الخلية','لنحوّل القيمة إلى عدد عشري ونحسب بها','لحفظ الملف','لحذف القيمة'],1,'قيم الخلايا كائنات، فنحوّلها إلى عدد.'],
+['h4','ماذا يحدث إذا حفظنا وملف إكسل مفتوح في برنامج إكسل؟',['يُحفظ عاديًا','تظهر رسالة خطأ','يُحذف الملف','يُغلق إكسل'],1,'أغلقي ملف إكسل قبل الحفظ.']];
+const L=['أ','ب','ج','د'],ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const cls=Q.slice(0,Q.indexOf('HW')),hw=Q.slice(Q.indexOf('HW')+1);
+const qs=(arr,tag,ask)=>arr.map((q,i)=>`<section class="slide quiz" data-t="${tag} ${i+1}" data-ans="${q[3]}">
+<p class="eb">${tag==='سؤال'?'':'واجب منزلي · '}سؤال ${ar(i+1)} من ${ar(arr.length)}</p>
+<h2>${q[1]}</h2>
+<div class="opts">${q[2].map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${L[j]}</span><span>${o}</span></button>`).join('')}</div>
+<p class="why f">الإجابة الصحيحة: (${L[q[3]]}) — ${q[4]}</p>
+<div class="qbar"><button class="qbtn reveal">اكشفي الإجابة</button>${tag==='سؤال'?'<button class="qbtn tm">مؤقت ٣٠ ثانية</button><span class="timer"></span>':''}<span>${ask}</span></div>
+</section>`).join('');
+const hwIntro=`<section class="slide dark" data-t="واجب منزلي"><p class="eb">انتهت الحصة · شكرًا لكُنّ</p><h1>واجب منزلي</h1><p class="lead">٤ أسئلة للمراجعة في المنزل: اضغطي على الإجابة التي تختارينها لتعرفي إن كانت صحيحة.</p><p class="lead">وحلّي تدريب ٣ وتدريب ٤ صفحة ١٨٢ في الكتاب.</p></section>`;
+document.getElementById('qhere').outerHTML=qs(cls,'سؤال','اكتبي حرف إجابتك في دردشة تيمز، ثم اضغطي على الإجابة.')+hwIntro+qs(hw,'واجب','اختاري إجابتك بالضغط عليها.');
+
+const stage=document.getElementById('stage'),S=[...document.querySelectorAll('.slide')],cv=document.getElementById('ink'),cx=cv.getContext('2d');
+let cur=0;
+// add run buttons to code blocks whose next sibling output is a fragment
+for(const c of document.querySelectorAll('.code')){const o=c.nextElementSibling;if(o&&o.classList.contains('out')){const b=document.createElement('button');b.className='run';b.textContent='▶ تشغيل';b.onclick=()=>{showFrag(o);fill(o)};c.appendChild(b)}}
+const pad=n=>String(n).padStart(2,'0');
+function fill(o){const d=new Date(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ if(o.dataset.live==='time')o.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())} ${days[d.getDay()]} ${d.getHours()<12?'AM':'PM'}`;
+ if(o.dataset.live==='date')o.textContent=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function showFrag(el){el.classList.add('v');if(el.dataset.live)fill(el)}
+const frags=s=>[...s.querySelectorAll('.f')];
+// jump list
+const jump=document.getElementById('jump');jump.innerHTML=S.map((s,i)=>`<option value="${i}">${i+1}. ${s.dataset.t}</option>`).join('');
+// drawings per slide
+const ink=S.map(()=>[]);
+function redraw(){cx.clearRect(0,0,1600,900);for(const st of ink[cur]){cx.globalAlpha=st.h?0.35:1;cx.strokeStyle=st.c;cx.lineWidth=st.w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();st.p.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));if(st.p.length===1)cx.lineTo(st.p[0][0]+.1,st.p[0][1]);cx.stroke()}cx.globalAlpha=1}
+function go(i,back){i=Math.max(0,Math.min(S.length-1,i));S[cur].querySelectorAll('video').forEach(v=>v.pause());S[cur].classList.remove('on');cur=i;const s=S[cur];s.classList.add('on');
+ if(back&&!s.classList.contains('quiz'))frags(s).forEach(showFrag);if(s.classList.contains('stepper')&&typeof STEP!=='undefined'){s.dataset.step=back?STEP[s.dataset.k].steps.length:(s.dataset.step||0);renderStep(s)}
+ document.getElementById('count').textContent=`${cur+1} / ${S.length}`;jump.value=cur;redraw();
+ onSlide();try{history.replaceState(null,'','#s'+(cur+1))}catch(e){} try{localStorage.setItem('libdeck',cur)}catch(e){}}
+function next(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n<STEP[s.dataset.k].steps.length){s.dataset.step=n+1;renderStep(s);return}}if(s.classList.contains('quiz')&&!s.dataset.done){reveal(s);return}const f=frags(s).find(e=>!e.classList.contains('v'));if(f){showFrag(f);return}go(cur+1)}
+function prev(){const s=S[cur];if(s.classList.contains('stepper')){const n=+(s.dataset.step||0);if(n>0){s.dataset.step=n-1;renderStep(s);return}}go(cur-1,true)}
+// quiz
+function reveal(s){s.dataset.done=1;s.querySelector(`.opt[data-j="${s.dataset.ans}"]`).classList.add('ok');showFrag(s.querySelector('.why'));stopT(s)}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o&&!document.body.classList.contains('pen')){const s=o.closest('.slide');if(+o.dataset.j===+s.dataset.ans){if(!s.dataset.done)cheer();reveal(s)}else{o.classList.remove('no');void o.offsetWidth;o.classList.add('no');oops()}}
+ const r=e.target.closest('.reveal');if(r)reveal(r.closest('.slide'));
+ const t=e.target.closest('.tm');if(t)startT(t.closest('.slide'))});
+const timers=new Map();
+function startT(s){stopT(s);let n=30;const el=s.querySelector('.timer');el.textContent=ar(n);timers.set(s,setInterval(()=>{n--;el.textContent=n>0?ar(n):'انتهى!';if(n<=0)stopT(s)},1000))}
+function stopT(s){clearInterval(timers.get(s));timers.delete(s)}
+// pen
+let mode=null,color='#E0245E',stroke=null;
+const body=document.body,btn=id=>document.getElementById(id);
+function setMode(m){mode=mode===m?null:m;body.classList.toggle('pen',!!mode);body.classList.toggle('eraser',mode==='er');for(const k of['pen','hl','er'])btn(k).classList.toggle('act',mode===k)}
+btn('pen').onclick=()=>setMode('pen');btn('hl').onclick=()=>setMode('hl');btn('er').onclick=()=>setMode('er');
+btn('clr').onclick=()=>{ink[cur]=[];redraw()};btn('undo').onclick=()=>{ink[cur].pop();redraw()};
+for(const d of document.querySelectorAll('.dot'))d.onclick=()=>{color=d.dataset.c;document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('act',x===d));if(!mode||mode==='er')setMode('pen')};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height]};
+function eraseAt(p){const before=ink[cur].length;ink[cur]=ink[cur].filter(st=>!st.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<22));if(ink[cur].length!==before)redraw()}
+cv.addEventListener('pointerdown',e=>{if(!mode)return;cv.setPointerCapture(e.pointerId);const p=pt(e);if(mode==='er'){eraseAt(p);stroke='er';return}
+ stroke={c:color,w:mode==='hl'?26:5,h:mode==='hl',p:[p]};ink[cur].push(stroke);redraw()});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const p=pt(e);if(stroke==='er'){eraseAt(p);return}stroke.p.push(p);redraw()});
+const end=()=>{stroke=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+// nav
+btn('next').onclick=next;btn('prev').onclick=prev;jump.onchange=()=>{go(+jump.value);jump.blur()};
+btn('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+stage.addEventListener('click',e=>{if(mode||e.target.closest('button,a,select,video,.clickpad'))return;if(!S[cur].classList.contains('quiz'))next()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='VIDEO')return;const k=e.key;
+ if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='p'||k==='P'||k==='ح')setMode('pen');else if(k==='h'||k==='H'||k==='ا')setMode('hl');else if(k==='e'||k==='E'||k==='ث')setMode('er');
+ else if(k==='c'||k==='C'||k==='ؤ'){ink[cur]=[];redraw()}else if(k==='z'||k==='Z'||k==='ئ'){ink[cur].pop();redraw()}
+ else if(k==='f'||k==='F'||k==='ب')btn('fs').click();else if(k==='Escape'&&mode)setMode(mode)});
+
+const SAY={'الغلاف':['s','أهلًا يا بنات! اليوم <b>بايثون</b> تتحكم في <b>إكسل</b>!'],
+'خريطة الدرس':['r','أربع خطوات فقط، نتتبّع فيها كل كود <b>سطرًا سطرًا</b>.'],
+'ملف التغذية':['s','جرّبي: اضغطي على <b>طاقة الحليب</b>!'],
+'إكسل مثل الدفتر':['s','دفتر ← ورقة ← خلية. <b>سهلة!</b>'],
+'الخلاصة':['r','صوّريها واحفظيها في ملزمتك! 📸'],
+'iter_rows أم iter_cols؟':['s','<b>rows</b> صفوف أفقية، و<b>cols</b> أعمدة رأسية.'],
+'أسئلة الدرس':['r','وقت التحدي! <b>من تجيب أولًا؟</b>'],
+'واجب منزلي':['s','أحسنتن اليوم! <b>أراكن في الواجب</b>.']};
+const QSAY=[['s','فكّري جيدًا قبل أن تختاري!'],['r','اقرئي كل الخيارات أولًا.'],['s','تذكّري ما رأيناه في الأمثلة.'],['r','أنا متأكد أنكِ تعرفين الإجابة!']];
+const bud=document.getElementById('buddy'),bub=document.getElementById('bub'),chuse=document.getElementById('chuse');let bt;
+function say(w,t,ms){chuse.setAttribute('href',w==='s'?'#snake':'#robot');bub.className='bub'+(w==='s'?' s':'');bub.innerHTML=t;clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),ms||9000)}
+bud.addEventListener('click',e=>{e.stopPropagation();bub.classList.toggle('off');if(!bub.classList.contains('off')){clearTimeout(bt);bt=setTimeout(()=>bub.classList.add('off'),9000)}});
+btn('crew').onclick=()=>{body.classList.toggle('nobuddy');btn('crew').classList.toggle('act',!body.classList.contains('nobuddy'))};btn('crew').classList.add('act');
+function onSlide(){const s=S[cur];bud.style.display=(s.dataset.t==='الغلاف'||s.classList.contains('stepper')||s.querySelector('video,.clickpad,.tfgrid,.opgrid,.stepper .xl,#xlmain'))?'none':'';
+ const v=SAY[s.dataset.t]||(s.classList.contains('quiz')?QSAY[cur%QSAY.length]:null);if(v)say(v[0],v[1]);else bub.classList.add('off');
+ document.getElementById('prog').style.width=((cur+1)/S.length*100)+'%'}
+function cheer(){bud.classList.remove('jump');void bud.offsetWidth;bud.classList.add('jump');say('s','<b>أحسنتِ!</b> إجابة صحيحة، رائعة!',5000);
+ const cols=['#F4B400','#E0245E','#7B61FF','#14A38B','#1F6FEB'];for(let i=0;i<46;i++){const c=document.createElement('span');c.className='conf';c.style.left=(Math.random()*1600)+'px';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.4)+'s';stage.appendChild(c);setTimeout(()=>c.remove(),2300)}}
+function oops(){say('r','قريبة! <b>حاولي مرة ثانية</b>.',4000)}
+S.forEach((s,i)=>{if(!s.classList.contains('dark'))s.classList.add('bg'+(i%3))});
+
+// ---- line-by-line stepper ----
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const K=(t)=>{if(/^\s*#/.test(t))return `<span class="c">${esc(t)}</span>`;return esc(t).replace(/("[^"]*"|'[^']*')/g,'<span class="s">$1</span>').replace(/^(\s*)(for|if|import|print)\b/,'$1<span class="k">$2</span>').replace(/ in /,' <span class="k">in</span> ')};
+const HEAD=["مكونات", "الماء جرام", "الطاقة سعر حراري", "البروتين جرام", "الدهون جرام", "الكربوهيدرات جرام", "الكالسيوم (Ca) مليجرام", "الفوسفور (P) مليجرام", "الحديد (Fe) مليجرام", "الصوديوم (Na) مليجرام", "البوتاسيوم (K) مليجرام"], DATA=[["الحليب", 88.1, 61, 3.27, 3.25, 4.63, 123, 101, 0, 38, 150], ["البيض", 75.8, 143, 12.4, 8.65, 0.96, 48, 184, 1.67, 129, 132], ["الدجاج", 69.9, 149, 23.9, 5.23, 0, 12, 184, 0.94, 117, 239], ["برجر بالجبن", 48, 261, 13.9, 11.8, 23.9, 239, 201, 2.46, 508, 211], ["التفاح", 83.6, 65, 0.15, 0.16, 15.6, 6, 10, 0.02, 1, 104], ["الكعك", 8.85, 430, 5.79, 13.7, 69.6, 29, 111, 2.28, 314, 245], ["مثلجات بالشوكولاتة", 55.7, 216, 3.8, 11, 28.2, 109, 107, 0.93, 76, 249], ["حليب بالشوكولاتة", 1.5, 535, 7.65, 29.7, 59.4, 189, 208, 2.35, 79, 372], ["الخس", 94.7, 20, 1.24, 0.26, 3.24, 35, 30, 0.95, 0, 253], ["الموز", 74.9, 89, 1.09, 0.33, 22.8, 5, 22, 0.26, 1, 358]];
+const LET='ABCDEFGHIJK';
+const fm=v=>typeof v==='number'?String(+v.toFixed(4)):v;
+const conv=v=>typeof v==='number'?+(v*30/100).toFixed(4):v;
+function grid(rows,cols){const a=[];for(const r of rows)for(const c of cols)a.push(c+r);return a}
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const C=(a,b)=>LET.slice(LET.indexOf(a),LET.indexOf(b)+1).split('');
+function sheetHTML(o){o=o||{};const hl=new Set(o.h||[]),mk=new Set(o.k||[]),done=o.d||0,title=o.t||'100 جرام';
+ let h='<table class="xs"><tr><th class="cn"></th>'+[...LET].map(c=>`<th class="cn">${c}</th>`).join('')+'</tr>';
+ h+=`<tr><th class="rn">1</th><td colspan="11" class="t1${hl.has('B1')?' hl':''}">${esc(title)}</td></tr>`;
+ h+='<tr><th class="rn">2</th>'+HEAD.map((x,i)=>`<td class="hd${hl.has(LET[i]+2)?' hl':''}">${esc(x)}</td>`).join('')+'</tr>';
+ DATA.forEach((row,ri)=>{const r=ri+3;h+=`<tr><th class="rn">${r}</th>`+row.map((v,ci)=>{const id=LET[ci]+r;const cv=(ci>0&&(r<done||o.all))?conv(v):v;const chg=ci>0&&(r<done||o.all)&&o.mark;return `<td data-c="${id}" class="${ci?'n':'nm'}${hl.has(id)?' hl':''}${mk.has(id)?' mk':''}${chg?' chg':''}">${esc(fm(cv))}</td>`}).join('')+'</tr>'});
+ return h+'</table>'+(o.tabs?`<div class="tabs"><span>english</span><span class="on">arabic</span></div>`:'')}
+const OPEN=['import openpyxl','path = "nutrition.xlsx"','wb = openpyxl.load_workbook(path)',"sheet_obj = wb['arabic']"];
+const LOAD2=['import openpyxl','','wb = openpyxl.load_workbook(filename="nutrition.xlsx")','sheet_obj = wb["arabic"]',''];
+const ALL=grid(R(1,12),[...LET]);
+const STEP={
+wb:{code:['import openpyxl','','path = "nutrition.xlsx"','wb = openpyxl.load_workbook(path)','','sheet_name = wb.sheetnames','print("يحتوي ملف إكسل على أوراق العمل التالية:",sheet_name)'],
+ steps:[[[0],'<b>import</b> = نُحضر «صندوق الأدوات» <b>openpyxl</b>. بدونه لا تعرف بايثون إكسل.',{}],
+ [[2],'نكتب <b>اسم الملف</b> في المتغير path، مثل عنوان البيت.',{v:[['path','"nutrition.xlsx"']]}],
+ [[3],'<b>load_workbook</b> = افتحي الملف. نحفظه في <b>wb</b> (دفتر العمل)، والدفتر فيه أكثر من ورقة.',{x:{tabs:1},v:[['wb','دفتر العمل']]}],
+ [[5,6],'<b>sheetnames</b> = أسماء الأوراق. نطبعها فنرى: english و arabic.',{x:{tabs:1},o:['يحتوي ملف إكسل على أوراق العمل التالية: ["english", "arabic"]']}]]},
+maxrc:{code:[...OPEN,'','row = sheet_obj.max_row','column = sheet_obj.max_column','print("إجمالي السطور:", row)','print("إجمالي الأعمدة:", column)'],
+ steps:[[[0,1,2],'نستورد المكتبة ونحمّل دفتر العمل.',{}],
+ [[3],"<b>wb['arabic']</b> يحمّل الورقة المسماة arabic في المتغير <b>sheet_obj</b>.",{x:{}}],
+ [[5,6],'<b>max_row</b> و <b>max_column</b> سمتان تعطيان عدد الصفوف والأعمدة. <br><small>السمات (Attributes): خصائص مضمّنة في نوع خاص من المتغيرات تسمى الكائنات.</small>',{x:{h:ALL}}],
+ [[7,8],'نطبع الناتج.',{x:{h:ALL},o:['إجمالي الصفوف: 12','إجمالي الأعمدة: 12']}]]},
+cell:{code:[...OPEN,'# الوصول إلى الخلايا من ورقة العمل كمفاتيح لدفتر العمل','cell = sheet_obj["A1"]','# لعرض نوع الخلية','print(type(cell))','cell_range = sheet_obj["B1" : "B5"]','print(cell)'],
+ steps:[[[0,1,2,3],'نحمّل الورقة arabic.',{x:{}}],
+ [[5],'<b>sheet_obj["A1"]</b> يحمّل الخلية A1 في المتغير cell، مثل مفتاح القاموس!',{x:{h:['A1']}}],
+ [[7],'<b>type(cell)</b> نوع المتغير: كائن خلية <b>Cell</b>.',{x:{h:['A1']},o:["<class 'openpyxl.cell.cell.Cell'>"]}],
+ [[8],'<b>["B1" : "B5"]</b> تعني نطاقًا من الخلية B1 إلى الخلية B5.',{x:{h:grid(R(1,5),['B'])}}],
+ [[9],'<b>print(cell)</b> يطبع <b>اسم الورقة وموقع الخلية</b> وليس قيمتها!',{x:{h:['A1']},o:["<class 'openpyxl.cell.cell.Cell'>",'<Cell "arabic".A1>']}]]},
+val:{code:[...OPEN,'position = "C3"','cell = sheet_obj[position]','value = cell.value','print(value)'],
+ steps:[[[0,1,2,3],'نفتح الملف ونختار الورقة <b>arabic</b>.',{x:{}}],
+ [[4,5],'عنوان الخلية = <b>حرف العمود + رقم الصف</b>. الطاقة عمود C، والحليب صف 3 ← <b>"C3"</b>.',{x:{h:['C3']}}],
+ [[6],'<b>.value</b> = ما بداخل الخلية. العنوان C3، والقيمة <b>61</b>.',{x:{h:['C3']},v:[['value','61']]}],
+ [[7],'نطبع القيمة.',{x:{h:['C3']},o:['61']}]]},
+rows:{code:[...OPEN,'# أنشئ متغير صفوف يحتوي على مواقع حقائق التغذية الخاصة بالحليب','rows = sheet_obj.iter_rows(min_row=3, max_row=3,','                            min_col=3, max_col=11)','print("حقائق غذائية عن الحليب: ", end=" ")','for row in rows:','    for cell in row:','        print(cell.value, end=" ")'],
+ steps:[[[0,1,2,3],'نحمّل الورقة arabic.',{x:{}}],
+ [[5,6],'<b>iter_rows</b> = امشي على <b>صف</b> ↔. الصف 3 فقط (الحليب)، من العمود C إلى K.',{x:{h:grid([3],C('C','K'))}}],
+ [[7],'نطبع العنوان، و <b>end=" "</b> تجعل الطباعة التالية على نفس السطر.',{x:{h:grid([3],C('C','K'))},o:['حقائق غذائية عن الحليب:']}],
+ [[8,9,10],'حلقة للصف، وحلقة لكل خلية فيه، ونطبع <b>قيمة</b> كل خلية.',{x:{h:grid([3],C('C','K'))},o:['حقائق غذائية عن الحليب: 61 3.27 3.25 4.63 123 101 0 38 150']}]]},
+cols:{code:[...OPEN,'# أنشئ متغير cols يحتوي على مواقع حقائق الطاقة لجميع المكونات','cols = sheet_obj.iter_cols(min_col=3, max_col=3,','                            min_row=3, max_row=12)','print("السعرات الحرارية لجميع المكونات: ", end=" ")','for col in cols:','    for cell in col:','        print(cell.value, end=" ")'],
+ steps:[[[0,1,2,3],'نحمّل الورقة arabic.',{x:{}}],
+ [[5,6],'<b>iter_cols</b> = امشي على <b>عمود</b> ↕. العمود C فقط (الطاقة)، من الصف 3 إلى 12.',{x:{h:grid(R(3,12),['C'])}}],
+ [[7,8,9,10],'نطبع قيمة كل خلية في العمود على نفس السطر.',{x:{h:grid(R(3,12),['C'])},o:['السعرات الحرارية لجميع المكونات: 61 143 149 261 65 430 216 535 20 89']}]]},
+write:{code:['import openpyxl','','path = "nutrition.xlsx"','wb = openpyxl.load_workbook(path)','sheet_obj = wb["arabic"]','# غير الخلية B1','sheet_obj.cell(row=1, column=2).value = "٣٠ جرام"','wb.save("nutrition.xlsx")'],
+ steps:[[[0,2,3,4],'نحمّل الورقة arabic.',{x:{}}],
+ [[6],'<b>cell(row=1, column=2)</b> = الصف 1 والعمود الثاني = <b>B1</b>. نكتب فيها قيمة جديدة: <b>30 جرام</b>.',{x:{h:['B1'],t:'30 جرام'}}],
+ [[7],'<b>save</b> = احفظي. بدونها يضيع التغيير! <br><small>⚠️ أغلقي ملف إكسل قبل الحفظ.</small>',{x:{h:['B1'],t:'30 جرام'},v:[['حُفظ','nutrition.xlsx ✔']]}]]},
+conv:{code:[...LOAD2,'for row in range (3,13):','    for col in range (2,12):','        old_value = sheet_obj.cell(row=row, column=col).value','        new_value = float(old_value) * 30 / 100','        sheet_obj.cell(row=row, column=col).value = new_value','','wb.save("nutrition.xlsx")'],
+ steps:[[[0,2,3],'نحمّل الورقة arabic. الصيغة: <b>new_value = old_value * 30 / 100</b>',{x:{t:'30 جرام'}}],
+ [[5,6],'حلقتان: <b>row</b> تمر على الصفوف 3 إلى 12، و<b>col</b> على الأعمدة 2 إلى 11 (B إلى K).',{x:{t:'30 جرام',h:grid(R(3,12),C('B','K'))}}],
+ [[7,8,9],'مثال B3: نقرأ <b>88.1</b> ← <b>float</b> تجعلها رقمًا ← 88.1 × 30 ÷ 100 = <b>26.43</b> ← نكتبها مكانها.',{x:{t:'30 جرام',h:['B3']},v:[['old_value','88.1'],['new_value','26.43']]}],
+ [[6,7,8,9],'تكمل الحلقة الداخلية بقية أعمدة صف الحليب…',{x:{t:'30 جرام',d:4,mark:1,h:grid([3],C('B','K'))}}],
+ [[5,6,7,8,9],'…ثم الخارجية تنتقل للصف التالي، حتى الصف 12.',{x:{t:'30 جرام',all:1,mark:1}}],
+ [[11],'نحفظ. تغيرت جميع القيم في ثوانٍ! هذه <b>الأتمتة</b> مفيدة جدًا مع الملفات الكبيرة.',{x:{t:'30 جرام',all:1,mark:1},v:[['حُفظ','nutrition.xlsx ✔']]}]]},
+tr1:{code:[...LOAD2,'rows = sheet_obj.iter_rows(min_row=3, max_row=5,','                           min_col=1, max_col=11)','for row in rows:','    for cell in row:','        print(cell.value, end=" ")','    print(" ")'],
+ steps:[[[5,6],'الصفوف 3 إلى 5 (الحليب، البيض، الدجاج)، والأعمدة 1 إلى 11 (A إلى K).<br>🤔 اكتبي توقعك في الدردشة!',{x:{h:grid(R(3,5),C('A','K'))}}],
+ [[7,8,9],'الصف 3: نطبع خلاياه على سطر واحد.',{x:{h:grid([3],C('A','K'))},o:['الحليب 88.1 61 3.27 3.25 4.63 123 101 0 38 150']}],
+ [[10],'<b>print(" ")</b> داخل الحلقة الخارجية: ننتقل لسطر جديد بعد كل صف.',{x:{h:grid([3],C('A','K'))},o:['الحليب 88.1 61 3.27 3.25 4.63 123 101 0 38 150','']}],
+ [[7,8,9,10],'وهكذا للبيض والدجاج.',{x:{h:grid(R(3,5),C('A','K'))},o:['الحليب 88.1 61 3.27 3.25 4.63 123 101 0 38 150','البيض 75.8 143 12.4 8.65 0.96 48 184 1.67 129 132','الدجاج 69.9 149 23.9 5.23 0 12 184 0.94 117 239']}]]},
+tr2:{code:[...LOAD2,'for row in range (3,13):','    value = float(sheet_obj.cell(row=row, column=5).value)','    if (value < 2):','        print(sheet_obj.cell(row=row, column=1).value)'],
+ steps:[[[5,6],'العمود 5 هو <b>E الدهون</b>. نقرأ قيمة الدهون لكل صف من 3 إلى 12.',{x:{h:grid(R(3,12),['E'])}}],
+ [[7],'<b>if</b>: هل الدهون أقل من 2 جرام؟',{x:{h:grid(R(3,12),['E']),k:["E7", "E11", "E12"]}}],
+ [[8],'إذا نعم، نطبع العمود 1 (<b>اسم المكوّن</b>).<br><b>الوظيفة:</b> طباعة أسماء المكونات التي دهونها أقل من 2 جرام.',{x:{k:[...["E7", "E11", "E12"],...["A7", "A11", "A12"]]},o:["التفاح", "الخس", "الموز"]}]]},
+tr3:{code:[...LOAD2,'rows = sheet_obj.iter_rows(min_row=2, max_row=2,','                           min_col=1, max_col=11)','for row in rows:','    for cell in row:','        print(cell.value, end=" ")'],
+ steps:[[[0,2,3],'الفكرة: عناوين الأعمدة في <b>الصف 2</b>. فكّري أي دالة نستخدم؟',{x:{h:grid([2],C('A','K'))}}],
+ [[5,6],'<b>iter_rows</b> للصف 2 فقط، من العمود 1 إلى 11.',{x:{h:grid([2],C('A','K'))}}],
+ [[7,8,9],'نطبع قيمة كل خلية.',{x:{h:grid([2],C('A','K'))},o:['مكونات الماء جرام الطاقة سعر حراري البروتين جرام الدهون جرام الكربوهيدرات جرام الكالسيوم (Ca) مليجرام الفوسفور (P) مليجرام الحديد (Fe) مليجرام الصوديوم (Na) مليجرام البوتاسيوم (K) مليجرام']}]]},
+tr4:{code:[...LOAD2,'for row in range (3,13):','    for col in range (2,12):','        value = float(sheet_obj.cell(row=row, column=col).value)','        if value < 25:','            print(value, end=" ")'],
+ steps:[[[0,2,3],'الفكرة: نمر على <b>كل القيم الغذائية</b> (الصفوف 3–12، الأعمدة B–K) ونختبر كل قيمة.',{x:{h:grid(R(3,12),C('B','K'))}}],
+ [[5,6,7],'حلقتان متداخلتان، و<b>float()</b> للتحويل إلى عدد.',{x:{h:grid(R(3,12),C('B','K'))}}],
+ [[8,9],'<b>if value &lt; 25</b>: نطبع القيمة. الخلايا المظللة هي الأصغر من 25.',{x:{k:["D3", "E3", "F3", "I3", "D4", "E4", "F4", "I4", "D5", "E5", "F5", "G5", "I5", "D6", "E6", "F6", "I6", "D7", "E7", "F7", "G7", "H7", "I7", "J7", "B8", "D8", "E8", "I8", "D9", "E9", "I9", "B10", "D10", "I10", "C11", "D11", "E11", "F11", "I11", "J11", "D12", "E12", "F12", "G12", "H12", "I12", "J12"]},o:['3.27 3.25 4.63 0.0 12.4 8.65 0.96 1.67 23.9 5.23 0.0 12.0 0.94 13.9 11.8 23.9 2.46 0.15 0.16 15.6 6.0 10.0 0.02 1.0 8.85 5.79 13.7 2.28 3.8 11.0 0.93 1.5 7.65 2.35 20.0 1.24 0.26 3.24 0.95 0.0 1.09 0.33 22.8 5.0 22.0 0.26 1.0']}]]}};
+function viz(st){if(!st)return '';
+ const vars=st.v?`<div class="vars">${st.v.map(([a,b])=>`<span><b>${a}</b> = ${esc(b)}</span>`).join('')}</div>`:'';
+ const out=st.o?`<pre class="out" style="font-size:16px;margin:0;white-space:pre-wrap">${esc(st.o.join('\n'))}</pre>`:'';
+ return (st.x?`<div class="xl sm">${sheetHTML(st.x)}</div>`:'')+vars+out}
+function renderStep(s){const d=STEP[s.dataset.k],n=+(s.dataset.step||0),box=s.querySelector('.stp');
+ const cur=n?d.steps[n-1]:null,hl=cur?cur[0]:[],doneUpTo=cur?Math.max(...cur[0]):-1;
+ const txt=n?cur[1]:'سنقرأ الكود <b>سطرًا سطرًا</b>. اضغطي «التالي» لنعرف فائدة كل سطر، ونرى أي خلايا نصل إليها.';
+ box.innerHTML=`<div class="lines${n===d.steps.length?' all':''}">${d.code.map((l,i)=>`<div class="ln${hl.includes(i)?' on':i<=doneUpTo?' done':''}"><i>${i+1}</i><span>${K(l)}</span></div>`).join('')}</div>
+ <div class="sx"><p class="cnt">${n?`الخطوة ${ar(n)} من ${ar(d.steps.length)}`:'هيا نبدأ'}</p><div class="say">${txt}</div>
+ ${viz(cur?cur[2]:null)}
+ <p class="hint">«التالي» للخطوة التالية · «السابق» للرجوع</p></div>`}
+document.querySelectorAll('.stepper').forEach(renderStep);
+document.getElementById('xlmain').innerHTML=sheetHTML({});
+document.addEventListener('click',e=>{const td=e.target.closest('#xlmain td[data-c]');if(!td||document.body.classList.contains('pen'))return;
+ document.querySelectorAll('#xlmain td.hl').forEach(x=>x.classList.remove('hl'));td.classList.add('hl');const id=td.dataset.c,col=LET.indexOf(id[0])+1,row=id.slice(1);
+ td.closest('.slide').querySelector('.xlres').innerHTML=`<span class="m">sheet_obj["${id}"].value</span> = <b>${esc(td.textContent)}</b> &nbsp;·&nbsp; <span class="m">cell(row=${row}, column=${col})</span>`});
+document.addEventListener('click',e=>{const b=e.target.closest('.show');if(!b||document.body.classList.contains('pen'))return;const s=b.closest('.slide'),el=s.querySelector('.timer');let n=3;el.textContent=ar(n);const t=setInterval(()=>{n--;if(n>0)el.textContent=ar(n);else{clearInterval(t);el.textContent='SHOW!';if(!s.dataset.done)cheer();reveal(s)}},800)});
+// fit
+function fit(){const w=innerWidth,h=innerHeight-64,sc=Math.min(w/1600,h/900)*.98;stage.style.transform=`translate(-50%,-50%) scale(${sc})`}
+addEventListener('resize',fit);fit();
+let start=0;const m=/^#s(\d+)$/.exec(location.hash);if(m)start=+m[1]-1;else{try{start=+localStorage.getItem('libdeck')||0}catch(e){}}
+S.forEach(s=>s.classList.remove('on'));cur=0;S[0].classList.add('on');go(start);
+}
+</script>
+</body>
+</html>

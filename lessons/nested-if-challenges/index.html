@@ -1,0 +1,442 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>تحديات الشروط المتداخلة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: compact hero with five challenge cards, then one stacked section per challenge; code panels stay dark in both themes */
+:root{
+  --bg:#F3F1F6; --surface:#FFFFFF; --ink:#2B2530; --muted:#655B6B; --line:#E0D8E3;
+  --mauve:#7E6683; --mauve-soft:#ECE4EE; --sage:#DCEAE6; --sage-ink:#2C6658;
+  --gold:#A9873A; --gold-soft:#F3EBD6;
+  --ok:#2C7A57; --ok-soft:#DDF0E6; --bad:#B03E48; --bad-soft:#F8E1E3;
+  --code-bg:#272230; --code-ink:#EDE7F0; --code-dim:#8D8396; --code-kw:#F0A35E; --code-fn:#C79BE0; --code-str:#8FD6A6; --code-num:#F2D27A; --code-hl:#4A3F57;
+  --display:"El Messiri","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1B171F; --surface:#25202B; --ink:#EFE9F1; --muted:#ABA0B1; --line:#3A3241;
+  --mauve:#BCA2C2; --mauve-soft:#352C3B; --sage:#20332E; --sage-ink:#8ED0BF;
+  --gold:#D8BC72; --gold-soft:#3A3222;
+  --ok:#6FD3A0; --ok-soft:#1D3A2C; --bad:#F08A92; --bad-soft:#41232A;
+  --code-bg:#131016; --code-hl:#3B3147; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1B171F; --surface:#25202B; --ink:#EFE9F1; --muted:#ABA0B1; --line:#3A3241;
+  --mauve:#BCA2C2; --mauve-soft:#352C3B; --sage:#20332E; --sage-ink:#8ED0BF;
+  --gold:#D8BC72; --gold-soft:#3A3222;
+  --ok:#6FD3A0; --ok-soft:#1D3A2C; --bad:#F08A92; --bad-soft:#41232A;
+  --code-bg:#131016; --code-hl:#3B3147; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.7;direction:rtl}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.3;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.5rem,3.2vw,2.1rem)}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.eyebrow{font-size:.85rem;letter-spacing:.04em;color:var(--mauve);font-weight:700}
+.lead{color:var(--muted);max-width:62ch;margin-top:6px}
+.note{font-size:.9rem;color:var(--muted)}
+.student{background:var(--surface);border-radius:var(--r);padding:18px 20px;display:grid;gap:12px}
+.student form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:grid;gap:4px;flex:1 1 200px;min-width:0}
+.field label{font-size:.9rem;color:var(--muted);font-weight:500}
+.field input{padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;width:100%}
+.hello{font-family:var(--display);font-size:1.3rem;color:var(--mauve)}
+main.locked{opacity:.4;filter:grayscale(.5)}
+.sum{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.sum b{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+
+.hero{background:var(--mauve-soft)}
+.hero .wrap{padding-block:40px 34px;display:grid;gap:22px}
+.hero h1{font-size:clamp(2.1rem,5.5vw,3.3rem)}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cards a{background:var(--surface);border-radius:var(--r);padding:14px;text-decoration:none;color:var(--ink);display:grid;gap:4px;align-content:start;border:1px solid transparent}
+.cards a:hover{border-color:var(--mauve)}
+.cards b{font-family:var(--display);font-size:1.05rem}
+.cards span{font-size:.85rem;color:var(--muted);line-height:1.5}
+.cards em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+
+section.stage{padding-block:50px;border-bottom:1px solid var(--line);scroll-margin-top:10px}
+.stage-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:20px}
+.stage-head .eyebrow{display:block;margin-bottom:4px}
+.score{font-family:var(--body);font-variant-numeric:tabular-nums;background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:999px;padding:4px 14px;font-weight:600;white-space:nowrap}
+.panel{background:var(--surface);border-radius:var(--r);padding:20px;border:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid2>*{min-width:0}
+.stack{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:10px;padding:9px 18px;background:var(--mauve);color:var(--surface);font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--mauve);border:1.5px solid var(--mauve)}
+.btn.gold{background:var(--gold);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 16px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fb{min-height:1.6em;font-size:.97rem}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.task{background:var(--gold-soft);border-radius:var(--r);padding:12px 16px}
+
+/* code */
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);padding:12px 0;font-family:var(--mono);font-size:15px;line-height:1.85;direction:ltr;text-align:left;overflow-x:auto}
+.code .ln{display:flex;align-items:center;padding:0 14px;white-space:pre;min-height:2em;transition:background .2s}
+.code .no{color:var(--code-dim);width:2.2ch;flex:none;text-align:right;margin-right:12px;user-select:none}
+.code bdi{font-family:var(--body)}
+.k{color:var(--code-kw)} .f{color:var(--code-fn)} .s{color:var(--code-str)} .n{color:var(--code-num)}
+.lv{display:inline-block;width:4ch;white-space:pre}
+.code.show .lv{box-shadow:inset 2px 0 0 rgba(240,163,94,.55)}
+.code .ln.hl{background:var(--code-hl);box-shadow:inset 4px 0 0 var(--code-kw)}
+.code .ln.path{box-shadow:inset 4px 0 0 var(--code-str)}
+.code .ln.good{background:rgba(111,211,160,.18);box-shadow:inset 4px 0 0 #6FD3A0}
+.code .ln.bad{background:rgba(240,138,146,.18);box-shadow:inset 4px 0 0 #F08A92}
+.code select{font-family:var(--mono);font-size:14px;background:#3A3346;color:var(--code-ink);border:1px solid var(--code-kw);border-radius:6px;padding:1px 4px;margin:0 2px}
+
+/* parsons */
+.pz .ctl{display:flex;gap:4px;margin-left:auto;padding-left:12px}
+.pz .ctl button{background:transparent;border:1px solid var(--code-dim);color:var(--code-ink);border-radius:6px;min-width:30px;height:26px;font-family:var(--mono);line-height:1;padding:0 6px}
+.pz .ctl button:disabled{opacity:.3}
+.pz .ln{border-bottom:1px dashed rgba(255,255,255,.06)}
+
+/* bug hunt */
+.hunt .ln{cursor:pointer}
+.hunt .ln:hover{background:rgba(255,255,255,.06)}
+.hunt.done .ln{cursor:default}
+
+/* maze */
+.vals{display:flex;flex-wrap:wrap;gap:8px}
+.val{background:var(--sage);color:var(--sage-ink);border-radius:999px;padding:4px 14px;font-family:var(--mono);font-weight:600;direction:ltr}
+.ask{font-size:1.1rem;font-weight:700}
+.tf{display:flex;gap:10px}
+.tf button{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:700;font-size:1.05rem}
+.tf button:hover{border-color:var(--mauve)}
+.outbox{background:var(--code-bg);color:var(--code-str);border-radius:12px;padding:12px 16px;font-weight:700;min-height:52px}
+
+/* race */
+.race-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.clock{font-family:var(--mono);font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mauve)}
+.clock.low{color:var(--bad)}
+.bar{height:8px;border-radius:999px;background:var(--mauve-soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:100%;transition:width 1s linear}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:700;text-align:center;font-size:1.02rem}
+.opt:hover:not(:disabled){border-color:var(--mauve)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.big{font-family:var(--display);font-size:3rem;color:var(--gold);line-height:1}
+
+/* fill */
+.fill-item{display:grid;gap:8px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.fill-item:last-child{border-bottom:0;padding-bottom:0}
+
+footer{background:var(--mauve);color:var(--surface)}
+footer .wrap{padding-block:34px;display:grid;gap:8px}
+footer h2{color:var(--surface)}
+
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.shake{animation:shake .3s}
+@media (max-width:860px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="hero"><div class="wrap">
+  <div><span class="eyebrow">الوحدة الثالثة · الدرس الرابع · أنشطة إضافية</span>
+    <h1>تحديات الشروط المتداخلة</h1>
+    <p class="lead">خمسة تحديات جديدة على if المتداخلة. ابدئي بأي تحدٍّ، وستظهر لكِ نتيجته فورًا.</p></div>
+  <nav class="cards" aria-label="التحديات">
+    <a href="#parsons"><b>رتّبي البرنامج</b><span>أسطر مبعثرة ومسافات ضائعة</span><em id="c-parsons">0 من 2</em></a>
+    <a href="#hunt"><b>صيدي الخطأ</b><span>أي سطر يُفسد البرنامج؟</span><em id="c-hunt">0 من 6</em></a>
+    <a href="#fill"><b>أكملي الشرط</b><span>اختاري الرمز أو الكلمة الناقصة</span><em id="c-fill">0 من 5</em></a>
+    <a href="#maze"><b>متاهة القرار</b><span>امشي في البرنامج شرطًا شرطًا</span><em id="c-maze">0</em></a>
+    <a href="#race"><b>سباق التوقّع</b><span>أكبر عدد إجابات في 60 ثانية</span><em id="c-race">أفضل نتيجة: 0</em></a>
+  </nav>
+  <div class="student" id="student">
+    <form id="st-form">
+      <div class="field"><label for="st-name">اسم الطالبة</label><input id="st-name" autocomplete="name" placeholder="مثال: نورة عبدالله" required maxlength="60"></div>
+      <div class="field"><label for="st-class">الفصل</label><input id="st-class" placeholder="مثال: أول ثانوي ٢" required maxlength="30"></div>
+      <button class="btn gold" type="submit">ابدئي التحديات</button>
+    </form>
+    <p class="note" id="st-note">اكتبي اسمك وفصلك أولًا لتُفتح التحديات وتُحسب نتائجك. لا يمكن تغييرهما بعد أن تبدئي.</p>
+    <div id="st-hi" class="row" hidden><span class="hello" id="st-hello"></span><span class="note" id="st-cls"></span><button class="btn ghost" id="st-edit" type="button">تعديل الاسم</button></div>
+  </div>
+</div></header>
+
+<main id="main">
+<!-- 1 parsons -->
+<section class="stage" id="parsons"><div class="wrap">
+  <div class="stage-head">
+    <div><span class="eyebrow">التحدي الأول</span><h2>رتّبي البرنامج</h2>
+      <p class="lead">الأسطر مبعثرة والمسافات البادئة ضائعة. استخدمي ↑ و ↓ لترتيب الأسطر، و → و ← لضبط المسافة البادئة، ثم تحقّقي.</p></div>
+    <span class="score" id="s-parsons">0 من 2</span>
+  </div>
+  <div class="tabs" role="tablist" id="pz-tabs"></div>
+  <div class="task" id="pz-task"></div>
+  <div class="code pz show" id="pz-code" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="pz-check">تحقّقي</button><button class="btn ghost" id="pz-reset">خلط من جديد</button><span class="fb" id="pz-fb" aria-live="polite"></span></div>
+</div></section>
+
+<!-- 2 bug hunt -->
+<section class="stage" id="hunt"><div class="wrap">
+  <div class="stage-head">
+    <div><span class="eyebrow">التحدي الثاني</span><h2>صيدي الخطأ</h2>
+      <p class="lead">في كل برنامج سطر واحد فيه خطأ. اضغطي على السطر الخاطئ. الإجابة من المحاولة الأولى تُحسب لكِ.</p></div>
+    <span class="score" id="s-hunt">0 من 6</span>
+  </div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="task" id="hunt-task"></div>
+      <div class="code hunt show" id="hunt-code"></div>
+    </div>
+    <div class="panel stack" style="align-content:start">
+      <div class="note" id="hunt-num"></div>
+      <div class="fb" id="hunt-fb" aria-live="polite"></div>
+      <div class="row"><button class="btn" id="hunt-next" hidden>البرنامج التالي</button><button class="btn ghost" id="hunt-restart" hidden>من البداية</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 fill -->
+<section class="stage" id="fill"><div class="wrap">
+  <div class="stage-head">
+    <div><span class="eyebrow">التحدي الثالث</span><h2>أكملي الشرط</h2>
+      <p class="lead">اختاري من القائمة داخل الكود ما يجعل البرنامج يعمل كما هو مطلوب.</p></div>
+    <span class="score" id="s-fill">0 من 5</span>
+  </div>
+  <div class="panel stack" id="fill-list"></div>
+</div></section>
+
+<!-- 4 maze -->
+<section class="stage" id="maze"><div class="wrap">
+  <div class="stage-head">
+    <div><span class="eyebrow">التحدي الرابع</span><h2>متاهة القرار</h2>
+      <p class="lead">أنتِ الحاسب الآن. عند كل شرط قرّري: صحيح أم خطأ؟ وتابعي المسار حتى تصلي إلى ما يُطبع.</p></div>
+    <span class="score" id="s-maze">0 جولة</span>
+  </div>
+  <div class="tabs" role="tablist" id="mz-tabs"></div>
+  <div class="grid2">
+    <div class="code show" id="mz-code"></div>
+    <div class="panel stack" style="align-content:start">
+      <div class="vals" id="mz-vals"></div>
+      <div class="ask" id="mz-ask" aria-live="polite"></div>
+      <div class="tf" id="mz-tf"><button data-v="1">صحيح</button><button data-v="0">خطأ</button></div>
+      <div class="outbox" id="mz-out" hidden></div>
+      <div class="fb" id="mz-fb" aria-live="polite"></div>
+      <button class="btn" id="mz-next" hidden>جولة جديدة</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5 race -->
+<section class="stage" id="race"><div class="wrap">
+  <div class="stage-head">
+    <div><span class="eyebrow">التحدي الخامس</span><h2>سباق التوقّع</h2>
+      <p class="lead">60 ثانية. في كل سؤال برنامج وقيم مختلفة، واختاري ما سيُطبع. الإجابة الخاطئة لا تُنقص نقاطك لكنها تأخذ وقتك.</p></div>
+    <span class="score" id="s-race">أفضل نتيجة: 0</span>
+  </div>
+  <div class="panel stack" id="race-start">
+    <p>جاهزة؟ اقرئي الشروط بسرعة وبدقة.</p>
+    <div class="row"><button class="btn gold" id="race-go">ابدئي السباق</button></div>
+  </div>
+  <div class="stack" id="race-play" hidden>
+    <div class="race-top"><span class="clock" id="race-clock">60</span><span class="score" id="race-pts">0 نقطة</span></div>
+    <div class="bar"><i id="race-bar"></i></div>
+    <div class="grid2">
+      <div class="stack"><div class="vals" id="race-vals"></div><div class="code show" id="race-code"></div></div>
+      <div class="stack" style="align-content:start"><div class="ask">ماذا يُطبع؟</div><div class="opts" id="race-opts"></div><div class="fb" id="race-fb" aria-live="polite"></div></div>
+    </div>
+  </div>
+  <div class="panel stack" id="race-end" hidden style="justify-items:center;text-align:center">
+    <div class="note">نتيجتك</div><div class="big" id="race-final">0</div>
+    <p id="race-msg"></p>
+    <button class="btn gold" id="race-again">سباق جديد</button>
+  </div>
+</div></section>
+<section class="stage" id="results"><div class="wrap">
+  <div class="stage-head"><div><span class="eyebrow">الختام</span><h2>نتائجي</h2>
+    <p class="lead">ملخص نتائجك في التحديات الخمسة.</p></div></div>
+  <div class="grid2">
+    <ul class="sum" id="sum"></ul>
+    <div class="panel stack" style="align-content:start">
+      <div id="sum-who"></div>
+      <div class="row" id="send-row" hidden><a class="btn gold" id="send" target="_blank" rel="noopener" style="text-decoration:none">أرسلي نتائجي للمعلمة</a></div>
+      <p class="note" id="send-note" hidden>يفتح النموذج وبياناتك مكتوبة فيه، اضغطي «إرسال» داخل النموذج.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <h2>أحسنتِ!</h2>
+  <p>تذكّري: المسافة البادئة هي التي تحدد أي سطر يتبع أي شرط، و else تنتمي إلى if التي تقف بمحاذاتها.</p>
+</div></footer>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('nifx-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nifx-'+k,JSON.stringify(v))}catch(e){}}};
+const ar=s=>`<bdi dir="rtl">${s}</bdi>`;
+const S=t=>`<span class="s">"${ar(t)}"</span>`,K=t=>`<span class="k">${t}</span>`,F=t=>`<span class="f">${t}</span>`,N=t=>`<span class="n">${t}</span>`;
+const LV=n=>'<span class="lv">    </span>'.repeat(n);
+const P=t=>`${F('print')}(${S(t)})`;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:(n>=3&&n<=10)?n+' '+few:n+' '+many;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function codeHTML(lines,extra){return lines.map((l,i)=>`<div class="ln" data-i="${i}"><span class="no">${i+1}</span><span>${LV(l[0])}${l[1]}</span>${extra?extra(i):''}</div>`).join('')}
+
+/* ===== 1. Parsons ===== */
+const PUZ=[
+ {name:'تذكرة المتحف',task:'برنامج يطبع سعر تذكرة المتحف: الأطفال تحت 12 سنة بـ 10 ريال، والطالبات بـ 15 ريال، والبقية بـ 30 ريال.',
+  lines:[[0,`age=${F('int')}(${F('input')}(${S('العمر: ')}))`],[0,`student=${F('input')}(${S('هل أنتِ طالبة؟ ')})`],[0,`${K('if')} age<${N(12)}:`],[1,P('تذكرة طفل: 10 ريال')],[0,`${K('else')}:`],[1,`${K('if')} student==${S('نعم')}:`],[2,P('تذكرة طالبة: 15 ريال')],[1,`${K('else')}:`],[2,P('تذكرة كاملة: 30 ريال')]]},
+ {name:'حالة الطقس',task:'برنامج يقرأ درجة الحرارة: إذا كانت 30 أو أكثر فالجو حار، وإذا بلغت 40 أو أكثر فهو حار جدًا. وأقل من 30 جو معتدل.',
+  lines:[[0,`t=${F('int')}(${F('input')}(${S('درجة الحرارة: ')}))`],[0,`${K('if')} t>=${N(30)}:`],[1,`${K('if')} t>=${N(40)}:`],[2,P('حار جدًا، ابقي في الداخل')],[1,`${K('else')}:`],[2,P('الجو حار، اشربي الماء')],[0,`${K('else')}:`],[1,P('الجو معتدل')]]}
+];
+let pzI=0,pzArr=[],pzSolved=store.get('pz',[false,false]);
+$('#pz-tabs').innerHTML=PUZ.map((p,i)=>`<button role="tab" data-i="${i}">${p.name}</button>`).join('');
+$('#pz-tabs').onclick=e=>{const b=e.target.closest('button');if(b)pzLoad(+b.dataset.i)};
+function pzLoad(i){pzI=i;$$('#pz-tabs button').forEach((b,k)=>b.setAttribute('aria-selected',k===i));$('#pz-task').textContent=PUZ[i].task;
+  const L=PUZ[i].lines.map((l,k)=>({key:l[1],html:l[1],ind:0,want:l[0]}));do{pzArr=shuffle(L)}while(pzArr.every((x,k)=>x.key===L[k].key));
+  $('#pz-fb').textContent=pzSolved[i]?'حللتِ هذا البرنامج من قبل. جرّبيه مرة أخرى إن أحببتِ.':'';pzDraw()}
+function pzDraw(mark){const ans=PUZ[pzI].lines;
+  $('#pz-code').innerHTML=pzArr.map((l,i)=>`<div class="ln ${mark?(l.key===ans[i][1]&&l.ind===ans[i][0]?'good':'bad'):''}"><span class="no">${i+1}</span><span>${LV(l.ind)}${l.html}</span><span class="ctl">
+   <button data-a="up" data-i="${i}" aria-label="نقل السطر ${i+1} للأعلى" ${i===0?'disabled':''}>↑</button><button data-a="down" data-i="${i}" aria-label="نقل السطر ${i+1} للأسفل" ${i===pzArr.length-1?'disabled':''}>↓</button>
+   <button data-a="out" data-i="${i}" aria-label="إزالة مسافة من السطر ${i+1}">←</button><button data-a="in" data-i="${i}" aria-label="إضافة مسافة للسطر ${i+1}">→</button></span></div>`).join('')}
+$('#pz-code').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;let f=i;
+  if(a==='up'&&i>0){[pzArr[i-1],pzArr[i]]=[pzArr[i],pzArr[i-1]];f=i-1}
+  if(a==='down'&&i<pzArr.length-1){[pzArr[i+1],pzArr[i]]=[pzArr[i],pzArr[i+1]];f=i+1}
+  if(a==='in')pzArr[i].ind=Math.min(3,pzArr[i].ind+1);if(a==='out')pzArr[i].ind=Math.max(0,pzArr[i].ind-1);
+  $('#pz-fb').textContent='';pzDraw();const nb=$(`#pz-code button[data-a="${a}"][data-i="${f}"]`);(nb&&!nb.disabled?nb:$(`#pz-code button[data-i="${f}"]`)).focus()};
+$('#pz-check').onclick=()=>{const ans=PUZ[pzI].lines;let order=0,ind=0;pzArr.forEach((l,i)=>{if(l.key!==ans[i][1])order++;else if(l.ind!==ans[i][0])ind++});pzDraw(true);const fb=$('#pz-fb');
+  if(!order&&!ind){fb.className='fb ok';fb.textContent='ممتاز! البرنامج مرتب والمسافات صحيحة.';pzSolved[pzI]=true;store.set('pz',pzSolved);upd()}
+  else{fb.className='fb no';fb.textContent=(order?`${order} أسطر في غير مكانها`:'')+(order&&ind?' و ':'')+(ind?`${ind} أسطر مسافتها البادئة خاطئة`:'')+'. الأسطر الحمراء تحتاج تعديلًا.'}};
+$('#pz-reset').onclick=()=>pzLoad(pzI);
+pzLoad(0);
+
+/* ===== 2. Bug hunt ===== */
+const BUGS=[
+ {task:'برنامج يطبع «موجب» إذا كان الرقم أكبر من صفر.',lines:[[0,`x=${F('int')}(${F('input')}())`],[0,`${K('if')} x>${N(0)}`],[1,P('موجب')]],bug:1,why:'نقصت النقطتان <span class="mono">:</span> في نهاية سطر if.'},
+ {task:'برنامج يطبع «نجحت» إذا كانت الدرجة أكبر من 10.',lines:[[0,`g=${F('int')}(${F('input')}())`],[0,`${K('if')} g>${N(10)}:`],[0,P('نجحت')]],bug:2,why:'سطر print يجب أن يُزاح 4 مسافات ليكون داخل الشرط.'},
+ {task:'برنامج يطبع «سالب» أو «ليس سالبًا».',lines:[[0,`x=${F('int')}(${F('input')}())`],[0,`${K('if')} x<${N(0)}:`],[1,P('سالب')],[0,`${K('else')} x>=${N(0)}:`],[1,P('ليس سالبًا')]],bug:3,why:'else لا يُكتب بعدها شرط. نكتب <span class="mono">else:</span> فقط، أو نستخدم elif إذا أردنا شرطًا.'},
+ {task:'برنامج يتحقق من كلمة المرور.',lines:[[0,`pw=${F('input')}(${S('كلمة المرور: ')})`],[0,`${K('if')} pw=${S('2026')}:`],[1,P('مرحبًا')],[0,`${K('else')}:`],[1,P('كلمة المرور خاطئة')]],bug:1,why:'للمقارنة نستخدم <span class="mono">==</span>، أما <span class="mono">=</span> فهي للإسناد.'},
+ {task:'الطالبة التي درجتها 18 يجب أن يُطبع لها A. أي سطر يجعلها لا تحصل على شيء؟',lines:[[0,`${K('if')} g>${N(10)}:`],[1,`${K('if')} g<=${N(15)}:`],[2,P('حصلت على C.')],[0,`${K('else')}:`],[1,P('حصلت على A.')]],bug:3,why:'else هنا بمحاذاة if الخارجية، فتنفّذ فقط عندما تكون الدرجة 10 أو أقل. يجب أن تُزاح لتكون بمحاذاة if الداخلية.'},
+ {task:'برنامج يصنّف العمر: طفلة أو مراهقة أو بالغة.',lines:[[0,`a=${F('int')}(${F('input')}())`],[0,`${K('if')} a<${N(13)}:`],[1,P('طفلة')],[0,`${K('else')}:`],[1,`${K('if')} a<${N(18)}:`],[2,P('مراهقة')],[1,`${K('else')}:`],[1,P('بالغة')]],bug:7,why:'سطر «بالغة» يتبع else الداخلية، فيجب أن يُزاح 8 مسافات لا 4.'}
+];
+let hI=0,hScore=0,hTried=false,hDone=false;
+function hLoad(){const b=BUGS[hI];hTried=false;hDone=false;$('#hunt-task').textContent=b.task;$('#hunt-code').classList.remove('done');$('#hunt-code').innerHTML=codeHTML(b.lines);
+  $('#hunt-num').textContent=`البرنامج ${hI+1} من ${BUGS.length}`;$('#hunt-fb').textContent='';$('#hunt-next').hidden=true;$('#hunt-restart').hidden=true}
+$('#hunt-code').onclick=e=>{if(hDone)return;const ln=e.target.closest('.ln');if(!ln)return;const i=+ln.dataset.i,b=BUGS[hI],fb=$('#hunt-fb');
+  if(i===b.bug){hDone=true;if(!hTried)hScore++;ln.classList.add('good');$('#hunt-code').classList.add('done');fb.className='fb ok';fb.innerHTML=(hTried?'صحيح. ':'أحسنتِ! ')+b.why;
+    store.set('hunt',Math.max(store.get('hunt',0),hScore));upd();if(hI<BUGS.length-1)$('#hunt-next').hidden=false;else{$('#hunt-restart').hidden=false;fb.innerHTML+=`<br><b>انتهى التحدي: ${hScore} من ${BUGS.length} من المحاولة الأولى.</b>`}}
+  else{hTried=true;ln.classList.add('bad','shake');fb.className='fb no';fb.textContent='هذا السطر سليم. انظري إلى النقطتين والمسافات والرموز.'}};
+$('#hunt-next').onclick=()=>{hI++;hLoad()};
+$('#hunt-restart').onclick=()=>{hI=0;hScore=0;hLoad()};
+hLoad();
+
+/* ===== 3. Fill ===== */
+const SEL=(id,opts)=>`<select id="${id}" aria-label="اختاري"><option value="">؟</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+const FILL=[
+ {task:'المطلوب: «نجحت» لمن درجتها أكبر من 10.',lines:[[0,`${K('if')} g ${SEL('f0',['<','>','==','<='])} ${N(10)}:`],[1,P('نجحت')]],a:'>',why:'«أكبر من» تُكتب <span class="mono">&gt;</span>.'},
+ {task:'المطلوب: شرط الشتاء للشهر 1 أو 2 (بين 1 و 2).',lines:[[1,`${K('elif')} month>=${N(1)} ${SEL('f1',['or','and','not'])} month<=${N(2)}:`],[2,P('فصل الشتاء')]],a:'and',why:'«بين» تعني الشرطين معًا، لذلك نستخدم and.'},
+ {task:'المطلوب: الفرع الأخير الذي يُنفَّذ عندما لا يتحقق أي شرط سابق.',lines:[[1,`${K('if')} g<=${N(15)}:`],[2,P('حصلت على C.')],[1,`${K('elif')} g<=${N(17)}:`],[2,P('حصلت على B.')],[1,`${SEL('f2',['if','elif','else'])}:`],[2,P('حصلت على A.')]],a:'else',why:'الفرع الأخير بلا شرط هو else.'},
+ {task:'المطلوب: مقارنة الإجابة بكلمة «نعم».',lines:[[0,`${K('if')} answer ${SEL('f3',['=','==','!='])} ${S('نعم')}:`],[1,P('شكرًا لك')]],a:'==',why:'المقارنة بـ <span class="mono">==</span>.'},
+ {task:'المطلوب: داخل شرط النجاح، «ممتاز» لمن درجتها 18 أو أكثر.',lines:[[0,`${K('if')} g>${N(10)}:`],[1,`${K('if')} g ${SEL('f4',['>','>=','<','=='])} ${N(18)}:`],[2,P('ممتاز')]],a:'>=',why:'«18 أو أكثر» تُكتب <span class="mono">&gt;=</span>.'}
+];
+let fillOk=store.get('fill',[false,false,false,false,false]);
+$('#fill-list').innerHTML=FILL.map((f,i)=>`<div class="fill-item"><div><b>${i+1}.</b> ${f.task}</div><div class="code show">${codeHTML(f.lines)}</div><div class="fb" id="fb${i}" aria-live="polite"></div></div>`).join('');
+FILL.forEach((f,i)=>{const s=$('#f'+i),fb=$('#fb'+i);if(fillOk[i]){s.value=f.a;fb.className='fb ok';fb.innerHTML='صحيح. '+f.why}
+  s.onchange=()=>{if(!s.value){fb.textContent='';return}if(s.value===f.a){fillOk[i]=true;store.set('fill',fillOk);fb.className='fb ok';fb.innerHTML='صحيح. '+f.why;upd()}else{fb.className='fb no';fb.textContent='ليس هذا. اقرئي المطلوب مرة أخرى.'}}});
+
+/* ===== 4. Maze ===== */
+const MAZE={
+ ticket:{name:'تذكرة المتحف',lines:[[0,`${K('if')} age<${N(12)}:`],[1,P('تذكرة طفل')],[0,`${K('else')}:`],[1,`${K('if')} student==${S('نعم')}:`],[2,P('تذكرة طالبة')],[1,`${K('else')}:`],[2,P('تذكرة كاملة')]],
+  gen:()=>({age:Math.random()<.35?rnd(4,11):rnd(12,40),student:Math.random()<.5?'نعم':'لا'}),show:v=>[`age = ${v.age}`,`student = "${v.student}"`],
+  root:{line:0,c:'age<12',t:v=>v.age<12,yes:{leaf:1,out:'تذكرة طفل'},no:{via:2,line:3,c:'student=="نعم"',t:v=>v.student==='نعم',yes:{leaf:4,out:'تذكرة طالبة'},no:{via:5,leaf:6,out:'تذكرة كاملة'}}}},
+ grade:{name:'تقديرات الطالبات',lines:[[0,`${K('if')} g>${N(10)}:`],[1,`${K('if')} g<=${N(15)}:`],[2,P('C')],[1,`${K('elif')} g<=${N(17)}:`],[2,P('B')],[1,`${K('else')}:`],[2,P('A')],[0,`${K('else')}:`],[1,P('لم تنجح')]],
+  gen:()=>({g:rnd(5,20)}),show:v=>[`g = ${v.g}`],
+  root:{line:0,c:'g>10',t:v=>v.g>10,yes:{line:1,c:'g<=15',t:v=>v.g<=15,yes:{leaf:2,out:'C'},no:{line:3,c:'g<=17',t:v=>v.g<=17,yes:{leaf:4,out:'B'},no:{via:5,leaf:6,out:'A'}}},no:{via:7,leaf:8,out:'لم تنجح'}}},
+ season:{name:'فصول السنة',lines:[[0,`${K('if')} month<${N(1)} ${K('or')} month>${N(12)}:`],[1,P('رقم الشهر خاطئ')],[0,`${K('else')}:`],[1,`${K('if')} month>=${N(3)} ${K('and')} month<=${N(5)}:`],[2,P('فصل الربيع')],[1,`${K('elif')} month>=${N(6)} ${K('and')} month<=${N(8)}:`],[2,P('فصل الصيف')],[1,`${K('else')}:`],[2,P('الخريف أو الشتاء')]],
+  gen:()=>({month:Math.random()<.15?[0,13,15][rnd(0,2)]:rnd(1,12)}),show:v=>[`month = ${v.month}`],
+  root:{line:0,c:'month<1 or month>12',t:v=>v.month<1||v.month>12,yes:{leaf:1,out:'رقم الشهر خاطئ'},no:{via:2,line:3,c:'month>=3 and month<=5',t:v=>v.month>=3&&v.month<=5,yes:{leaf:4,out:'فصل الربيع'},no:{line:5,c:'month>=6 and month<=8',t:v=>v.month>=6&&v.month<=8,yes:{leaf:6,out:'فصل الصيف'},no:{via:7,leaf:8,out:'الخريف أو الشتاء'}}}}}
+};
+let mzK='ticket',mzV,mzNode,mzMiss=0,mzRounds=store.get('maze',0);
+$('#mz-tabs').innerHTML=Object.entries(MAZE).map(([k,m])=>`<button role="tab" data-k="${k}">${m.name}</button>`).join('');
+$('#mz-tabs').onclick=e=>{const b=e.target.closest('button');if(b){mzK=b.dataset.k;mzRound()}};
+function mzMark(i,cls){const l=$(`#mz-code .ln[data-i="${i}"]`);if(l)l.classList.add(cls)}
+function mzRound(){const m=MAZE[mzK];$$('#mz-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===mzK));
+  $('#mz-code').innerHTML=codeHTML(m.lines);mzV=m.gen();mzMiss=0;$('#mz-vals').innerHTML=m.show(mzV).map(s=>`<span class="val">${s}</span>`).join('');
+  $('#mz-out').hidden=true;$('#mz-next').hidden=true;$('#mz-tf').hidden=false;$('#mz-fb').textContent='';mzGo(m.root)}
+function mzGo(n){if(n.via!=null)mzMark(n.via,'path');
+  if(n.leaf!=null){$$('#mz-code .ln.hl').forEach(l=>l.classList.remove('hl'));mzMark(n.leaf,'good');$('#mz-tf').hidden=true;$('#mz-ask').textContent='وصلتِ!';
+    const o=$('#mz-out');o.hidden=false;o.textContent='يُطبع: '+n.out;mzRounds++;store.set('maze',mzRounds);upd();
+    $('#mz-fb').className='fb '+(mzMiss?'no':'ok');$('#mz-fb').textContent=mzMiss?`وصلتِ بعد ${cnt(mzMiss,'خطأ واحد','خطأين','أخطاء','خطأ')}. جرّبي جولة أخرى بلا أخطاء.`:'مسار كامل بلا أخطاء!';$('#mz-next').hidden=false;$('#mz-next').focus();return}
+  mzNode=n;$$('#mz-code .ln.hl').forEach(l=>{l.classList.remove('hl');l.classList.add('path')});mzMark(n.line,'hl');
+  $('#mz-ask').innerHTML=`هل الشرط <span class="mono">${n.c.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span> صحيح؟`}
+$('#mz-tf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ans=b.dataset.v==='1',truth=mzNode.t(mzV),fb=$('#mz-fb');
+  if(ans===truth){fb.className='fb ok';fb.textContent=truth?'صحيح، ندخل إلى ما تحت هذا الشرط.':'صحيح، الشرط خاطئ فننتقل إلى الفرع التالي.';mzGo(truth?mzNode.yes:mzNode.no)}
+  else{mzMiss++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);fb.className='fb no';fb.textContent='راجعي القيم أعلاه وعوّضي بها في الشرط.'}};
+$('#mz-next').onclick=mzRound;
+mzRound();
+
+/* ===== 5. Race ===== */
+const GENS=[
+ ()=>{const n=rnd(-20,20);return{name:'القيمة المطلقة',vals:[`num = ${n}`],lines:[[0,`${K('if')} num>=${N(0)}:`],[1,`${F('print')}(num)`],[0,`${K('else')}:`],[1,`${F('print')}(num*(${N('-1')}))`]],out:String(Math.abs(n)),pool:[String(Math.abs(n)),String(-Math.abs(n)),'0',String(Math.abs(n)+1)]}},
+ ()=>{const x=[rnd(-9,-1),0,rnd(1,9)][rnd(0,2)];return{vals:[`x = ${x}`],lines:[[0,`${K('if')} x==${N(0)}:`],[1,P('صفر')],[0,`${K('else')}:`],[1,`${K('if')} x<${N(0)}:`],[2,P('سالب')],[1,`${K('else')}:`],[2,P('موجب')]],out:x===0?'صفر':x<0?'سالب':'موجب',pool:['صفر','سالب','موجب','لا شيء']}},
+ ()=>{const g=rnd(6,20);return{vals:[`g = ${g}`],lines:[[0,`${K('if')} g>${N(10)}:`],[1,`${K('if')} g<=${N(15)}:`],[2,P('C')],[1,`${K('elif')} g<=${N(17)}:`],[2,P('B')],[1,`${K('else')}:`],[2,P('A')],[0,`${K('else')}:`],[1,P('لم تنجح')]],out:g<=10?'لم تنجح':g<=15?'C':g<=17?'B':'A',pool:['C','B','A','لم تنجح']}},
+ ()=>{const age=Math.random()<.35?rnd(4,11):rnd(12,40),st=Math.random()<.5?'نعم':'لا';return{vals:[`age = ${age}`,`student = "${st}"`],lines:MAZE.ticket.lines,out:age<12?'تذكرة طفل':st==='نعم'?'تذكرة طالبة':'تذكرة كاملة',pool:['تذكرة طفل','تذكرة طالبة','تذكرة كاملة','لا شيء']}},
+ ()=>{const t=rnd(18,46);return{vals:[`t = ${t}`],lines:PUZ[1].lines.slice(1),out:t>=30?(t>=40?'حار جدًا، ابقي في الداخل':'الجو حار، اشربي الماء'):'الجو معتدل',pool:['حار جدًا، ابقي في الداخل','الجو حار، اشربي الماء','الجو معتدل','لا شيء']}}
+];
+let rPts=0,rLeft=60,rIv=null,rQ=null,rLock=false,rBest=store.get('race',0);
+function rNext(){rQ=GENS[rnd(0,GENS.length-1)]();rLock=false;$('#race-vals').innerHTML=rQ.vals.map(s=>`<span class="val">${s}</span>`).join('');$('#race-code').innerHTML=codeHTML(rQ.lines);
+  const opts=shuffle([...new Set(rQ.pool)]).slice(0,4);if(!opts.includes(rQ.out))opts[0]=rQ.out;
+  $('#race-opts').innerHTML=shuffle(opts).map(o=>`<button class="opt" dir="auto">${o}</button>`).join('');$('#race-fb').textContent=''}
+$('#race-opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||rLock)return;rLock=true;const fb=$('#race-fb');
+  if(b.textContent===rQ.out){rPts++;b.classList.add('right');fb.className='fb ok';fb.textContent='+1';$('#race-pts').textContent=rPts+' نقطة';setTimeout(rNext,350)}
+  else{b.classList.add('wrong');$$('#race-opts .opt').forEach(o=>{if(o.textContent===rQ.out)o.classList.add('right')});fb.className='fb no';fb.textContent='الإجابة الصحيحة باللون الأخضر.';setTimeout(rNext,1400)}};
+function rTick(){rLeft--;$('#race-clock').textContent=rLeft;$('#race-clock').classList.toggle('low',rLeft<=10);$('#race-bar').style.width=(rLeft/60*100)+'%';if(rLeft<=0)rEnd()}
+function rEnd(){clearInterval(rIv);rIv=null;$('#race-play').hidden=true;$('#race-end').hidden=false;$('#race-final').textContent=rPts;
+  const nb=rPts>rBest;if(nb){rBest=rPts;store.set('race',rBest);upd()}
+  $('#race-msg').textContent=nb?'رقم قياسي جديد!':`أفضل نتيجة لك: ${rBest}. حاولي تجاوزها.`;$('#race-again').focus()}
+function rStart(){rPts=0;rLeft=60;$('#race-pts').textContent='0 نقطة';$('#race-clock').textContent='60';$('#race-clock').classList.remove('low');$('#race-bar').style.width='100%';
+  $('#race-start').hidden=true;$('#race-end').hidden=true;$('#race-play').hidden=false;rNext();clearInterval(rIv);rIv=setInterval(rTick,1000)}
+$('#race-go').onclick=rStart;$('#race-again').onclick=rStart;
+
+/* ===== student ===== */
+const FORM={base:'',p:{}}; // يُملأ عند وصول رابط نموذج المعلمة
+let ST=store.get('student',{name:'',cls:''});
+const DEV=(()=>{try{const c=document.createElement('canvas');c.width=220;c.height=40;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,5,90,20);x.fillStyle='#069';x.fillText('if g>10: شهادة ✓',4,8);
+  const parts=[navigator.userAgent,navigator.language,screen.width+'x'+screen.height,screen.colorDepth,window.devicePixelRatio,navigator.hardwareConcurrency||0,(Intl.DateTimeFormat().resolvedOptions().timeZone||''),navigator.platform||'',c.toDataURL()].join('|');
+  let h=2166136261>>>0;for(let i=0;i<parts.length;i++){h^=parts.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let o='';for(let i=0;i<5;i++){o+=A[h%A.length];h=Math.floor(h/A.length)}return o}catch(e){return '-----'}})();
+function started(){return pzSolved.some(Boolean)||fillOk.some(Boolean)||mzRounds>0||rBest>0||store.get('hunt',0)>0}
+function showSt(){const has=!!(ST.name&&ST.cls),m=$('#main');m.inert=!has;m.classList.toggle('locked',!has);
+  $('#st-form').hidden=has;$('#st-note').hidden=has;$('#st-hi').hidden=!has;
+  if(has){$('#st-hello').textContent='أهلًا يا '+ST.name;$('#st-cls').textContent='الفصل: '+ST.cls}
+  $('#st-name').value=ST.name;$('#st-class').value=ST.cls;$('#st-edit').hidden=started();upd()}
+$('#st-form').addEventListener('submit',e=>{e.preventDefault();if(ST.name&&started())return;const n=$('#st-name').value.trim().replace(/\s+/g,' '),c=$('#st-class').value.trim().replace(/\s+/g,' ');if(!n||!c)return;ST={name:n,cls:c};store.set('student',ST);showSt()});
+$('#st-edit').onclick=()=>{if(started())return;$('#st-form').hidden=false;$('#st-note').hidden=false;$('#st-hi').hidden=true;$('#st-name').focus()};
+
+/* ===== summary ===== */
+function upd(){const pz=pzSolved.filter(Boolean).length,hu=store.get('hunt',0),fi=fillOk.filter(Boolean).length;
+  $('#c-parsons').textContent=$('#s-parsons').textContent=`${pz} من 2`;
+  $('#c-hunt').textContent=`أفضل نتيجة: ${hu} من 6`;$('#s-hunt').textContent=`${hScore} من 6`;
+  $('#c-fill').textContent=$('#s-fill').textContent=`${fi} من 5`;
+  if($('#st-edit'))$('#st-edit').hidden=!(ST.name&&ST.cls)||started();
+  const rows=[['رتّبي البرنامج',`${pz} من 2`],['صيدي الخطأ (أفضل نتيجة)',`${hu} من 6`],['أكملي الشرط',`${fi} من 5`],['متاهة القرار',`${mzRounds}`+' جولة مكتملة'],['سباق التوقّع (أفضل نتيجة)',`${rBest} نقطة`]];
+  $('#sum').innerHTML=rows.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('');
+  $('#sum-who').innerHTML=ST.name?`<b></b><div class="note"></div>`:'<span class="note">اكتبي اسمك وفصلك في أعلى الصفحة.</span>';
+  if(ST.name){$('#sum-who b').textContent=ST.name;$('#sum-who .note').textContent='الفصل: '+ST.cls+' · رمز الجهاز: '+DEV}
+  if(FORM.base&&ST.name){const v={name:ST.name,cls:ST.cls,parsons:`${pz}/2`,hunt:`${hu}/6`,fill:`${fi}/5`,maze:String(mzRounds),race:String(rBest),dev:DEV};
+    const q=Object.entries(FORM.p).map(([k,f])=>encodeURIComponent(f)+'='+encodeURIComponent(v[k]??'')).join('&');$('#send').href=FORM.base+(FORM.base.includes('?')?'&':'?')+q;$('#send-row').hidden=false;$('#send-note').hidden=false}
+  const mr=mzRounds===0?'لا جولات بعد':cnt(mzRounds,'جولة واحدة','جولتان','جولات','جولة');$('#c-maze').textContent=$('#s-maze').textContent=mr;
+  $('#c-race').textContent=$('#s-race').textContent=`أفضل نتيجة: ${rBest}`}
+showSt();
+})();
+</script>
+
+</body></html>

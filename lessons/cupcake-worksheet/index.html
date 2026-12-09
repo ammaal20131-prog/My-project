@@ -1,0 +1,186 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ورقة عمل متجر الكب كيك</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600;700&display=swap">
+<style>
+/* Layout: single-column worksheet in the cupcake app's palette; each step is a card with a numbered badge, fill-in fields saved on the device */
+:root{
+  --bg:#f5f3f4; --surface:#ffffff; --ink:#2a1d23; --muted:#6f6067; --line:#e2dadd;
+  --accent:#9a2f55; --accent-ink:#ffffff; --soft:#f3e6eb; --ok:#2f7a4f; --ok-bg:#e5f3ea;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151012; --surface:#1f181b; --ink:#f0e6ea; --muted:#a9979e; --line:#3a2e33;
+  --accent:#e77fa3; --accent-ink:#1d0d14; --soft:#33222a; --ok:#7fd3a0; --ok-bg:#183323; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151012; --surface:#1f181b; --ink:#f0e6ea; --muted:#a9979e; --line:#3a2e33;
+  --accent:#e77fa3; --accent-ink:#1d0d14; --soft:#33222a; --ok:#7fd3a0; --ok-bg:#183323; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:18px;display:grid;gap:12px}
+.hero h1{font-family:var(--f-display);font-size:26px;margin:0;text-wrap:balance}
+.hero p{margin:0;font-size:14px;opacity:.92}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who .full{grid-column:1/-1}
+.hero label{font-size:12px;display:grid;gap:3px}
+.hero input{background:rgba(255,255,255,.95);color:#2a1d23;border:0}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.step h2{font-family:var(--f-display);font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
+.num{background:var(--accent);color:var(--accent-ink);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:none}
+.step p{margin:0}
+.how{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px}
+.how b{color:var(--accent)}
+h3{font-size:15px;margin:4px 0 0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:middle}
+th{background:var(--soft);font-weight:600;white-space:nowrap}
+td input{border:0;background:transparent;padding:4px 2px;border-radius:4px}
+td.k{color:var(--accent);font-weight:600;text-align:center}
+.q{display:grid;gap:4px}
+.q label{font-weight:500}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:8px;align-items:center}
+.checks input{width:auto;accent-color:var(--accent);width:18px;height:18px}
+.score td:last-child{width:40%}
+.total td{font-weight:600;background:var(--soft)}
+.saved{font-size:12px;color:var(--muted);text-align:center}
+</style>
+
+<div class="wrap" dir="rtl">
+  <section class="hero">
+    <h1>ورقة عمل: متجر الكب كيك 🧁</h1>
+    <p>ابني قاعدة بيانات متجرك على تطبيق «متجر الكب كيك» واكتبي إجاباتك هنا.</p>
+    <div class="who">
+      <label class="full">اسم الطالبة<input id="w_name" placeholder="اكتبي اسمك"></label>
+      <label>الصف<input id="w_grade" placeholder="ثاني متوسط"></label>
+      <label>الفصل<input id="w_class" placeholder="2/أ"></label>
+      <label class="full">اسم متجري<input id="w_store" placeholder="مثال: كب كيك جود"></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">1</span>الجداول</h2>
+    <p>الجدول يحفظ نوعًا واحدًا من البيانات. كل صف هو <b>سجل</b>، وكل عمود هو <b>حقل</b>، و<b>المفتاح الأساسي</b> حقل لا تتكرر قيمته.</p>
+    <div class="how"><b>في التطبيق:</b> الجداول ← «+ جدول جديد» ← اسم الجدول والحقول ← «حفظ الجدول».</div>
+    <div class="tbl"><table>
+      <tr><th>الجدول</th><th>الحقول</th><th>المفتاح الأساسي</th></tr>
+      <tr><td>المنتجات</td><td>رقم_المنتج (ترقيم تلقائي)، اسم_المنتج (نص)، السعر (رقم عشري)</td><td class="k">رقم_المنتج</td></tr>
+      <tr><td>الزبونات</td><td>رقم_الزبونة (ترقيم تلقائي)، الاسم (نص)، الحي (نص)</td><td class="k">رقم_الزبونة</td></tr>
+      <tr><td>الطلبات</td><td>رقم_الطلب (ترقيم تلقائي)، رقم_الزبونة (رقم)، رقم_المنتج (رقم)، الكمية (رقم)</td><td class="k">رقم_الطلب</td></tr>
+    </table></div>
+    <h3>اخترعي نكهات متجرك</h3>
+    <div class="tbl"><table>
+      <tr><th>رقم_المنتج</th><th>اسم_المنتج</th><th>السعر (ريال)</th></tr>
+      <tr><td class="k">1</td><td><input id="p1n" aria-label="نكهة 1"></td><td><input id="p1p" inputmode="decimal" aria-label="سعر 1"></td></tr>
+      <tr><td class="k">2</td><td><input id="p2n" aria-label="نكهة 2"></td><td><input id="p2p" inputmode="decimal" aria-label="سعر 2"></td></tr>
+      <tr><td class="k">3</td><td><input id="p3n" aria-label="نكهة 3"></td><td><input id="p3p" inputmode="decimal" aria-label="سعر 3"></td></tr>
+      <tr><td class="k">4</td><td><input id="p4n" aria-label="نكهة 4"></td><td><input id="p4p" inputmode="decimal" aria-label="سعر 4"></td></tr>
+    </table></div>
+    <h3>زبونات متجرك</h3>
+    <div class="tbl"><table>
+      <tr><th>رقم_الزبونة</th><th>الاسم</th><th>الحي</th></tr>
+      <tr><td class="k">1</td><td><input id="c1n" aria-label="زبونة 1"></td><td><input id="c1h" aria-label="حي 1"></td></tr>
+      <tr><td class="k">2</td><td><input id="c2n" aria-label="زبونة 2"></td><td><input id="c2h" aria-label="حي 2"></td></tr>
+      <tr><td class="k">3</td><td><input id="c3n" aria-label="زبونة 3"></td><td><input id="c3h" aria-label="حي 3"></td></tr>
+    </table></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">2</span>العلاقات</h2>
+    <p>العلاقة تربط جدولين بحقل مشترك. الزبونة الواحدة تطلب مرات كثيرة، فهي علاقة <b>واحد إلى متعدد</b>.</p>
+    <div class="how"><b>في التطبيق:</b> العلاقات ← الجدول الأساسي ← الجدول المرتبط ← الحقل ← «إنشاء العلاقة».</div>
+    <div class="tbl"><table>
+      <tr><th>الجدول الأساسي (واحد)</th><th>الجدول المرتبط (متعدد)</th><th>الحقل المشترك</th></tr>
+      <tr><td>الزبونات</td><td>الطلبات</td><td class="k">رقم_الزبونة</td></tr>
+      <tr><td>المنتجات</td><td>الطلبات</td><td><input id="r2" placeholder="أكملي" aria-label="الحقل المشترك"></td></tr>
+    </table></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">3</span>النماذج</h2>
+    <p>النموذج شاشة لإدخال سجل واحد في كل مرة.</p>
+    <div class="how"><b>في التطبيق:</b> النماذج ← اختاري الجدول ← املئي الخانات ← «حفظ السجل».</div>
+    <p>أدخلي نكهاتك الأربع، ثم زبوناتك الثلاث، ثم 6 طلبات على الأقل.</p>
+    <div class="q"><label for="q3">لماذا يظهر في نموذج الطلبات اسم الزبونة بدل رقمها؟</label><textarea id="q3"></textarea></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">4</span>الاستعلام</h2>
+    <p>الاستعلام سؤال نطرحه على قاعدة البيانات، فتعرض السجلات التي تحقق الشرط فقط.</p>
+    <div class="how"><b>في التطبيق:</b> الاستعلامات ← الجداول والحقول والشرط والترتيب ← «تشغيل» ← «حفظ».</div>
+    <div class="tbl"><table>
+      <tr><th>الإعداد</th><th>استعلام «الطلبات الكبيرة»</th></tr>
+      <tr><td>الجداول</td><td>الطلبات، الزبونات، المنتجات</td></tr>
+      <tr><td>الحقول</td><td>الاسم، اسم_المنتج، الكمية</td></tr>
+      <tr><td>الشرط</td><td>الكمية أكبر أو يساوي 3</td></tr>
+      <tr><td>الترتيب</td><td>الكمية تنازليًا</td></tr>
+    </table></div>
+    <h3>استعلام من اختيارك</h3>
+    <div class="tbl"><table>
+      <tr><th>اسم الاستعلام</th><th>الشرط</th><th>عدد النتائج</th></tr>
+      <tr><td><input id="mq1" aria-label="اسم الاستعلام"></td><td><input id="mq2" aria-label="الشرط"></td><td><input id="mq3" inputmode="numeric" aria-label="عدد النتائج"></td></tr>
+    </table></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">5</span>التقرير</h2>
+    <p>التقرير يعرض البيانات منظمة، ويجمّعها ويحسب المجموع أو المتوسط.</p>
+    <div class="how"><b>في التطبيق:</b> التقارير ← المصدر: الطلبات ← التجميع حسب: رقم_المنتج ← الملخص: المجموع للكمية ← العنوان: «مبيعات كل نكهة».</div>
+    <div class="tbl"><table>
+      <tr><th>النكهة</th><th>مجموع الكمية</th></tr>
+      <tr><td><input id="t1a" aria-label="نكهة"></td><td><input id="t1b" inputmode="numeric" aria-label="الكمية"></td></tr>
+      <tr><td><input id="t2a" aria-label="نكهة"></td><td><input id="t2b" inputmode="numeric" aria-label="الكمية"></td></tr>
+      <tr><td><input id="t3a" aria-label="نكهة"></td><td><input id="t3b" inputmode="numeric" aria-label="الكمية"></td></tr>
+      <tr><td><input id="t4a" aria-label="نكهة"></td><td><input id="t4b" inputmode="numeric" aria-label="الكمية"></td></tr>
+    </table></div>
+    <div class="q"><label for="best">النكهة الأكثر مبيعًا في متجري</label><input id="best"></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">؟</span>أسئلة التفكير</h2>
+    <div class="q"><label for="t1">1. لماذا لا يسمح التطبيق بتسجيل طلب لزبونة غير موجودة؟</label><textarea id="t1"></textarea></div>
+    <div class="q"><label for="t2">2. ما الفرق بين الاستعلام والتقرير؟</label><textarea id="t2"></textarea></div>
+    <div class="q"><label for="t3">3. اقترحي جدولًا رابعًا لمتجرك واذكري حقوله.</label><textarea id="t3"></textarea></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">✓</span>قائمة التحقق</h2>
+    <div class="checks">
+      <label><input type="checkbox" id="k1">أنشأت الجداول الثلاثة بمفتاح أساسي لكل جدول</label>
+      <label><input type="checkbox" id="k2">أنشأت العلاقتين</label>
+      <label><input type="checkbox" id="k3">أدخلت 4 نكهات و3 زبونات و6 طلبات</label>
+      <label><input type="checkbox" id="k4">حفظت استعلامًا واحدًا على الأقل</label>
+      <label><input type="checkbox" id="k5">أنشأت تقرير «مبيعات كل نكهة»</label>
+    </div>
+    <h3>التقييم (للمعلمة)</h3>
+    <div class="tbl"><table class="score">
+      <tr><th>المهارة</th><th>الدرجة</th></tr>
+      <tr><td>الجداول</td><td>/ 4</td></tr>
+      <tr><td>العلاقات</td><td>/ 2</td></tr>
+      <tr><td>النماذج والبيانات</td><td>/ 2</td></tr>
+      <tr><td>الاستعلام</td><td>/ 3</td></tr>
+      <tr><td>التقرير</td><td>/ 3</td></tr>
+      <tr><td>أسئلة التفكير</td><td>/ 6</td></tr>
+      <tr class="total"><td>المجموع</td><td>/ 20</td></tr>
+    </table></div>
+  </section>
+  <div class="saved">إجاباتك تُحفظ على جهازك تلقائيًا.</div>
+</div>
+
+<script>
+const KEY='cupcake-worksheet-v1';
+let data={}; try{ data=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+document.querySelectorAll('input[id],textarea[id]').forEach(el=>{
+  if (el.id in data){ if(el.type==='checkbox') el.checked=data[el.id]; else el.value=data[el.id]; }
+  el.addEventListener('input',()=>{ data[el.id]=el.type==='checkbox'?el.checked:el.value; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} });
+});
+</script>
+
+</body></html>
