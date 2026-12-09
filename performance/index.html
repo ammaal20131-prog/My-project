@@ -175,6 +175,14 @@ footer b{color:var(--ink)}
 .lc i{flex:none;width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--g2);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
 .lc b{display:block;font-size:14px;line-height:1.5}.lc small{display:block;font-size:12px;color:var(--muted)}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.crs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.crs div{background:var(--soft);border-radius:14px;padding:10px;text-align:center;font-size:12.5px;color:var(--g2);font-weight:700}
+.crs b{display:block;font-size:22px;font-weight:800;color:var(--g1)}
+.cl{list-style:none;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:14px}
+.cl li{display:flex;gap:10px;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.cl li:last-child{border-bottom:0}.cl small{display:block;color:var(--muted);font-size:12px}
+.cl em{flex:none;font-style:normal;font-weight:800;color:var(--g3);font-size:12.5px;white-space:nowrap}
+.more{display:inline-block;margin-top:10px;font-weight:800;font-size:13.5px;color:var(--g2)}
 .print-list{display:none}
 @media (max-width:560px){
   .tiles{grid-template-columns:1fr 1fr;gap:12px}
@@ -258,8 +266,8 @@ footer b{color:var(--ink)}
  ],
  "extraLinks": [
   "https://drive.google.com/file/d/1jDFsPlMbZrxpBnRbbKEVG6z7bmOa-TOB/view",
-  "https://ammaal20131-prog.github.io/My-project/talibat/",
-  "https://ammaal20131-prog.github.io/1Shahadat/"
+  "https://drive.google.com/drive/folders/1d482vkdspeKmlF9RCsgVdnl45AuPsGM8",
+  "https://drive.google.com/drive/folders/1fWj46bJq68ihjSFeazBw8a9MXUnlOJaL"
  ],
  "evidence": [
   [
@@ -309,6 +317,11 @@ footer b{color:var(--ink)}
     "t": "تقارير شواهد العنصر (3 تقرير مع الصور) — PDF",
     "u": "https://drive.google.com/file/d/16fCGtqA2v2WremUZ48lYMAajkB_ufuGB/view",
     "n": "تقرير لكل شاهد: الوصف والأهداف والأثر والصور"
+   },
+   {
+    "t": "سجل الدورات والبرامج التدريبية — ٢١ برنامجًا · ٤١٢ ساعة",
+    "u": "https://drive.google.com/file/d/11L34m3LQS_GvdeR0Q0e18D1MlLQiD7iK/view",
+    "n": "المركز/المعهد الوطني للتطوير المهني · تعليم عسير · مراكز معتمدة"
    },
    {
     "t": "تقرير مجتمع تعلم: دور المعلم في تفعيل التقنية في الحصة",
@@ -583,6 +596,11 @@ footer b{color:var(--ink)}
     "n": "تقرير لكل شاهد: الوصف والأهداف والأثر والصور"
    },
    {
+    "t": "تقرير العمل التطوعي — مبادرة تشجير المدرسة",
+    "u": "https://drive.google.com/file/d/1ff_Qkhk4m0_E9C7sZnTjGw_lyF7NlFtB/view",
+    "n": "عمل تطوعي"
+   },
+   {
     "t": "مبادرة تشجير المدرسة",
     "u": "https://ammaal20131-prog.github.io/tahseel-khaybar/sharaka.html",
     "n": "الخميس ٢٥/٥/١٤٤٨هـ · عمل تطوعي"
@@ -808,7 +826,144 @@ footer b{color:var(--ink)}
   }
  ],
  "driveRoot": "https://drive.google.com/drive/folders/1rrq_atmirV6lgKdW7itDMyuGBTtHayIQ",
- "lessonsFolder": "https://drive.google.com/drive/folders/1GxHUDzNVThZoTLUhQ-g_M5Z9cdpK1iCp"
+ "lessonsFolder": "https://drive.google.com/drive/folders/1GxHUDzNVThZoTLUhQ-g_M5Z9cdpK1iCp",
+ "courses": [
+  {
+   "t": "الحروب والجرائم السيبرانية",
+   "p": "المركز الوطني للتطوير المهني التعليمي — عن بعد",
+   "d": "24–25/11/1441هـ",
+   "h": 8
+  },
+  {
+   "t": "الإنفوجرافيك المتحرك",
+   "p": "المركز الوطني للتطوير المهني التعليمي — عن بعد",
+   "d": "28–29/11/1441هـ",
+   "h": 8
+  },
+  {
+   "t": "تشغيل الشبكات الحاسوبية",
+   "p": "المركز الوطني للتطوير المهني التعليمي — عن بعد",
+   "d": "30/11–2/12/1441هـ",
+   "h": 12
+  },
+  {
+   "t": "برنامج المهارات الرقمية (معلمات المتوسط)",
+   "p": "تعليم عسير — منصة التدريب الإلكتروني",
+   "d": "28–30/9/2021م",
+   "h": 12
+  },
+  {
+   "t": "برنامج المعلم الجديد",
+   "p": "مركز التطوير المهني التعليمي بأبها — حضوري",
+   "d": "27–31/8/2023م",
+   "h": 20
+  },
+  {
+   "t": "منصة مدرستي (Forms · Teams)",
+   "p": "تعليم عسير — منصة التدريب الإلكتروني",
+   "d": "29–30/8/2023م",
+   "h": 6
+  },
+  {
+   "t": "ورشة اختبارات مادة الحاسب الآلي",
+   "p": "تعليم عسير — منصة التدريب الإلكتروني",
+   "d": "26/10/2023م",
+   "h": 2
+  },
+  {
+   "t": "ورشة كفايات معلم الحاسب",
+   "p": "مركز التطوير المهني التعليمي بخميس مشيط — حضوري",
+   "d": "29/11/2023م",
+   "h": 4
+  },
+  {
+   "t": "المسارات الثانوية — الأمن السيبراني",
+   "p": "تعليم عسير — منصة التدريب الإلكتروني",
+   "d": "24–26/3/2024م",
+   "h": 9
+  },
+  {
+   "t": "أساليب نواتج التعلم",
+   "p": "مركز التعلم الذكي (بترخيص وزارة التعليم)",
+   "d": "17–26/5/1446هـ",
+   "h": 60
+  },
+  {
+   "t": "جودة مخرجات التعليم",
+   "p": "مركز التعلم الذكي (بترخيص وزارة التعليم)",
+   "d": "27/5–6/6/1446هـ",
+   "h": 60
+  },
+  {
+   "t": "المجتمعات المهنية في نظم المعلومات",
+   "p": "مركز التعلم الذكي (بترخيص وزارة التعليم)",
+   "d": "7–16/6/1446هـ",
+   "h": 60
+  },
+  {
+   "t": "المعلم وبرامج النشاط المدرسي",
+   "p": "مركز التعلم الذكي (بترخيص وزارة التعليم)",
+   "d": "17–26/6/1446هـ",
+   "h": 60
+  },
+  {
+   "t": "مهارات الإسعافات الأولية",
+   "p": "مركز التعلم الذكي (بترخيص وزارة التعليم)",
+   "d": "27/6–6/7/1446هـ",
+   "h": 60
+  },
+  {
+   "t": "الممارسات العلمية والهندسية لتحسين نواتج العلوم في الاختبارات المعيارية",
+   "p": "مكتب التعليم بأحد رفيدة — عن بعد",
+   "d": "5/2/2025م",
+   "h": 3
+  },
+  {
+   "t": "إدارة الأداء الوظيفي لعام 2025م",
+   "p": "إدارة الموارد البشرية بتعليم عسير — عن بعد",
+   "d": "11/3/2025م",
+   "h": 4
+  },
+  {
+   "t": "إضاءات حول أنماط الشخصيات",
+   "p": "إدارة الموارد البشرية بتعليم عسير — عن بعد",
+   "d": "18/3/2025م",
+   "h": 4
+  },
+  {
+   "t": "برنامج إدارة الأداء الوظيفي",
+   "p": "إدارة الموارد البشرية بتعليم عسير — عن بعد",
+   "d": "18/3/2025م",
+   "h": 4
+  },
+  {
+   "t": "التصدي لدعوات الإلحاد والتمرد القيمي",
+   "p": "إدارة الموارد البشرية بتعليم عسير — عن بعد",
+   "d": "8/5/2025م",
+   "h": 4
+  },
+  {
+   "t": "تصميم الوسائط التعليمية المتعددة",
+   "p": "المعهد الوطني للتطوير المهني التعليمي",
+   "d": "22/9/2025م",
+   "h": 6
+  },
+  {
+   "t": "تنمية مهارات التفكير الناقد في بيئات التعلم الرقمي",
+   "p": "المعهد الوطني للتطوير المهني التعليمي",
+   "d": "22/9/2025م",
+   "h": 6
+  }
+ ],
+ "coursesFile": "https://drive.google.com/file/d/11L34m3LQS_GvdeR0Q0e18D1MlLQiD7iK/view",
+ "volunteer": [
+  {
+   "t": "مبادرة تشجير المدرسة",
+   "d": "الخميس ٢٥/٥/١٤٤٨هـ",
+   "n": "عمل تطوعي مع معلمات المدرسة: تشجير الساحة والممرات وتهيئة الأحواض",
+   "u": "https://drive.google.com/file/d/1ff_Qkhk4m0_E9C7sZnTjGw_lyF7NlFtB/view"
+  }
+ ]
 }
 </script>
 
@@ -860,8 +1015,16 @@ footer b{color:var(--ink)}
         <ul class="tl" id="cExp"></ul>
       </div>
       <div class="card">
-        <h3><i style="background:#fbe8ef;color:#b04a78"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></i>روابط سريعة</h3>
+        <h3><i style="background:#fbe8ef;color:#b04a78"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></i>ملف الشواهد والدورات والساعات التطوعية</h3>
         <div class="qrgrid" id="exs"></div>
+      </div>
+      <div class="card">
+        <h3><i style="background:#ede7f6;color:#7656a8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></i>الدورات والبرامج التدريبية</h3>
+        <div id="cCourses"></div>
+      </div>
+      <div class="card">
+        <h3><i style="background:#fbe8ef;color:#b04a78"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></i>الأعمال والساعات التطوعية</h3>
+        <ul class="tl" id="cVol"></ul>
       </div>
       <div class="card">
         <h3><i style="background:#e0f0ef;color:#2c7b7e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/></svg></i>المهارات</h3>
@@ -932,7 +1095,7 @@ footer b{color:var(--ink)}
 // نسخة المصدر قبل أي تعديل على الصفحة (تُستخدم لتوليد الملف الجاهز)
 var SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 var CFG = JSON.parse(document.getElementById("cfg").textContent);
-try{ var draft = localStorage.getItem("amal-perf-draft-v8"); if(draft && /[?&]edit/.test(location.search)) CFG = JSON.parse(draft); }catch(e){}
+try{ var draft = localStorage.getItem("amal-perf-draft-v9"); if(draft && /[?&]edit/.test(location.search)) CFG = JSON.parse(draft); }catch(e){}
 
 /* ===== عناصر الأداء ===== */
 var SETS = {
@@ -998,8 +1161,8 @@ var ICONS = [
 var COLORS = [["#e3f0e7","#3f7a5c"],["#e4ebf5","#3e5f8f"],["#fbe8ef","#b04a78"],["#f6eedb","#a8792a"],["#ede7f6","#7656a8"],["#e0f0ef","#2c7b7e"]];
 var EXTRA = [
  {t:"ملف الشواهد", s:"تقارير شواهد عناصر الأداء الوظيفي", d:"ملف شواهد المعلمة أمل الشهري: ٣٠ تقرير شاهد مصنّفة على عناصر الأداء الوظيفي الأحد عشر مع صور الشواهد، في ملف واحد.", ic:P('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'), c:["#e0f0ef","#2c7b7e"]},
- {t:"منصة الطالبات", s:"ملفات إنجاز الطالبات", d:"منصة صمّمتها المعلمة: تختار الطالبة فصلها واسمها وتفتح ملفها لرفع أعمالها.", ic:ICONS[15], c:["#fbe8ef","#b04a78"]},
- {t:"شهادات الطالبات", s:"موقع تكريم الطالبات", d:"موقع صمّمته المعلمة تنزّل منه كل طالبة شهادة الشكر والتقدير باسمها.", ic:P('<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>'), c:["#ede7f6","#7656a8"]}
+ {t:"الساعات التطوعية", s:"أعمالي ومشاركاتي التطوعية وشهاداتها", d:"تقارير وشواهد الأعمال التطوعية التي شاركت فيها المعلمة، وشهادات الساعات التطوعية.", ic:ICONS[15], c:["#fbe8ef","#b04a78"]},
+ {t:"الدورات والبرامج التدريبية", s:"٢١ برنامجًا · ٤١٢ ساعة تدريبية", d:"سجل الدورات والبرامج التدريبية وورش العمل التي حضرتها المعلمة، والبرامج التي نفّذتها مدرّبةً.", ic:P('<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>'), c:["#ede7f6","#7656a8"]}
 ];
 
 /* أدوات */
@@ -1048,6 +1211,10 @@ function render(){
   var sk = (CFG.skills||[]).filter(Boolean);
   $("cSkills").innerHTML = sk.length ? sk.map(function(s){return '<span>'+esc(s)+'</span>';}).join("") : TODO;
 
+  var CR=CFG.courses||[], hrs=CR.reduce(function(a,x){return a+(+x.h||0);},0);
+  $("cCourses").innerHTML = CR.length ? '<div class="crs"><div><b>'+ar(CR.length)+'</b>برنامجًا ودورة</div><div><b>'+ar(hrs)+'</b>ساعة تدريبية</div><div><b>٢</b>نفّذتها مدرّبةً</div></div><ul class="cl">'+CR.map(function(x){return '<li><span><b>'+esc(x.t)+'</b><small>'+esc(x.p)+' · '+esc(x.d)+'</small></span><em>'+ar(x.h)+' س</em></li>';}).join("")+'</ul>'+(okUrl(CFG.coursesFile)?'<a class="more" href="'+esc(CFG.coursesFile)+'" target="_blank" rel="noopener">سجل الدورات (PDF) ↗</a>':'') : TODO;
+  var VL=CFG.volunteer||[];
+  $("cVol").innerHTML = VL.length ? VL.map(function(x){return '<li><b>'+(okUrl(x.u)?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'+esc(x.t)+' ↗</a>':esc(x.t))+'</b><small>'+esc(x.d)+' · '+esc(x.n)+'</small></li>';}).join("")+'<li><small>شهادات الساعات من المنصة الوطنية للعمل التطوعي: '+(CFG.volHours?esc(CFG.volHours):'تُضاف')+'</small></li>' : TODO;
   $("exs").innerHTML = EXTRA.map(function(x,i){
     var u = (CFG.extraLinks||[])[i], q = qrSvg(u, x.c[1]);
     return '<button class="qrc" type="button" data-x="'+i+'"><div class="icb" style="background:'+x.c[0]+';color:'+x.c[1]+'">'+x.ic+'</div><b>'+x.t+'</b>'+
@@ -1142,7 +1309,7 @@ function readEd(){
   var n=set().els.length, V=[]; for(var i=0;i<n;i++){ var el=$("l_"+i);
     V.push(el ? el.value.split("\n").map(function(l){l=l.trim(); if(!l) return null; var p=l.split("|").map(function(s){return s.trim();}); var u=p.filter(okUrl)[0]||""; var rest=p.filter(function(s){return s && !okUrl(s);}); return {t:rest[0]||"شاهد", u:u, n:rest.slice(1).join(" · ")};}).filter(Boolean) : evOf(i)); }
   CFG.evidence=V; CFG.links=[];
-  try{ localStorage.setItem("amal-perf-draft-v8", JSON.stringify(CFG)); }catch(e){}
+  try{ localStorage.setItem("amal-perf-draft-v9", JSON.stringify(CFG)); }catch(e){}
 }
 $("openEd").onclick = function(){ buildEd(); $("ed").classList.add("open"); document.body.style.overflow="hidden"; };
 $("edClose").onclick = function(){ $("ed").classList.remove("open"); document.body.style.overflow=""; };
